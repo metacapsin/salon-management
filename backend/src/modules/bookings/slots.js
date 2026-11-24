@@ -48,4 +48,29 @@ function buildSlots({ date, durationMin, branch, bookings, timeZone, now, capaci
   return slots
 }
 
-module.exports = { CAPACITY, STEP_MIN, MAX_DAYS_AHEAD, buildSlots, dateInRange, isRealDate, toMin, nowInZone }
+// Koi bhi custom start time (jaise 10:05) check karo: salon open ho, past na ho, aur doosri booking se start/end overlap na ho.
+// Staff chuna ho to capacity 1 (uski koi bhi booking overlap = busy). Return: { ok, endTime } ya { ok:false, reason, message }
+function checkStart({ date, startTime, durationMin, branch, bookings, timeZone, now, capacity = CAPACITY, staffName = '' }) {
+  const start = toMin(startTime)
+  const end = start + durationMin
+  const endTime = toHHMM(end)
+  const fail = (reason, message) => ({ ok: false, reason, message, endTime })
+  if ((branch?.holidays ?? []).some((h) => h.date === date)) return fail('closed', 'The salon is closed on this date.')
+  const dayKey = DAYS[new Date(`${date}T00:00:00Z`).getUTCDay()]
+  const intervals = branch?.weeklyHours?.[dayKey] ?? []
+  if (!intervals.some((i) => start >= toMin(i.start) && end <= toMin(i.end))) {
+    return fail('closed', `This appointment (${startTime} to ${endTime}) is outside working hours. Choose an earlier time.`)
+  }
+  const current = nowInZone(timeZone, now)
+  if (date === current.date && start <= current.minutes) return fail('past', 'This time has already passed. Choose a later time.')
+  const overlapping = bookings.filter((b) => toMin(b.startTime) < end && start < toMin(b.startTime) + b.durationMin)
+  if (overlapping.length >= capacity) {
+    const first = overlapping.sort((a, b) => toMin(a.startTime) - toMin(b.startTime))[0]
+    const who = staffName || 'This staff member'
+    const detail = capacity === 1 ? `${who} is busy from ${first.startTime} to ${toHHMM(toMin(first.startTime) + first.durationMin)}.` : 'The salon is fully booked at this time.'
+    return fail('busy', `${detail} Choose another time.`)
+  }
+  return { ok: true, endTime }
+}
+
+module.exports = { CAPACITY, STEP_MIN, MAX_DAYS_AHEAD, buildSlots, checkStart, toHHMM, dateInRange, isRealDate, toMin, nowInZone }
