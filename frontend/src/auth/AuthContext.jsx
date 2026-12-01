@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { useQueryClient } from '@tanstack/react-query'
 import { fetchMe, logoutRequest } from '../api/authApi'
 import { refreshSession, setAccessToken, setActiveSalonId, setSessionLostHandler } from '../api/client'
+import { rememberSession, shouldCheckSession } from './sessionHint'
 
 const AuthContext = createContext(null)
 
@@ -48,6 +49,7 @@ export function AuthProvider({ children }) {
       setMemberships(data.memberships)
       chooseSalon(data.memberships, keepSalon ?? readStoredSalon())
       setStatus('authenticated')
+      rememberSession('staff', true)
     },
     [chooseSalon],
   )
@@ -59,6 +61,7 @@ export function AuthProvider({ children }) {
     setMemberships([])
     setActive(null)
     setStatus('anonymous')
+    rememberSession('staff', false)
     // Pichle user/salon ka koi data cache me na bache (SRS section 15.2, AT-29)
     queryClient.clear()
   }, [queryClient])
@@ -67,6 +70,11 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     if (restored.current) return
     restored.current = true
+    // Pichli baar login nahi tha to server ko poochna hi nahi (warna console me 401 red error aata he)
+    if (!shouldCheckSession('staff')) {
+      clearSession()
+      return
+    }
     refreshSession()
       .then((data) => (data ? applySession(data) : clearSession()))
       .catch(() => clearSession())
