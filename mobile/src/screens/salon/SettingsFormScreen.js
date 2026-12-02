@@ -9,7 +9,7 @@ import { ChoiceChips, MultiChips } from '../../components/Form'
 import { Card, Screen } from '../../components/Screen'
 import TextField from '../../components/TextField'
 import { COLORS } from '../../config/theme'
-import { addressError, nameError, phoneError, pincodeError } from '../../utils/validators'
+import { addressError, cleanPhoneInput, nameError, normalizePhone, phoneError, pincodeError, PHONE_INPUT_MAX_LENGTH, savedPhoneForInput } from '../../utils/validators'
 
 // Same list as the server (backend salons.routes.js FACILITIES).
 export const FACILITY_LABELS = {
@@ -37,7 +37,7 @@ export default function SettingsFormScreen({ navigation, route }) {
 
   const [name, setName] = useState(salon.name ?? '')
   const [ownerName, setOwnerName] = useState(salon.ownerContact?.name ?? '')
-  const [phone, setPhone] = useState(salon.ownerContact?.phone ?? '')
+  const [phone, setPhone] = useState(savedPhoneForInput(salon.ownerContact?.phone ?? ''))
   const [about, setAbout] = useState(salon.about ?? '')
   const [audience, setAudience] = useState(Object.keys(AUDIENCES).find((k) => AUDIENCES[k] === salon.audience) ?? 'Unisex')
   const [facilities, setFacilities] = useState(salon.facilities ?? [])
@@ -77,7 +77,7 @@ export default function SettingsFormScreen({ navigation, route }) {
     save.mutate({
       name: name.trim(),
       ownerName: ownerName.trim(),
-      phone: phone.trim(),
+      phone: normalizePhone(phone),
       about: about.trim(),
       audience: AUDIENCES[audience],
       facilities,
@@ -91,7 +91,7 @@ export default function SettingsFormScreen({ navigation, route }) {
         {formError ? <Text style={styles.banner}>{formError}</Text> : null}
         <TextField label="Salon name" value={name} onChangeText={setName} error={errors.name} maxLength={100} />
         <TextField label="Owner name" value={ownerName} onChangeText={setOwnerName} error={errors.ownerName} maxLength={35} />
-        <TextField label="Phone" value={phone} onChangeText={setPhone} error={errors.phone} keyboardType="phone-pad" maxLength={15} />
+        <TextField label="Phone" value={phone} onChangeText={(v) => setPhone(cleanPhoneInput(v))} error={errors.phone} keyboardType="phone-pad" maxLength={PHONE_INPUT_MAX_LENGTH} />
         <TextField label="About" value={about} onChangeText={setAbout} error={errors.about} multiline maxLength={500} style={styles.multiline} />
         <ChoiceChips label="Who is it for" options={Object.keys(AUDIENCES)} value={audience} onChange={setAudience} error={errors.audience} />
         <MultiChips

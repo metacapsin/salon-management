@@ -6,7 +6,7 @@ import { fieldErrorsOf, friendlyError } from '../../api/client'
 import { checkBookingTime, createBooking, listBookingSlots, listServices, listStaff } from '../../api/salonApi'
 import { useAuth } from '../../auth/AuthContext'
 import SelectBox from '../../components/SelectBox'
-import { nameError, phoneError } from '../../utils/validators'
+import { cleanPhoneInput, nameError, normalizePhone, phoneError } from '../../utils/validators'
 import { formatDuration } from '../../utils/duration'
 
 // Aaj ki tarikh "YYYY-MM-DD" (local). toISOString UTC deta hai, isliye khud banate hain.
@@ -130,7 +130,7 @@ export default function NewAppointmentPage() {
     if (Object.keys(found).length > 0) return
     save.mutate({
       customerName: values.customerName.trim(),
-      customerPhone: values.customerPhone.trim(),
+      customerPhone: normalizePhone(values.customerPhone),
       serviceId: values.serviceId,
       ...(values.staffId ? { staffId: values.staffId } : {}),
       date: values.date,
@@ -169,7 +169,7 @@ export default function NewAppointmentPage() {
 
           <div className={cls('customerPhone')}>
             <label htmlFor="appt-phone">Phone number</label>
-            <input id="appt-phone" className="gl-input" onBlur={() => checkField('customerPhone')} type="tel" inputMode="numeric" value={values.customerPhone} onChange={(e) => setField('customerPhone', e.target.value)} maxLength={13} autoComplete="off" placeholder="10 digit mobile number" aria-invalid={Boolean(errors.customerPhone)} />
+            <input id="appt-phone" className="gl-input" onBlur={() => checkField('customerPhone')} type="tel" inputMode="tel" value={values.customerPhone} onChange={(e) => setField('customerPhone', cleanPhoneInput(e.target.value))} maxLength={14} autoComplete="off" placeholder="10 digit mobile number" aria-invalid={Boolean(errors.customerPhone)} />
             {errors.customerPhone && <p className="gl-field__error">{errors.customerPhone}</p>}
           </div>
           </div>

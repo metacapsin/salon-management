@@ -14,7 +14,7 @@ import { todayString } from '../../utils/dates'
 import { formatPaise } from '../../utils/formatPaise'
 import { formatDate } from '../../utils/formatMoney'
 import { newRequestKey } from '../../utils/money'
-import { cleanName, isValidPhone, nameError } from '../../utils/validators'
+import { cleanName, cleanPhoneInput, isValidPhone, nameError, normalizePhone, PHONE_INPUT_MAX_LENGTH } from '../../utils/validators'
 
 
 const offerText = (o) => (o.discountType === 'percent' ? `${o.discountValue}% off` : `₹${o.discountValue} off`)
@@ -56,7 +56,7 @@ export default function CreateBillScreen({ navigation }) {
   const offers = useQuery({ queryKey: ['offers', activeSalonId], queryFn: fetchOffers, staleTime: 0 })
   const appointments = useQuery({
     queryKey: ['billable', activeSalonId, phone],
-    queryFn: () => fetchBillableAppointments(phone),
+    queryFn: () => fetchBillableAppointments(normalizePhone(phone)),
     enabled: phoneValid,
     staleTime: 0,
   })
@@ -69,7 +69,7 @@ export default function CreateBillScreen({ navigation }) {
     const b = { applyMembership, lines: lines.map((l) => ({ serviceId: l.serviceId, quantity: l.quantity })) }
     if (bookingId) b.bookingId = bookingId
     else {
-      b.customerPhone = phone
+      b.customerPhone = normalizePhone(phone)
       b.customerName = cleanName(name)
     }
     if (offerId) b.offerId = offerId
@@ -101,7 +101,7 @@ export default function CreateBillScreen({ navigation }) {
   })
 
   function changePhone(value) {
-    setPhone(value.replace(/\D/g, '').slice(0, 12))
+    setPhone(cleanPhoneInput(value))
     setBookingId('')
     setLines([])
     setOfferId('')
@@ -126,7 +126,7 @@ export default function CreateBillScreen({ navigation }) {
   return (
     <Screen>
       <Card>
-        <TextField label="Customer mobile (10 digits)" value={phone} onChangeText={changePhone} keyboardType="number-pad" maxLength={12} placeholder="9876543210" />
+        <TextField label="Customer mobile (10 digits)" value={phone} onChangeText={changePhone} keyboardType="phone-pad" maxLength={PHONE_INPUT_MAX_LENGTH} placeholder="9876543210" />
         <TextField label="Customer name" value={name} onChangeText={setName} editable={!bookingId} placeholder="Name" maxLength={35} />
       </Card>
 

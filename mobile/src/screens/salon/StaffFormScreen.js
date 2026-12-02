@@ -10,7 +10,7 @@ import { Card, Screen } from '../../components/Screen'
 import TextField from '../../components/TextField'
 import { COLORS } from '../../config/theme'
 import { hoursSummary } from './StaffScreen'
-import { cleanName, nameError, phoneError } from '../../utils/validators'
+import { cleanName, cleanPhoneInput, nameError, normalizePhone, phoneError, PHONE_INPUT_MAX_LENGTH, savedPhoneForInput } from '../../utils/validators'
 
 // Add a staff member (no params) or edit one (params.staff). Only Owner/Manager can reach this screen.
 // Working hours are shown but not edited here yet: a new member follows the salon hours until hours are set on the website.
@@ -21,7 +21,7 @@ export default function StaffFormScreen({ navigation, route }) {
 
   const [name, setName] = useState(existing?.name ?? '')
   const [title, setTitle] = useState(existing?.title ?? '')
-  const [phone, setPhone] = useState(existing?.phone ?? '')
+  const [phone, setPhone] = useState(savedPhoneForInput(existing?.phone ?? ''))
   const [skills, setSkills] = useState(existing?.skills?.join(', ') ?? '')
   const [serviceIds, setServiceIds] = useState(existing?.serviceIds?.map(String) ?? [])
   const [active, setActive] = useState(existing?.active ?? true)
@@ -54,7 +54,7 @@ export default function StaffFormScreen({ navigation, route }) {
     save.mutate({
       name: cleanName(name),
       title: title.trim(),
-      phone: phone.trim(),
+      phone: normalizePhone(phone),
       skills: skills.split(',').map((s) => s.trim()).filter(Boolean),
       serviceIds,
     })
@@ -66,7 +66,7 @@ export default function StaffFormScreen({ navigation, route }) {
         {formError ? <Text style={styles.banner}>{formError}</Text> : null}
         <TextField label="Name" value={name} onChangeText={setName} error={errors.name} placeholder="e.g. Meera Joshi" maxLength={35} />
         <TextField label="Title (optional)" value={title} onChangeText={setTitle} error={errors.title} placeholder="e.g. Senior stylist" maxLength={60} />
-        <TextField label="Phone (optional)" value={phone} onChangeText={setPhone} error={errors.phone} keyboardType="phone-pad" maxLength={15} />
+        <TextField label="Phone (optional)" value={phone} onChangeText={(v) => setPhone(cleanPhoneInput(v))} error={errors.phone} keyboardType="phone-pad" maxLength={PHONE_INPUT_MAX_LENGTH} />
         <TextField label="Skills (optional, separate with commas)" value={skills} onChangeText={setSkills} error={errors.skills} placeholder="Haircut, Colour" />
 
         {services.isLoading ? <Text style={styles.muted}>Loading services…</Text> : null}

@@ -4,7 +4,7 @@ import { Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, 
 import { fieldErrorsOf, friendlyError } from '../../api/client'
 import { createPlatformSalon, uploadSalonImage } from '../../api/platformApi'
 import DialogCloseButton from '../../components/DialogCloseButton'
-import { emailError, nameError, newPasswordError, phoneError } from '../../utils/validators'
+import { cleanPhoneInput, emailError, nameError, newPasswordError, normalizePhone, phoneError } from '../../utils/validators'
 
 const MAX_PHOTOS = 5
 const MAX_PHOTO_BYTES = 3 * 1024 * 1024
@@ -51,7 +51,7 @@ export default function CreateSalonDialog({ onClose, onCreated }) {
         name: form.name.trim(),
         slug: form.slug.replace(/-+$/, ''),
         ...(form.city.trim() ? { address: { city: form.city.trim() } } : {}),
-        ...(form.phone.trim() ? { phone: form.phone.trim() } : {}),
+        ...(form.phone.trim() ? { phone: normalizePhone(form.phone) } : {}),
       })
       // Salon ban gaya; ab photos ek-ek karke. Koi fail ho to salon phir bhi bana rehta he (photo baad me bhi lag sakti he).
       let photosFailed = 0
@@ -159,7 +159,7 @@ export default function CreateSalonDialog({ onClose, onCreated }) {
             helperText={errors.slug || 'Auto-filled from the salon name, e.g. my-salon'}
           />
           <TextField label="City" value={form.city} onChange={set('city')} />
-          <TextField label="Phone" value={form.phone} onChange={set('phone')} error={Boolean(errors.phone)} helperText={errors.phone} />
+          <TextField label="Phone" value={form.phone} onChange={(e) => { e.target.value = cleanPhoneInput(e.target.value); set('phone')(e) }} error={Boolean(errors.phone)} helperText={errors.phone} slotProps={{ htmlInput: { inputMode: 'tel', maxLength: 14 } }} />
           <Box sx={{ gridColumn: '1 / -1' }}>
             <Typography variant="body2" sx={{ fontWeight: 600, mb: 0.5 }}>
               Salon photos (optional, up to {MAX_PHOTOS})

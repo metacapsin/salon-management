@@ -15,8 +15,8 @@ const baseOptions = { timestamps: true, validateModifiedOnly: true }
 // Database-level safety net: even if a route forgets to validate, bad values cannot be saved.
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const nameRule = { validator: (v) => NAME_PATTERN.test(v) && !/\s{2}/.test(v), message: 'Please enter a valid name.' }
-const mobileRule = { validator: (v) => MOBILE_PATTERN.test(v), message: 'Please enter a valid 10-digit mobile number.' }
-const optionalMobileRule = { validator: (v) => v === '' || MOBILE_PATTERN.test(v), message: 'Please enter a valid 10-digit mobile number.' }
+const mobileRule = { validator: (v) => MOBILE_PATTERN.test(v), message: 'Please enter a valid 10-digit Indian mobile number.' }
+const optionalMobileRule = { validator: (v) => v === '' || MOBILE_PATTERN.test(v), message: 'Please enter a valid 10-digit Indian mobile number.' }
 const emailRule = { validator: (v) => EMAIL_PATTERN.test(v), message: 'Please enter a valid email address.' }
 const optionalEmailRule = { validator: (v) => v === '' || EMAIL_PATTERN.test(v), message: 'Please enter a valid email address.' }
 

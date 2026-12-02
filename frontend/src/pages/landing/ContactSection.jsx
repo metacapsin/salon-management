@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { fieldErrorsOf, friendlyError } from '../../api/client'
 import { sendContactInquiry } from '../../api/publicApi'
 import Icon from '../../components/Icon'
-import { emailError, nameError, phoneError } from '../../utils/validators'
+import { cleanPhoneInput, emailError, nameError, normalizePhone, phoneError } from '../../utils/validators'
 import Reveal from './Reveal'
 
 const EMPTY = { name: '', email: '', phone: '', message: '', website: '' }
@@ -49,7 +49,7 @@ export default function ContactSection() {
       await sendContactInquiry({
         name: values.name.trim(),
         email: values.email.trim(),
-        phone: values.phone.trim(),
+        phone: normalizePhone(values.phone),
         message: values.message.trim(),
         website: values.website,
       })
@@ -117,7 +117,7 @@ export default function ContactSection() {
 
               <div className={fieldClass('phone')}>
                 <label htmlFor="lp-phone">Phone number</label>
-                <input id="lp-phone" onBlur={() => checkField('phone')} type="tel" value={values.phone} onChange={(e) => setField('phone', e.target.value)} autoComplete="tel" maxLength={20} aria-invalid={Boolean(errors.phone)} />
+                <input id="lp-phone" onBlur={() => checkField('phone')} type="tel" value={values.phone} onChange={(e) => setField('phone', cleanPhoneInput(e.target.value))} autoComplete="tel" inputMode="tel" maxLength={14} aria-invalid={Boolean(errors.phone)} />
                 {errors.phone && <p className="lp-field__error">{errors.phone}</p>}
               </div>
             </div>

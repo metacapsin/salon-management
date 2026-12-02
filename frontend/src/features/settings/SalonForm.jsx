@@ -1,3 +1,4 @@
+import { savedPhoneForInput } from '../../utils/validators'
 import { useEffect, useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -33,7 +34,7 @@ export default function SalonForm({ initial, onSubmit, submitLabel, readOnly = f
       name: initial?.name ?? '',
       slug: initial?.slug ?? '',
       ownerName: initial?.ownerContact?.name ?? '',
-      phone: initial?.ownerContact?.phone ?? '',
+      phone: savedPhoneForInput(initial?.ownerContact?.phone ?? ''),
       about: initial?.about ?? '',
       audience: initial?.audience ?? 'unisex',
       facilities: initial?.facilities ?? [],

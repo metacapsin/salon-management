@@ -3,7 +3,7 @@ import { Alert, Box, Button, TextField, Typography } from '@mui/material'
 import { ApiError, fieldErrorsOf, friendlyError } from '../../api/client'
 import { requestOtp, verifyOtp } from '../../api/customerApi'
 import { useCustomer } from '../../customer/CustomerAuthContext'
-import { cleanName, emailError, nameError, phoneError } from '../../utils/validators'
+import { cleanName, cleanPhoneInput, emailError, nameError, normalizePhone, phoneError } from '../../utils/validators'
 const onlyDigits = (v, max) => v.replace(/\D/g, '').slice(0, max)
 const onlyNameChars = (v) => v.replace(/[^\p{L} .'-]/gu, '').replace(/^[^\p{L}]+/u, '').slice(0, 35)
 // Galat akshar key dabate hi rok do (paste ke liye onChange me bhi safai hoti hai)
@@ -13,6 +13,7 @@ const blockKey = (allowed) => (e) => {
 }
 const blockNonDigits = blockKey(/\d/)
 const blockNonNameChars = blockKey(/[\p{L} .'-]/u)
+const blockNonPhoneChars = blockKey(/[\d+ ]/) // a mobile number may hold digits, "+" and a space (+91 9876543210)
 
 // Customer login ka form: mobile number -> OTP -> (naya ho to) naam. Page par bhi aur popup me bhi yahi chalta hai.
 export default function CustomerLoginForm({ onDone, intro }) {
@@ -60,7 +61,7 @@ export default function CustomerLoginForm({ onDone, intro }) {
     }
     setBusy(true)
     try {
-      const result = await requestOtp(phone, email.trim())
+      const result = await requestOtp(normalizePhone(phone), email.trim())
       setSentTo(result.sentTo ?? '')
       setDevOtp(result.devOtp ?? '')
       setSecondsLeft(result.resendAfterSec)
@@ -87,7 +88,7 @@ export default function CustomerLoginForm({ onDone, intro }) {
     }
     setBusy(true)
     try {
-      const result = await verifyOtp({ phone, otp, ...(step === 'name' ? { name: cleanName(name) } : {}) })
+      const result = await verifyOtp({ phone: normalizePhone(phone), otp, ...(step === 'name' ? { name: cleanName(name) } : {}) })
       if (result.needsName) {
         setStep('name')
         return
@@ -125,12 +126,12 @@ export default function CustomerLoginForm({ onDone, intro }) {
             type="tel"
             autoFocus
             value={phone}
-            onChange={(e) => setPhone(onlyDigits(e.target.value, 12))}
-            onKeyDown={blockNonDigits}
+            onChange={(e) => setPhone(cleanPhoneInput(e.target.value))}
+            onKeyDown={blockNonPhoneChars}
             error={Boolean(errors.phone)}
-            helperText={errors.phone ?? 'Enter your 10-digit mobile number.'}
-            autoComplete="tel-national"
-            slotProps={{ htmlInput: { inputMode: 'numeric' } }}
+            helperText={errors.phone ?? 'Enter your 10-digit mobile number (+91 is optional).'}
+            autoComplete="tel"
+            slotProps={{ htmlInput: { inputMode: 'tel', maxLength: 14 } }}
           />
           <TextField
             label="Email"

@@ -12,7 +12,7 @@ import { COLORS } from '../../config/theme'
 import { todayString } from '../../utils/dates'
 import { formatMoney } from '../../utils/formatMoney'
 import { newRequestKey } from '../../utils/money'
-import { dateError, nameError, phoneError } from '../../utils/validators'
+import { cleanPhoneInput, dateError, nameError, normalizePhone, phoneError, PHONE_INPUT_MAX_LENGTH } from '../../utils/validators'
 
 const PAYMENT = { Paid: 'paid', 'Pay later': 'pending' }
 const METHODS = { Cash: 'cash', UPI: 'upi', Card: 'card', Other: 'other' }
@@ -58,7 +58,7 @@ export default function SellPackageScreen({ navigation }) {
   })
 
   function changePhone(value) {
-    setPhone(value.replace(/\D/g, '').slice(0, 12))
+    setPhone(cleanPhoneInput(value))
     setDuplicate(false)
     setConfirmDuplicate(false)
   }
@@ -75,7 +75,7 @@ export default function SellPackageScreen({ navigation }) {
     sell.mutate({
       requestKey: keyRef.current,
       packageId,
-      customerPhone: phone,
+      customerPhone: normalizePhone(phone),
       customerName: name.trim(),
       paymentStatus: PAYMENT[paymentLabel],
       paymentMethod: METHODS[methodLabel],
@@ -102,7 +102,7 @@ export default function SellPackageScreen({ navigation }) {
 
       <Card style={{ marginTop: 12 }}>
         {formError ? <Text style={styles.banner}>{formError}</Text> : null}
-        <TextField label="Customer mobile (10 digits)" value={phone} onChangeText={changePhone} error={errors.customerPhone} keyboardType="number-pad" maxLength={12} placeholder="9876543210" />
+        <TextField label="Customer mobile (10 digits)" value={phone} onChangeText={changePhone} error={errors.customerPhone} keyboardType="phone-pad" maxLength={PHONE_INPUT_MAX_LENGTH} placeholder="9876543210" />
         <TextField label="Customer name" value={name} onChangeText={setName} error={errors.customerName} maxLength={35} />
         <ChoiceChips label="Payment" options={Object.keys(PAYMENT)} value={paymentLabel} onChange={setPaymentLabel} error={errors.paymentStatus} />
         {paymentLabel === 'Paid' ? <ChoiceChips label="Paid by" options={Object.keys(METHODS)} value={methodLabel} onChange={setMethodLabel} error={errors.paymentMethod} /> : null}
@@ -121,7 +121,7 @@ export default function SellPackageScreen({ navigation }) {
                 sell.mutate({
                   requestKey: keyRef.current,
                   packageId,
-                  customerPhone: phone,
+                  customerPhone: normalizePhone(phone),
                   customerName: name.trim(),
                   paymentStatus: PAYMENT[paymentLabel],
                   paymentMethod: METHODS[methodLabel],

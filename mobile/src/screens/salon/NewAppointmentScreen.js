@@ -9,7 +9,7 @@ import { Card, Screen, SectionTitle } from '../../components/Screen'
 import TextField from '../../components/TextField'
 import { COLORS } from '../../config/theme'
 import { formatMoney } from '../../utils/formatMoney'
-import { cleanName, nameError, phoneError } from '../../utils/validators'
+import { cleanName, cleanPhoneInput, nameError, normalizePhone, phoneError, PHONE_INPUT_MAX_LENGTH } from '../../utils/validators'
 
 const pad = (n) => String(n).padStart(2, '0')
 const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
@@ -110,7 +110,7 @@ export default function NewAppointmentScreen({ navigation }) {
   function submit() {
     setFormError('')
     const found = {}
-    const digits = phone.trim()
+    const digits = normalizePhone(phone)
     if (nameError(name)) found.customerName = nameError(name)
     if (phoneError(digits)) found.customerPhone = phoneError(digits)
     if (!serviceId) found.serviceId = 'Choose a service.'
@@ -139,7 +139,7 @@ export default function NewAppointmentScreen({ navigation }) {
       <Card>
         {formError ? <Text style={styles.banner}>{formError}</Text> : null}
         <TextField label="Customer name" value={name} onChangeText={(v) => { setName(v); clear('customerName') }} error={errors.customerName} placeholder="e.g. Priya Sharma" maxLength={35} />
-        <TextField label="Mobile number" value={phone} onChangeText={(v) => { setPhone(v.replace(/[^\d]/g, '').slice(0, 12)); clear('customerPhone') }} error={errors.customerPhone} keyboardType="number-pad" placeholder="10 digit mobile number" />
+        <TextField label="Mobile number" value={phone} onChangeText={(v) => { setPhone(cleanPhoneInput(v)); clear('customerPhone') }} error={errors.customerPhone} keyboardType="phone-pad" maxLength={PHONE_INPUT_MAX_LENGTH} placeholder="10 digit mobile number" />
       </Card>
 
       <SectionTitle>Service</SectionTitle>
