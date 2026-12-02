@@ -107,9 +107,9 @@ async function publishedSalon(email, slug) {
   return o
 }
 
-test('public salon detail needs a customer login; it shows owner name, phone and services; unpublished salon is 404', async () => {
+test('public salon detail opens without login; it shows owner name, phone and services; unpublished salon is 404', async () => {
   const o = await publishedSalon('pub1@x.com', 'pub-one')
-  assert.equal((await request(h.app).get(api(`/public/salons/${o.salonId}`))).status, 401) // login ke bina nahi
+  assert.equal((await request(h.app).get(api(`/public/salons/${o.salonId}`))).status, 200) // login ke bina bhi khulta he (commit 5c445f7)
 
   const c = await h.customerAgent('9810000101')
   const res = await c.get(api(`/public/salons/${o.salonId}`))

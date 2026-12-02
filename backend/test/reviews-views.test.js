@@ -53,7 +53,7 @@ test('public reviews: real summary and breakdown, no private data, only for visi
   await Salon.updateOne({ _id: o.salonId }, { $set: { 'rating.average': 4.9, 'rating.count': 500 } })
 
   const url = api(`/public/salons/${o.salonId}/reviews`)
-  assert.equal((await request(h.app).get(url)).status, 401)
+  assert.equal((await request(h.app).get(url)).status, 200) // login ke bina bhi khulta he (commit 5c445f7)
   assert.equal((await viewer.get(api(`/public/salons/${hidden.salonId}/reviews`))).status, 404) // publish nahi hua
 
   const res = await viewer.get(url)

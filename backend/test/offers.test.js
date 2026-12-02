@@ -7,7 +7,9 @@ const api = (path) => `/api/v1${path}`
 before(h.connect)
 after(h.disconnect)
 
-const offer = { title: 'Diwali special', discountType: 'percent', discountValue: 20, startsOn: '2026-11-01', endsOn: '2026-11-15' }
+const _today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' })
+const _day = (n) => new Date(Date.parse(`${_today}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10)
+const offer = { title: 'Diwali special', discountType: 'percent', discountValue: 20, startsOn: _day(1), endsOn: _day(15) }
 
 test('owner creates, lists, edits and switches off an offer', async () => {
   const o = await h.ownerWithSalon('off1@x.com', 'off-one')
@@ -35,7 +37,7 @@ test('validation: percent over 100, end before start, unknown service', async ()
   const post = (body) => h.request(h.app).post(api('/offers')).set(auth).send(body)
 
   assert.equal((await post({ ...offer, discountValue: 150 })).status, 400)
-  assert.equal((await post({ ...offer, endsOn: '2026-10-01' })).status, 400)
+  assert.equal((await post({ ...offer, endsOn: _day(-5) })).status, 400)
   assert.equal((await post({ ...offer, serviceIds: ['64b000000000000000000000'] })).status, 400)
   assert.equal((await post({ ...offer, discountType: 'flat', discountValue: 150 })).status, 201)
 })
