@@ -9,7 +9,7 @@ const api = (path) => `/api/v1${path}`
 const request = h.request
 
 const PASSWORD_MESSAGE = 'Password must be between 12 and 20 characters.'
-const MOBILE_MESSAGE = 'Please enter a valid 10-digit mobile number.'
+const MOBILE_MESSAGE = 'Please enter a valid 10-digit Indian mobile number.'
 const NAME_MESSAGE = 'Please enter a valid name.'
 const EMAIL_MESSAGE = 'Please enter a valid email address.'
 
@@ -128,8 +128,8 @@ test('email: invalid formats are refused, spaces and capitals are cleaned', asyn
 })
 
 // ---------- Mobile number ----------
-test('customer login: mobile numbers of 9 and 11 digits, wrong first digit, letters, symbols and +91 are refused', async () => {
-  const bad = ['981002000', '98100200012', '5810020001', '0810020001', '98100abcde', '98100-20001', '+919810020001', '919810020001', ' ', '']
+test('customer login: mobile numbers of 9 and 11 digits, wrong first digit, letters, symbols and wrong +91 spellings are refused', async () => {
+  const bad = ['981002000', '98100200012', '5810020001', '0810020001', '98100abcde', '98100-20001', '919810020001', '+91-9810020001', '+91  9810020001', '+1 9810020001', '+9198100200', '+91 98100 20001', ' ', '']
   for (const phone of bad) {
     assertRejected(await post('/customer/auth/request-otp', { phone }), 'phone', MOBILE_MESSAGE)
   }
@@ -158,7 +158,7 @@ test('salon-side forms refuse invalid names and mobile numbers sent directly to 
 
   // Staff: name rules, optional phone must be a valid mobile number when given
   assertRejected(await send('post', '/staff', { name: 'Staff1' }), 'name', NAME_MESSAGE)
-  for (const phone of ['12345', '98100123456', '+919810012345', 'abc']) {
+  for (const phone of ['12345', '98100123456', '+9198100123', 'abc']) {
     assertRejected(await send('post', '/staff', { name: 'Asha Rao', phone }), 'phone', MOBILE_MESSAGE)
   }
   const staff = await send('post', '/staff', { name: '  Asha    Rao ', phone: '9810012345' })
@@ -247,4 +247,32 @@ test('address: invalid characters and bad PIN codes are refused, spaces are clea
   assert.equal(ok.status, 200, JSON.stringify(ok.body))
   assert.equal(ok.body.data.salon.address.line1, '12, MG Road')
   assert.equal((await patch({ line1: '   ' })).status, 200, 'a salon address part may be left empty')
+})
+
+// ---------- +91 support: every spelling is accepted and stored as 10 digits ----------
+test('mobile number: 9876543210, +919876543210 and +91 9876543210 are accepted everywhere and stored as 10 digits', async () => {
+  const o = await h.ownerWithSalon('phone-formats@x.com', 'phone-formats')
+  const auth = h.bearer(o.token, o.salonId)
+  const send = (method, path, body) => request(h.app)[method](api(path)).set(auth).send(body)
+  const spellings = ['9876543210', '+919876543210', '+91 9876543210']
+
+  for (const [i, phone] of spellings.entries()) {
+    // Staff (optional phone)
+    const staff = await send('post', '/staff', { name: `Asha Rao${'x'.repeat(0)}`, phone })
+    assert.equal(staff.status, 201, `${phone}: ${JSON.stringify(staff.body)}`)
+    assert.equal(staff.body.data.staff.phone, '9876543210', `${phone} must be stored as 10 digits`)
+    // Contact form
+    const contact = await post('/contact', { name: 'Asha Verma', email: `asha${i}@example.com`, phone, message: 'I own two salons and want to join Glamora.' })
+    assert.equal(contact.status, 201, `${phone}: ${JSON.stringify(contact.body)}`)
+    assert.equal((await h.models.ContactInquiry.findOne({ email: `asha${i}@example.com` }).lean()).phone, '9876543210')
+  }
+
+  // Salon settings phone
+  const settings = await send('patch', '/salons/current', { phone: '+91 9876543210' })
+  assert.equal(settings.status, 200, JSON.stringify(settings.body))
+  assert.equal((await h.models.Salon.findById(o.salonId).lean()).ownerContact.phone, '9876543210')
+
+  // The empty optional phone still works, and an invalid one is still refused with the new message
+  assert.equal((await send('post', '/staff', { name: 'No Phone' })).status, 201)
+  assertRejected(await send('post', '/staff', { name: 'Bad Phone', phone: '+91 98765' }), 'phone', MOBILE_MESSAGE)
 })

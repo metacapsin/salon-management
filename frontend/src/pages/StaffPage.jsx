@@ -32,7 +32,8 @@ import { createStaff, deleteStaff, listServices, listStaff, updateStaff } from '
 import { useAuth } from '../auth/AuthContext'
 import { roleCan } from '../auth/permissions'
 import QueryState from '../components/QueryState'
-import { nameError, phoneError } from '../utils/validators'
+import { cleanPhoneInput, nameError, normalizePhone, phoneError } from '../utils/validators'
+import { formatDuration } from '../utils/duration'
 import ResponsiveTable from '../components/ResponsiveTable'
 import EditIcon from '@mui/icons-material/EditOutlined'
 
@@ -98,7 +99,7 @@ function StaffDialog({ staff, services, onClose, onSaved }) {
     setProblems(found)
     setTouched({ name: true, phone: true })
     if (found.length || Object.keys(fieldErrors).length) return
-    const body = { name: name.trim(), title: title.trim(), phone: phone.trim(), skills, serviceIds, weeklyHours: weekly }
+    const body = { name: name.trim(), title: title.trim(), phone: normalizePhone(phone), skills, serviceIds, weeklyHours: weekly }
     setSaving(true)
     try {
       if (staff) await updateStaff(staff.id, body)
@@ -131,7 +132,7 @@ function StaffDialog({ staff, services, onClose, onSaved }) {
         <TextField size="small" label="Name" value={name} autoFocus onChange={(e) => setName(e.target.value)} {...fieldProps('name')} slotProps={{ htmlInput: { maxLength: 35 } }} />
         <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' } }}>
           <TextField size="small" label="Role (e.g. Senior Stylist)" value={title} onChange={(e) => setTitle(e.target.value)} slotProps={{ htmlInput: { maxLength: 60 } }} />
-          <TextField size="small" label="Phone (optional)" value={phone} onChange={(e) => setPhone(e.target.value)} {...fieldProps('phone')} slotProps={{ htmlInput: { maxLength: 15, inputMode: 'tel' } }} />
+          <TextField size="small" label="Phone (optional)" value={phone} onChange={(e) => setPhone(cleanPhoneInput(e.target.value))} {...fieldProps('phone')} slotProps={{ htmlInput: { maxLength: 14, inputMode: 'tel' } }} />
         </Box>
         <Autocomplete
           multiple
@@ -164,7 +165,7 @@ function StaffDialog({ staff, services, onClose, onSaved }) {
           ) : (
             <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' } }}>
               {services.map((s) => (
-                <FormControlLabel key={s.id} control={<Checkbox checked={serviceIds.includes(s.id)} onChange={() => toggleService(s.id)} />} label={`${s.name} (${s.durationMin} min)`} />
+                <FormControlLabel key={s.id} control={<Checkbox checked={serviceIds.includes(s.id)} onChange={() => toggleService(s.id)} />} label={`${s.name} (${formatDuration(s.durationMin)})`} />
               ))}
             </Box>
           )}

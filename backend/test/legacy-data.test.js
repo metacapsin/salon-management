@@ -33,8 +33,8 @@ test('the safety net still refuses a NEW bad value on a record that was just mod
   const owner = await h.ownerWithSalon('lg-owner2@x.com', 'lg-owner2')
   const salon = await h.models.Salon.findById(owner.salonId)
   salon.ownerContact.phone = '12345'
-  await assert.rejects(() => salon.save(), /valid 10-digit mobile number/)
+  await assert.rejects(() => salon.save(), /valid 10-digit Indian mobile number/)
 
   const customer = new h.models.Customer({ phone: '+91 98100 11644', name: 'Test Customer' })
-  await assert.rejects(() => customer.save(), /valid 10-digit mobile number/)
+  await assert.rejects(() => customer.save(), /valid 10-digit Indian mobile number/)
 })

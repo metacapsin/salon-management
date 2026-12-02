@@ -15,7 +15,7 @@ export const PASSWORD_ERROR = 'Password must be between 12 and 20 characters.'
 export const NAME_REQUIRED = 'Name is required.'
 export const NAME_ERROR = 'Please enter a valid name.'
 export const PHONE_REQUIRED = 'Mobile number is required.'
-export const PHONE_ERROR = 'Please enter a valid 10-digit mobile number.'
+export const PHONE_ERROR = 'Please enter a valid 10-digit Indian mobile number.'
 export const REQUIRED_ERROR = 'This field is required.'
 
 // ---- Email ----
@@ -58,17 +58,40 @@ export function nameError(value, max = NAME_MAX_LENGTH) {
   return ''
 }
 
-// ---- Indian mobile number: exactly 10 digits, first digit 6-9. No +91, spaces or symbols. ----
-export const PHONE_PATTERN = /^[6-9]\d{9}$/
+// ---- Indian mobile number: exactly 10 digits, first digit 6-9 (mirrors backend/src/utils/schemas.js). ----
+// A person may type 9876543210, +919876543210 or +91 9876543210. We always SEND and STORE the plain 10 digits.
+export const PHONE_PATTERN = /^[6-9]\d{9}$/ // the stored form
+export const PHONE_INPUT_PATTERN = /^(?:\+91 ?)?[6-9]\d{9}$/ // what may be typed
 
 export function isValidPhone(value) {
-  return PHONE_PATTERN.test(String(value ?? '').trim())
+  return PHONE_INPUT_PATTERN.test(String(value ?? '').trim())
+}
+
+// "+91 9876543210" -> "9876543210". Anything that is not a valid number is returned trimmed and unchanged,
+// so the validation message still appears for it.
+export function normalizePhone(value) {
+  const text = String(value ?? '').trim()
+  return PHONE_INPUT_PATTERN.test(text) ? text.slice(-10) : text
+}
+
+// For a phone box while typing: only digits, "+" and a space can be entered (no letters or other symbols), at most 14 characters.
+export const PHONE_INPUT_MAX_LENGTH = 14
+export function cleanPhoneInput(value) {
+  return String(value ?? '').replace(/[^\d+ ]/g, '').slice(0, PHONE_INPUT_MAX_LENGTH)
+}
+
+// For showing a number that is ALREADY saved (older records may be "+91 98100 10000"): show the plain 10 digits when
+// that is what it really is, otherwise show it as it is. Never used for validation.
+export function savedPhoneForInput(value) {
+  const compact = String(value ?? '').replace(/[\s()-]/g, '')
+  const match = /^(?:\+?91)?([6-9]\d{9})$/.exec(compact)
+  return match ? match[1] : String(value ?? '')
 }
 
 export function phoneError(value, { required = true } = {}) {
   const text = String(value ?? '').trim()
   if (!text) return required ? PHONE_REQUIRED : ''
-  return PHONE_PATTERN.test(text) ? '' : PHONE_ERROR
+  return PHONE_INPUT_PATTERN.test(text) ? '' : PHONE_ERROR
 }
 
 // ---- Login ----

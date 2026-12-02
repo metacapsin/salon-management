@@ -12,7 +12,7 @@ const MESSAGES = {
   passwordRequired: 'Password is required.',
   nameRequired: 'Name is required.',
   nameInvalid: 'Please enter a valid name.',
-  mobileInvalid: 'Please enter a valid 10-digit mobile number.',
+  mobileInvalid: 'Please enter a valid 10-digit Indian mobile number.',
   dateInvalid: 'Please enter a valid date.',
   addressInvalid: 'Please enter a valid address.',
   pincodeInvalid: 'Please enter a valid 6-digit PIN code.',
@@ -68,14 +68,28 @@ const businessName = (max = 100, label = 'Name') =>
       .max(max, `${label} can be at most ${max} characters.`),
   )
 
-// Indian mobile number: exactly 10 digits, first digit 6-9. No +91, spaces or other characters.
+// Indian mobile number: exactly 10 digits, first digit 6-9.
+// MOBILE_PATTERN is the STORED form (always 10 digits, used by the database models).
+// MOBILE_INPUT_PATTERN is what a person may TYPE: 9876543210, +919876543210 or +91 9876543210.
+// normalizeMobile() turns every accepted input into the 10-digit stored form, so the same person is never saved
+// twice under two spellings (the unique customer phone and all phone lookups keep working).
 const MOBILE_PATTERN = /^[6-9]\d{9}$/
-const mobile = z.string({ error: MESSAGES.mobileInvalid }).trim().regex(MOBILE_PATTERN, MESSAGES.mobileInvalid)
+const MOBILE_INPUT_PATTERN = /^(?:\+91 ?)?[6-9]\d{9}$/
+const normalizeMobile = (value) => {
+  const text = String(value ?? '').trim()
+  return MOBILE_INPUT_PATTERN.test(text) ? text.slice(-10) : text
+}
+const mobile = z
+  .string({ error: MESSAGES.mobileInvalid })
+  .trim()
+  .refine((v) => MOBILE_INPUT_PATTERN.test(v), MESSAGES.mobileInvalid)
+  .transform(normalizeMobile)
 // Same rule, but an empty string is allowed (optional phone fields).
 const optionalMobile = z
   .string({ error: MESSAGES.mobileInvalid })
   .trim()
-  .refine((v) => v === '' || MOBILE_PATTERN.test(v), MESSAGES.mobileInvalid)
+  .refine((v) => v === '' || MOBILE_INPUT_PATTERN.test(v), MESSAGES.mobileInvalid)
+  .transform(normalizeMobile)
 
 // Calendar date as YYYY-MM-DD. Must be a REAL date ("2026-02-31" and "9999-99-99" are refused).
 const isRealDate = (v) => /^\d{4}-\d{2}-\d{2}$/.test(v) && new Date(v + 'T00:00:00Z').toISOString().slice(0, 10) === v
@@ -124,6 +138,8 @@ module.exports = {
   PASSWORD_MAX,
   NAME_PATTERN,
   MOBILE_PATTERN,
+  MOBILE_INPUT_PATTERN,
+  normalizeMobile,
   email,
   newPassword,
   loginPassword,

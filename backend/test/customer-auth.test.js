@@ -11,9 +11,9 @@ after(h.disconnect)
 const askOtp = (agent, phone) => agent.post(api('/customer/auth/request-otp')).send({ phone })
 const verify = (agent, body) => agent.post(api('/customer/auth/verify-otp')).send(body)
 
-test('mobile number rules: exactly 10 digits, first digit 6-9 (no +91 or 91 prefix)', async () => {
+test('mobile number rules: exactly 10 digits, first digit 6-9 (+91 / +91 space is accepted, a bare 91 prefix is not)', async () => {
   const agent = h.request.agent(h.app)
-  for (const bad of ['12345', '98100abcde', '+91 98100 12345', '5810012345', '981001234567', '98100123456', '919810020002', '+919810020002', '098100123']) {
+  for (const bad of ['12345', '98100abcde', '+91 98100 12345', '5810012345', '981001234567', '98100123456', '919810020002', '+91-9810020002', '+91  9810020002', '+1 9810020002', '098100123']) {
     assert.equal((await askOtp(agent, bad)).status, 400, `should refuse ${bad}`)
   }
   assert.equal((await askOtp(agent, '9810020001')).status, 200)
@@ -159,4 +159,16 @@ test('mobile app: OTP to email, token in JSON, Bearer works on /me, no duplicate
   const second = await mobileVerify({ phone, otp: again.body.data.devOtp })
   assert.equal(second.status, 200)
   assert.equal(await h.models.Customer.countDocuments({ phone }), 1)
+})
+
+test('mobile number: 9810029005, +919810029005 and +91 9810029005 are the SAME customer (stored as 10 digits, no duplicate)', async () => {
+  const agent = h.request.agent(h.app)
+  const asked = await askOtp(agent, '9810029005')
+  assert.equal(asked.status, 200)
+  // the code was requested with the plain number; confirming it with a +91 spelling must work and create ONE customer
+  const done = await verify(agent, { phone: '+91 9810029005', otp: asked.body.data.devOtp, name: 'Meera Kapoor' })
+  assert.equal(done.status, 200, JSON.stringify(done.body))
+  assert.equal(done.body.data.customer.phone, '9810029005', 'the API answers with the 10-digit form')
+  assert.equal(await h.models.Customer.countDocuments({ phone: { $in: ['9810029005', '+919810029005', '+91 9810029005'] } }), 1)
+  assert.equal(await h.models.Customer.countDocuments({ phone: '9810029005' }), 1)
 })

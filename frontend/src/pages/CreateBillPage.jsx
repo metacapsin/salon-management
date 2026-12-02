@@ -23,7 +23,7 @@ import {
 import CloseIcon from '@mui/icons-material/Close'
 import { createInvoice, listBillableAppointments, previewInvoice } from '../api/billingApi'
 import { friendlyError } from '../api/client'
-import { isValidPhone, nameError } from '../utils/validators'
+import { PHONE_ERROR, cleanPhoneInput, isValidPhone, nameError, normalizePhone } from '../utils/validators'
 import { getBookingBenefits, listCustomers, listOffers, listServices } from '../api/salonApi'
 import { useAuth } from '../auth/AuthContext'
 import { formatMoney, formatPaise } from '../utils/formatMoney'
@@ -60,7 +60,7 @@ export default function CreateBillPage() {
   })
   const servicesQuery = useQuery({ queryKey: [...key, 'services'], queryFn: listServices })
   const offersQuery = useQuery({ queryKey: [...key, 'offers'], queryFn: listOffers })
-  const apptQuery = useQuery({ queryKey: [...key, 'billable', phone], queryFn: () => listBillableAppointments(phone), enabled: phoneValid })
+  const apptQuery = useQuery({ queryKey: [...key, 'billable', phone], queryFn: () => listBillableAppointments(normalizePhone(phone)), enabled: phoneValid })
   const appointments = phoneValid ? (apptQuery.data?.appointments ?? []) : []
   const booking = appointments.find((a) => a.id === bookingId) ?? null
   const benefitsQuery = useQuery({
@@ -78,7 +78,7 @@ export default function CreateBillPage() {
     const b = { applyMembership, lines: lines.map((l) => ({ serviceId: l.serviceId, quantity: l.quantity })) }
     if (bookingId) b.bookingId = bookingId
     else {
-      b.customerPhone = phone
+      b.customerPhone = normalizePhone(phone)
       b.customerName = name.trim()
     }
     if (offerId) b.offerId = offerId
@@ -174,13 +174,13 @@ export default function CreateBillPage() {
             label="Mobile number"
             value={phone}
             onChange={(e) => {
-              setPhone(e.target.value.replace(/\D/g, '').slice(0, 12))
+              setPhone(cleanPhoneInput(e.target.value))
               setBookingId('')
               setRedeem({})
             }}
             error={Boolean(phone) && !phoneValid}
-            helperText={phone && !phoneValid ? 'Please enter a valid 10-digit mobile number.' : ''}
-            slotProps={{ htmlInput: { inputMode: 'numeric' } }}
+            helperText={phone && !phoneValid ? PHONE_ERROR : ''}
+            slotProps={{ htmlInput: { inputMode: 'tel', maxLength: 14 } }}
             sx={{ width: '100%' }}
           />
           <TextField size="small" label="Customer name" value={name} onChange={(e) => setName(e.target.value)} disabled={Boolean(bookingId)} error={Boolean(nameProblem)} helperText={nameProblem} slotProps={{ htmlInput: { maxLength: 35 } }} sx={{ width: '100%' }} />

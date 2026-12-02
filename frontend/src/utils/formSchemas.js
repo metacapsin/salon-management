@@ -11,6 +11,7 @@ import {
   emailError,
   nameError,
   newPasswordError,
+  normalizePhone,
   phoneError,
 } from './validators'
 
@@ -26,9 +27,10 @@ export const emailField = z.string().trim().toLowerCase().superRefine(checkWith(
 export const nameField = (max = NAME_MAX_LENGTH) => z.string().transform(cleanName).superRefine(checkWith((v) => nameError(v, max)))
 export const optionalNameField = (max = NAME_MAX_LENGTH) => z.string().transform(cleanName).superRefine(checkWith((v) => (v === '' ? '' : nameError(v, max))))
 
-// Mobile number: exactly 10 digits starting 6-9. Required by default; optionalPhoneField also accepts an empty value.
-export const phoneField = z.string().trim().superRefine(checkWith((v) => phoneError(v)))
-export const optionalPhoneField = z.string().trim().superRefine(checkWith((v) => phoneError(v, { required: false })))
+// Mobile number: 10 digits starting 6-9, typed as 9876543210, +919876543210 or +91 9876543210. The result is the plain 10 digits.
+// Required by default; optionalPhoneField also accepts an empty value.
+export const phoneField = z.string().trim().superRefine(checkWith((v) => phoneError(v))).transform(normalizePhone)
+export const optionalPhoneField = z.string().trim().superRefine(checkWith((v) => phoneError(v, { required: false }))).transform(normalizePhone)
 
 export const addressField = (max = 200) => z.string().trim().max(max, `At most ${max} characters.`).regex(ADDRESS_PATTERN, ADDRESS_ERROR)
 // PIN is optional: empty is fine, otherwise it must be 6 digits
@@ -107,10 +109,11 @@ export const serviceSchema = z
     description: z.string().trim().max(500, 'At most 500 characters.'),
     price: z.coerce.number({ error: 'Enter a price.' }).int('Use whole rupees.').min(0, 'Price cannot be negative.').max(1000000, 'Price is too high.'),
     durationMin: z.coerce
-      .number({ error: 'Enter the duration in minutes.' })
+      .number({ error: 'Enter a valid duration.' })
       .int('Use whole minutes.')
+      .positive('Duration must be more than 0.')
       .min(5, 'At least 5 minutes.')
-      .max(480, 'At most 480 minutes (8 hours).')
+      .max(480, 'At most 8 hours.')
       .refine((v) => v % 5 === 0, 'Use 5 minute steps, like 30 or 45.'),
     atSalon: z.boolean(),
     atHome: z.boolean(),

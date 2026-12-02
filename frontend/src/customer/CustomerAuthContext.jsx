@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { useQueryClient } from '@tanstack/react-query'
 import { ApiError, setCustomerSessionLostHandler } from '../api/client'
 import { customerLogout, getCustomerMe } from '../api/customerApi'
+import { rememberSession, shouldCheckSession } from '../auth/sessionHint'
 
 // Customer (salon dhundhne aur book karne wala) ka login. Salon owner/staff ke AuthContext se bilkul alag hai.
 // status: 'loading' | 'authenticated' | 'anonymous'
@@ -14,10 +15,20 @@ export function CustomerAuthProvider({ children }) {
   // Page khulte hi cookie se pata karo ki customer login hai ya nahi
   useEffect(() => {
     let cancelled = false
+    // Pichli baar customer login nahi tha to server ko poochna hi nahi (warna console me 401 red error aata he)
+    if (!shouldCheckSession('customer')) {
+      setState({ status: 'anonymous', customer: null })
+      return
+    }
     getCustomerMe()
-      .then((customer) => !cancelled && setState({ status: 'authenticated', customer }))
+      .then((customer) => {
+        if (cancelled) return
+        rememberSession('customer', true)
+        setState({ status: 'authenticated', customer })
+      })
       .catch((error) => {
         if (cancelled) return
+        if (error instanceof ApiError && error.status === 401) rememberSession('customer', false)
         // Server band ho to bhi "anonymous" maante hain; login page khud error dikha dega
         if (!(error instanceof ApiError)) console.error(error)
         setState({ status: 'anonymous', customer: null })
@@ -29,16 +40,23 @@ export function CustomerAuthProvider({ children }) {
 
   // Kisi bhi request par "login chahiye" aaye (cookie khatam) to wapas login par bhejne ke liye
   useEffect(() => {
-    setCustomerSessionLostHandler(() => setState({ status: 'anonymous', customer: null }))
+    setCustomerSessionLostHandler(() => {
+      rememberSession('customer', false)
+      setState({ status: 'anonymous', customer: null })
+    })
     return () => setCustomerSessionLostHandler(() => {})
   }, [])
 
-  const signedIn = useCallback((customer) => setState({ status: 'authenticated', customer }), [])
+  const signedIn = useCallback((customer) => {
+    rememberSession('customer', true)
+    setState({ status: 'authenticated', customer })
+  }, [])
 
   const logout = useCallback(async () => {
     try {
       await customerLogout()
     } finally {
+      rememberSession('customer', false)
       setState({ status: 'anonymous', customer: null })
       queryClient.removeQueries({ queryKey: ['public'] }) // purana customer ka data na bache
     }

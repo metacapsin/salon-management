@@ -10,7 +10,7 @@ const { recordAudit } = require('../audit/audit.service')
 const { withTransaction } = require('../../utils/transaction')
 const { requestReview } = require('../reviews/reviews.service')
 const { bookingBenefits } = require('./benefits')
-const { buildSlots, dateInRange, isRealDate } = require('./slots')
+const { buildSlots, checkStart, dateInRange, isRealDate } = require('./slots')
 
 const router = express.Router()
 router.use(authenticate, requireSalon)
@@ -117,13 +117,33 @@ router.get('/slots', can('appointments.write'), validate({ query: slotsQuery }),
   sendSuccess(req, res, { slots: await slotsFor(req.salon, { date, durationMin, staff }) })
 })
 
+// Staff ke hisaab se salon/staff ke ghante (staff ki apni shift ho to wo)
+const hoursFor = (branch, staff) => (staff && hasOwnHours(staff) ? { ...branch, weeklyHours: staff.weeklyHours } : branch)
+
+const checkQuery = z.object({ date: dateStr, serviceId: objectId, staffId: objectId.optional(), startTime: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Choose a valid time.') })
+
+// GET /bookings/check?date=..&serviceId=..&staffId=..&startTime=10:05 -> custom time free hai? + end time
+router.get('/check', can('appointments.write'), validate({ query: checkQuery }), async (req, res) => {
+  const { date, serviceId, staffId, startTime } = req.valid.query
+  if (!dateInRange(date, req.salon.timezone)) throw fieldError(400, 'VALIDATION_ERROR', 'date', OUT_OF_RANGE)
+  const services = await chosenServices(req.salon, [serviceId])
+  const staff = staffId ? await findStaff(req.salon, staffId, [serviceId]) : null
+  const durationMin = services.reduce((sum, s) => sum + s.durationMin, 0)
+  const [branch, bookings] = await Promise.all([
+    Branch.findOne({ salonId: req.salon._id }).lean(),
+    Booking.find({ salonId: req.salon._id, date, status: { $in: OPEN_STATUSES }, ...(staff ? { staffId: staff._id } : {}) }).select('startTime durationMin').lean(),
+  ])
+  const r = checkStart({ date, startTime, durationMin, branch: hoursFor(branch, staff), bookings, timeZone: req.salon.timezone, staffName: staff?.name, ...(staff ? { capacity: 1 } : {}) })
+  sendSuccess(req, res, { available: r.ok, endTime: r.endTime, durationMin, ...(r.ok ? {} : { reason: r.reason, message: r.message }) })
+})
+
 const createBody = z.strictObject({
   customerName: personName,
   customerPhone: mobile,
   serviceId: objectId,
   staffId: objectId.optional(),
   date: dateStr.refine(isRealDate, 'Choose a real date.'),
-  startTime: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Choose a time slot.'),
+  startTime: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Choose a valid time.'),
   note: z.string().trim().max(300).default(''),
 })
 
@@ -138,7 +158,6 @@ router.post('/', can('appointments.write'), validate({ body: createBody }), asyn
   const services = await chosenServices(salon, [b.serviceId])
   const staff = b.staffId ? await findStaff(salon, b.staffId, [b.serviceId]) : null
   const durationMin = services.reduce((sum, s) => sum + s.durationMin, 0)
-  const taken = () => fieldError(409, 'SLOT_UNAVAILABLE', 'startTime', 'This time is not available. Please choose another slot.')
 
   const booking = await withTransaction(async (session) => {
     // Staff ki row par likhna: do log ek hi waqt par ek hi staff ko book karein to ek transaction conflict me hat jaata hai
@@ -146,9 +165,10 @@ router.post('/', can('appointments.write'), validate({ body: createBody }), asyn
     const open = await Booking.find({ salonId: salon._id, date: b.date, status: { $in: OPEN_STATUSES }, ...(staff ? { staffId: staff._id } : {}) }, null, { session })
       .select('startTime durationMin')
       .lean()
-    const hours = staff && hasOwnHours(staff) ? { ...(await Branch.findOne({ salonId: salon._id }).lean()), weeklyHours: staff.weeklyHours } : await Branch.findOne({ salonId: salon._id }).lean()
-    const slot = buildSlots({ date: b.date, durationMin, branch: hours, bookings: open, timeZone: salon.timezone, ...(staff ? { capacity: 1 } : {}) }).find((s) => s.time === b.startTime)
-    if (!slot?.available) throw taken()
+    const branch = await Branch.findOne({ salonId: salon._id }).lean()
+    // Koi bhi minute (10:05) chalega, bas ghante ke andar ho aur start-end kisi booking se overlap na kare
+    const r = checkStart({ date: b.date, startTime: b.startTime, durationMin, branch: hoursFor(branch, staff), bookings: open, timeZone: salon.timezone, staffName: staff?.name, ...(staff ? { capacity: 1 } : {}) })
+    if (!r.ok) throw fieldError(409, 'SLOT_UNAVAILABLE', 'startTime', r.message)
     const subtotal = services.reduce((sum, s) => sum + s.price, 0)
     const [created] = await Booking.create(
       [
