@@ -72,7 +72,7 @@ export default function BookScreen({ route, navigation }) {
   const total = subtotal - (offer?.discount ?? 0)
 
   const book = useMutation({
-    mutationFn: () => createBooking(salon.id, { mode, date, startTime: time, serviceIds, address: mode === 'home' ? address.trim() : '', note: note.trim(), ...(offerId ? { offerId } : {}) }),
+    mutationFn: () => createBooking(salon.id, { mode, date, startTime: time, serviceIds, address: mode === 'home' ? address.replace(/\s+/g, ' ').trim() : '', note: note.trim(), ...(offerId ? { offerId } : {}) }),
     onSuccess: (booking) => {
       queryClient.invalidateQueries({ queryKey: ['public', 'my-bookings'] })
       setDone(booking)
