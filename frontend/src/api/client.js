@@ -103,8 +103,34 @@ export function refreshSession() {
   return refreshInFlight
 }
 
+// Token ki expiry (JWT ke "exp" se). Padh na sake to null: tab purana 401-retry raasta hi kaam karega.
+function tokenExpiresAt(token) {
+  try {
+    const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')))
+    return typeof payload.exp === 'number' ? payload.exp * 1000 : null
+  } catch {
+    return null
+  }
+}
+
+// Token 30 second me (ya pehle hi) expire ho jaye to request se PEHLE refresh kar lo,
+// taki tab ko der se kholne par 7 requests ek saath 401 na khayein (console me red errors).
+// Refresh fail ho jaye to koi nuksaan nahi: request bhejo, 401 aaye to neeche wala retry sambhal lega.
+async function refreshIfExpiring(options) {
+  if (options.auth === false || !accessToken) return
+  const exp = tokenExpiresAt(accessToken)
+  if (exp !== null && exp - Date.now() < 30_000) {
+    try {
+      await refreshSession()
+    } catch {
+      // neeche ka normal flow dekh lega
+    }
+  }
+}
+
 // Protected request: token purana ho gaya (401) to ek baar refresh karke dobara koshish.
 export async function request(path, options = {}) {
+  await refreshIfExpiring(options)
   try {
     return await send(path, options)
   } catch (error) {
