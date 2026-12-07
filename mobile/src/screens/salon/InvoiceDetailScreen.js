@@ -179,6 +179,7 @@ export default function InvoiceDetailScreen({ route }) {
             <Row label="Subtotal" value={formatPaise(invoice.subtotal)} />
             {invoice.offer ? <Row label={`Offer: ${invoice.offer.title}`} value={`−${formatPaise(invoice.offer.discount)}`} color={COLORS.success} /> : null}
             {invoice.membership ? <Row label={`Membership: ${invoice.membership.planName}`} value={`−${formatPaise(invoice.membership.discount)}`} color={COLORS.success} /> : null}
+            {invoice.travelCharge > 0 ? <Row label="Travel charge" value={formatPaise(invoice.travelCharge)} /> : null}
             {invoice.tax.total > 0 ? (
               <>
                 <Row label="Taxable amount" value={formatPaise(invoice.taxableAmount)} />

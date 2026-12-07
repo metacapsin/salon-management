@@ -226,3 +226,21 @@ test('preview gives the same numbers as the real bill and writes nothing; billab
   const other = await setup('inv6b@x.com', 'inv-six-b')
   assert.equal((await get(other.auth, '/invoices/billable-appointments?customerPhone=9810000008')).body.data.appointments.length, 0)
 })
+
+test('home visit bill includes the travel charge; discounts never reduce it', async () => {
+  const s = await setup('inv-travel@x.com', 'inv-travel')
+  const b = await booking(s, '9810000031', [s.hair], { mode: 'home', address: '12 Rose Street, Jaipur', travelCharge: 200, total: 700 })
+  const offer = await h.models.Offer.create({ salonId: s.o.salonId, title: 'Full off', discountType: 'percent', discountValue: 100, startsOn: today(), endsOn: today() })
+  const body = { requestKey: key(), bookingId: String(b._id), offerId: String(offer._id) }
+
+  const preview = await post(s.auth, '/invoices/preview', { bookingId: String(b._id) })
+  assert.equal(preview.status, 200, JSON.stringify(preview.body))
+  assert.equal(preview.body.data.travelCharge, 20000)
+  assert.equal(preview.body.data.total, 70000)
+
+  const res = await post(s.auth, '/invoices', body)
+  assert.equal(res.status, 201, JSON.stringify(res.body))
+  assert.equal(res.body.data.invoice.discountTotal, 50000)
+  assert.equal(res.body.data.invoice.travelCharge, 20000)
+  assert.equal(res.body.data.invoice.total, 20000)
+})

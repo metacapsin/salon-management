@@ -547,6 +547,8 @@ const invoiceSchema = new Schema(
       default: null,
     },
     discountTotal: moneyField,
+    // Home visit ka travel charge (paise). Is par offer/membership nahi lagta. Purane bills me 0.
+    travelCharge: { type: Number, default: 0, min: 0, validate: Number.isSafeInteger },
     taxableAmount: moneyField,
     tax: {
       ratePercent: { type: Number, required: true },

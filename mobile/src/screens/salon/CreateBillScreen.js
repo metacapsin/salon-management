@@ -224,6 +224,12 @@ export default function CreateBillScreen({ navigation }) {
                   <Text style={[styles.rowValue, { color: COLORS.success }]}>−{formatPaise(q.membership.discount)}</Text>
                 </View>
               ) : null}
+              {q.travelCharge > 0 ? (
+                <View style={styles.row}>
+                  <Text style={styles.rowLabel}>Travel charge</Text>
+                  <Text style={styles.rowValue}>{formatPaise(q.travelCharge)}</Text>
+                </View>
+              ) : null}
               <View style={styles.divider} />
               <View style={styles.row}>
                 <Text style={styles.total}>Total</Text>

@@ -230,6 +230,7 @@ export default function InvoiceDetailPage() {
                 <Row label="Subtotal" value={inv.subtotal} />
                 {inv.offer && <Row label={`Offer: ${inv.offer.title}`} value={-inv.offer.discount} />}
                 {inv.membership && <Row label={`Membership: ${inv.membership.planName}`} value={-inv.membership.discount} />}
+                {inv.travelCharge > 0 && <Row label="Travel charge" value={inv.travelCharge} />}
                 {/* Naye bills me GST nahi lagta; sirf purane bills (jinme GST ban chuka he) me dikhta he, taaki unka total milta rahe */}
                 {inv.tax.total > 0 && (
                   <>

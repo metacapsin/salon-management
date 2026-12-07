@@ -1,5 +1,5 @@
 // Bill ka poora hisaab, ek hi jagah, sirf paise (integer) me. Route iske alawa kuch nahi jodta-ghatata.
-// Order: line total -> (package-covered units hatao) -> offer -> membership -> GST -> final total.
+// Order: line total -> (package-covered units hatao) -> offer -> membership -> travel charge -> GST -> final total.
 const { toPaise, gstOn } = require('./money')
 
 // rule = { discountType: 'percent'|'flat', discountValue (rupees ya %), serviceIds: [] }; khaali serviceIds = saari services
@@ -12,7 +12,7 @@ function discountOn(rule, lines) {
 }
 
 // lines: [{ serviceId, name, unitPrice (paise), quantity, coveredUnits }]
-function computeInvoice({ lines, offer = null, membership = null }) {
+function computeInvoice({ lines, offer = null, membership = null, travelCharge = 0 }) {
   const priced = lines.map((l) => {
     const covered = Math.min(l.coveredUnits ?? 0, l.quantity)
     return { ...l, coveredUnits: covered, lineTotal: l.unitPrice * (l.quantity - covered) }
@@ -22,7 +22,7 @@ function computeInvoice({ lines, offer = null, membership = null }) {
   // Membership offer ke baad bache paise se zyada kabhi nahi kaat sakta
   const membershipDiscount = membership ? Math.min(discountOn(membership, priced), subtotal - offerDiscount) : 0
   const discountTotal = offerDiscount + membershipDiscount
-  const taxableAmount = subtotal - discountTotal
+  const taxableAmount = subtotal - discountTotal + travelCharge // travel charge par discount nahi
   const gst = gstOn(taxableAmount)
   return {
     lines: priced,
@@ -30,6 +30,7 @@ function computeInvoice({ lines, offer = null, membership = null }) {
     offerDiscount,
     membershipDiscount,
     discountTotal,
+    travelCharge,
     taxableAmount,
     tax: { ratePercent: gst.taxRatePercent, cgst: gst.cgst, sgst: gst.sgst, total: gst.tax },
     total: taxableAmount + gst.tax,

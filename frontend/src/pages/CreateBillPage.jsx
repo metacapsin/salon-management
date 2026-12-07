@@ -302,6 +302,7 @@ export default function CreateBillPage() {
                 <Row label="Subtotal" value={q.subtotal} />
                 {q.offer && <Row label={`Offer: ${q.offer.title}`} value={-q.offer.discount} />}
                 {q.membership && <Row label={`Membership: ${q.membership.planName}`} value={-q.membership.discount} />}
+                {q.travelCharge > 0 && <Row label="Travel charge" value={q.travelCharge} />}
                 <Row label="Total" value={q.total} bold />
               </TableBody>
             </Table>

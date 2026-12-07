@@ -50,6 +50,7 @@ function present(inv) {
     offer: inv.offer,
     membership: inv.membership,
     discountTotal: inv.discountTotal,
+    travelCharge: inv.travelCharge ?? 0,
     taxableAmount: inv.taxableAmount,
     tax: inv.tax,
     total: inv.total,
@@ -265,7 +266,7 @@ async function buildQuote(req, b) {
     if (best) membership = { rule: best.cm, meta: { customerMembershipId: best.cm._id, planName: best.cm.planName }, alreadyOnBooking: Boolean(booking?.membership) }
   }
 
-  const calc = computeInvoice({ lines: chargeLines, offer: offer?.rule, membership: membership?.rule })
+  const calc = computeInvoice({ lines: chargeLines, offer: offer?.rule, membership: membership?.rule, travelCharge: toPaise(booking?.travelCharge ?? 0) })
   return { salonId, today, booking, customerPhone, customerName, customer, covered, newRedemptions, offer, membership, calc }
 }
 
@@ -281,6 +282,7 @@ router.post('/preview', can('billing.write'), validate({ body: previewBody }), a
     offer: q.offer ? { ...q.offer.meta, discount: c.offerDiscount } : null,
     membership: q.membership ? { ...q.membership.meta, discount: c.membershipDiscount } : null,
     discountTotal: c.discountTotal,
+    travelCharge: c.travelCharge,
     taxableAmount: c.taxableAmount,
     tax: c.tax,
     total: c.total,
@@ -347,6 +349,7 @@ router.post('/', can('billing.write'), validate({ body: createBody }), async (re
             offer: offer ? { ...offer.meta, discount: calc.offerDiscount } : null,
             membership: membership ? { ...membership.meta, discount: calc.membershipDiscount } : null,
             discountTotal: calc.discountTotal,
+            travelCharge: calc.travelCharge,
             taxableAmount: calc.taxableAmount,
             tax: calc.tax,
             total: calc.total,
