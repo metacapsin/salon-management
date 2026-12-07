@@ -83,6 +83,8 @@ export default function SettingsPage() {
       about: values.about,
       socialLinks: { instagram: values.instagramUrl, facebook: values.facebookUrl, youtube: values.youtubeUrl },
       audience: values.audience,
+      businessType: values.businessType,
+      serviceLocation: values.serviceLocation || null,
       facilities: values.facilities,
       location: values.lat === '' ? null : { lat: Number(values.lat), lng: Number(values.lng) },
       address: { line1: values.line1, city: values.city, area: values.area, state: values.state, pincode: values.pincode },

@@ -5,6 +5,7 @@ const { z, objectId } = require('../../utils/schemas')
 const { validate } = require('../../middleware/common')
 const { authenticate, requireSalon, can } = require('../../middleware/auth')
 const { Service, Salon } = require('../../models')
+const { syncListing } = require('../salons/listing')
 const { SERVICE_CATEGORIES } = require('../../config/serviceCategories')
 const { recordAudit } = require('../audit/audit.service')
 
@@ -64,23 +65,6 @@ function present(s) {
     atHome: s.atHome,
     active: s.active,
   }
-}
-
-// Customer ko dikhne wali salon-card ki baatein (From ₹..., At salon / Home service) services se bharti hain.
-async function syncListing(salonId) {
-  const active = await Service.find({ salonId, active: true }).select('price atSalon atHome category').lean()
-  const prices = active.map((s) => s.price)
-  await Salon.updateOne(
-    { _id: salonId },
-    {
-      $set: {
-        startingPrice: prices.length ? Math.min(...prices) : null,
-        'serviceModes.salonVisit': active.length === 0 || active.some((s) => s.atSalon),
-        'serviceModes.homeService': active.some((s) => s.atHome),
-        tags: [...new Set(active.map((s) => s.category))].slice(0, 6),
-      },
-    },
-  )
 }
 
 async function findOwn(req) {

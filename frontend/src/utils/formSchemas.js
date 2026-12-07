@@ -85,6 +85,8 @@ export const salonSchema = z
     facebookUrl: z.string().trim().superRefine(checkWith((v) => socialUrlError('facebook', v))),
     youtubeUrl: z.string().trim().superRefine(checkWith((v) => socialUrlError('youtube', v))),
     audience: z.enum(['women', 'men', 'unisex']),
+    businessType: z.enum(['salon', 'home_studio', 'freelancer']),
+    serviceLocation: z.enum(['', 'studio', 'customer_home', 'both']),
     facilities: z.array(z.string()),
     line1: addressField(200),
     city: addressField(100),

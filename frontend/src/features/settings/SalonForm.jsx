@@ -5,6 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { Alert, Box, Button, Chip, MenuItem, Snackbar, TextField, Typography } from '@mui/material'
 import { fieldErrorsOf, friendlyError } from '../../api/client'
 import CityAutocomplete from '../../components/CityAutocomplete'
+import { BUSINESS_TYPES, DEFAULT_LOCATION, SERVICE_LOCATIONS } from '../../data/businessTypes'
 import { stateOfCity } from '../../data/indianCities'
 import { field, labelShrink } from '../../utils/muiForm'
 import { getPosition } from '../../utils/geo'
@@ -14,7 +15,7 @@ import { applyServerFieldErrors, FACILITIES, salonSchema, slugify } from '../../
 // Props: initial, onSubmit(values), submitLabel, readOnly, mode, showSettings
 // Settings page: section ('info' | 'address' | 'booking') sirf wahi hissa dikhata he, baaki chhupa deta he (form ek hi rehta he,
 // isliye ek Save sab hisse save karta he). onDirtyChange(bool) = unsaved badlav ki khabar, onErrorSection(section) = galti wale hisse par le jaao.
-const FIELD_SECTION = { name: 'info', slug: 'info', ownerName: 'info', phone: 'info', instagramUrl: 'info', facebookUrl: 'info', youtubeUrl: 'info', about: 'info', audience: 'info', facilities: 'info', timezone: 'info', area: 'address', line1: 'address', city: 'address', state: 'address', pincode: 'address', lat: 'address', lng: 'address', receptionDiscountLimitPercent: 'booking' }
+const FIELD_SECTION = { businessType: 'info', serviceLocation: 'info', name: 'info', slug: 'info', ownerName: 'info', phone: 'info', instagramUrl: 'info', facebookUrl: 'info', youtubeUrl: 'info', about: 'info', audience: 'info', facilities: 'info', timezone: 'info', area: 'address', line1: 'address', city: 'address', state: 'address', pincode: 'address', lat: 'address', lng: 'address', receptionDiscountLimitPercent: 'booking' }
 
 export default function SalonForm({ initial, onSubmit, submitLabel, readOnly = false, mode = 'edit', section, onDirtyChange, onErrorSection }) {
   const [formError, setFormError] = useState('')
@@ -41,6 +42,8 @@ export default function SalonForm({ initial, onSubmit, submitLabel, readOnly = f
       youtubeUrl: initial?.socialLinks?.youtube ?? '',
       audience: initial?.audience ?? 'unisex',
       facilities: initial?.facilities ?? [],
+      businessType: initial?.businessType ?? 'salon',
+      serviceLocation: initial?.serviceLocation ?? '',
       lat: initial?.address?.location?.lat?.toString() ?? '',
       lng: initial?.address?.location?.lng?.toString() ?? '',
       line1: initial?.address?.line1 ?? '',
@@ -99,9 +102,47 @@ export default function SalonForm({ initial, onSubmit, submitLabel, readOnly = f
   return (
     <Box component="form" onSubmit={handleSubmit(submit, invalid)} noValidate sx={{ display: 'grid', gap: 1.5, gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, alignItems: 'start', '& > .full': { gridColumn: '1 / -1' }, '& .MuiInputBase-input': { fontSize: '0.875rem', py: 1 }, ...(section && { [`& [data-section]:not([data-section="${section}"])`]: { display: 'none' } }) }}>
       {formError && <Alert className="full" severity="error">{formError}</Alert>}
+      <Controller
+        name="businessType"
+        control={control}
+        render={({ field: f }) => (
+          <TextField
+            size="small"
+            select
+            label="Business type"
+            data-section="info"
+            disabled={readOnly}
+            value={f.value}
+            onChange={(e) => {
+              f.onChange(e)
+              if (mode === 'create' && !dirtyFields.serviceLocation) setValue('serviceLocation', DEFAULT_LOCATION[e.target.value])
+            }}
+          >
+            {BUSINESS_TYPES.map((t) => (
+              <MenuItem key={t.value} value={t.value}>
+                {t.label}
+              </MenuItem>
+            ))}
+          </TextField>
+        )}
+      />
+      <Controller
+        name="serviceLocation"
+        control={control}
+        render={({ field: f }) => (
+          <TextField size="small" select label="Service location" data-section="info" disabled={readOnly} value={f.value} onChange={f.onChange} slotProps={{ inputLabel: { shrink: true }, select: { displayEmpty: true } }}>
+            <MenuItem value="">As set on each service</MenuItem>
+            {SERVICE_LOCATIONS.map((l) => (
+              <MenuItem key={l.value} value={l.value}>
+                {l.label}
+              </MenuItem>
+            ))}
+          </TextField>
+        )}
+      />
       <TextField
         size="small"
-        label="Salon name"
+        label={values.businessType === 'salon' ? 'Salon name' : 'Business name'}
         data-section="info"
         disabled={readOnly}
         {...nameField}

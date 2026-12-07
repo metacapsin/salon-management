@@ -29,7 +29,7 @@ import {
 } from '@mui/material'
 import CloseIcon from '@mui/icons-material/Close'
 import { fieldErrorsOf, friendlyError } from '../api/client'
-import { createService, listServices, updateService } from '../api/salonApi'
+import { createService, listServices, updateService, getCurrentSalon } from '../api/salonApi'
 import { useAuth } from '../auth/AuthContext'
 import { roleCan } from '../auth/permissions'
 import QueryState from '../components/QueryState'
@@ -45,7 +45,7 @@ import EditIcon from '@mui/icons-material/EditOutlined'
 const EMPTY = { name: '', category: 'Hair', description: '', price: '', durationMin: 30, atSalon: true, atHome: false }
 
 // Naya service jodna ya purani badalna (service=null matlab naya)
-function ServiceDialog({ service, onClose, onSaved }) {
+function ServiceDialog({ service, serviceLocation, onClose, onSaved }) {
   const [formError, setFormError] = useState('')
   const {
     register,
@@ -55,7 +55,8 @@ function ServiceDialog({ service, onClose, onSaved }) {
     formState: { errors, isSubmitting },
   } = useForm({
     resolver: zodResolver(serviceSchema),
-    defaultValues: service ? { ...EMPTY, ...service } : EMPTY,
+    // Naye service me jagah business ki choice se pehle se bhari hoti he
+    defaultValues: service ? { ...EMPTY, ...service } : { ...EMPTY, atSalon: serviceLocation !== 'customer_home', atHome: serviceLocation === 'customer_home' || serviceLocation === 'both' },
   })
 
   async function submit(values) {
@@ -160,6 +161,7 @@ export default function ServicesPage() {
   })
 
   const services = query.data?.services ?? []
+  const salonQuery = useQuery({ queryKey: ['salon', activeSalonId, 'current'], queryFn: getCurrentSalon })
 
   return (
     <Box>
@@ -245,6 +247,7 @@ export default function ServicesPage() {
       {editing !== undefined && (
         <ServiceDialog
           service={editing}
+          serviceLocation={salonQuery.data?.salon?.serviceLocation}
           onClose={() => setEditing(undefined)}
           onSaved={(message) => {
             setEditing(undefined)

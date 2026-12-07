@@ -5,6 +5,7 @@ const { ROLES } = require('../config/permissions')
 const { SERVICE_CATEGORIES } = require('../config/serviceCategories')
 const { placeKey } = require('../utils/placeKey')
 const { INQUIRY_STATUSES } = require('../config/inquiry')
+const { BUSINESS_TYPES, SERVICE_LOCATIONS } = require('../config/businessTypes')
 
 const { NAME_PATTERN, MOBILE_PATTERN, normalizeSocialUrl } =require('../utils/schemas')
 
@@ -49,6 +50,10 @@ const salonSchema = new Schema(
     name: { type: String, required: true, trim: true, minlength: 2, maxlength: 100 },
     slug: { type: String, required: true, unique: true },
     status: { type: String, enum: ['active', 'suspended'], default: 'active' },
+    // Salon, ghar se chalne wala studio, ya freelance artist. Teeno ek hi tenant model use karte hain.
+    businessType: { type: String, enum: BUSINESS_TYPES, default: 'salon' },
+    // null = tay nahi (purane salons): services ke atSalon/atHome se hi chalta he
+    serviceLocation: { type: String, enum: [...SERVICE_LOCATIONS, null], default: null },
     timezone: { type: String, required: true, default: 'Asia/Kolkata' },
     currency: { type: String, enum: ['INR'], default: 'INR' },
     ownerContact: {

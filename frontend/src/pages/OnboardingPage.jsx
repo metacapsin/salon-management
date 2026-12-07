@@ -35,6 +35,8 @@ export default function OnboardingPage() {
       ownerName: values.ownerName,
       about: values.about,
       audience: values.audience,
+      businessType: values.businessType,
+      ...(values.serviceLocation ? { serviceLocation: values.serviceLocation } : {}),
       facilities: values.facilities,
       ...(values.lat !== '' ? { location: { lat: Number(values.lat), lng: Number(values.lng) } } : {}),
       ...(values.phone ? { phone: values.phone } : {}),

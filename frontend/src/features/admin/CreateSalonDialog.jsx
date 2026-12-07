@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, TextField, Typography } from '@mui/material'
+import { Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, TextField, Typography, MenuItem } from '@mui/material'
+import { BUSINESS_TYPES, DEFAULT_LOCATION, SERVICE_LOCATIONS } from '../../data/businessTypes'
 import { fieldErrorsOf, friendlyError } from '../../api/client'
 import { createPlatformSalon, uploadSalonImage } from '../../api/platformApi'
 import DialogCloseButton from '../../components/DialogCloseButton'
@@ -30,7 +31,7 @@ function validate(form) {
 // Super Admin ka "Create salon": naya owner (naam, email, password) aur uska salon ek saath. Owner seedha approved hota he.
 export default function CreateSalonDialog({ onClose, onCreated }) {
   const queryClient = useQueryClient()
-  const [form, setForm] = useState({ ownerName: '', ownerEmail: '', password: '', name: '', slug: '', city: '', phone: '' })
+  const [form, setForm] = useState({ ownerName: '', ownerEmail: '', password: '', name: '', slug: '', city: '', phone: '', businessType: 'salon', serviceLocation: '' })
   const [slugEdited, setSlugEdited] = useState(false)
   const [errors, setErrors] = useState({})
   const [formError, setFormError] = useState('')
@@ -50,6 +51,8 @@ export default function CreateSalonDialog({ onClose, onCreated }) {
         password: form.password,
         name: form.name.trim(),
         slug: form.slug.replace(/-+$/, ''),
+        businessType: form.businessType,
+        ...(form.serviceLocation ? { serviceLocation: form.serviceLocation } : {}),
         ...(form.city.trim() ? { address: { city: form.city.trim() } } : {}),
         ...(form.phone.trim() ? { phone: normalizePhone(form.phone) } : {}),
       })
@@ -145,6 +148,21 @@ export default function CreateSalonDialog({ onClose, onCreated }) {
           <Typography variant="overline" color="text.secondary" sx={{ gridColumn: '1 / -1', lineHeight: 1.5, mt: 1 }}>
             Salon
           </Typography>
+          <TextField select label="Business type" value={form.businessType} onChange={(e) => setForm((prev) => ({ ...prev, businessType: e.target.value, serviceLocation: DEFAULT_LOCATION[e.target.value] }))}>
+            {BUSINESS_TYPES.map((t) => (
+              <MenuItem key={t.value} value={t.value}>
+                {t.label}
+              </MenuItem>
+            ))}
+          </TextField>
+          <TextField select label="Service location" value={form.serviceLocation} onChange={set('serviceLocation')} slotProps={{ inputLabel: { shrink: true }, select: { displayEmpty: true } }}>
+            <MenuItem value="">As set on each service</MenuItem>
+            {SERVICE_LOCATIONS.map((l) => (
+              <MenuItem key={l.value} value={l.value}>
+                {l.label}
+              </MenuItem>
+            ))}
+          </TextField>
           <TextField required label="Salon name" value={form.name} onChange={set('name')} error={Boolean(errors.name)} helperText={errors.name} />
           <TextField
             required

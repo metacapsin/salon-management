@@ -9,6 +9,7 @@ const { validate, limiter } = require('../../middleware/common')
 const { authenticateCustomer, optionalCustomer } = require('../../middleware/customerAuth')
 const { Salon, Service, Notification, Branch, Booking, Offer, Review } = require('../../models')
 const { buildSlots, dateInRange } = require('../bookings/slots')
+const { placesOf } = require('../salons/listing')
 const { placeKey } = require('../../utils/placeKey')
 const { discountFor } = require('../offers/pricing')
 const { reverseGeocode, searchPlaces } = require('../../utils/places')
@@ -70,6 +71,7 @@ function card(salon, distance, req) {
     city: salon.address?.city ?? '',
     area: salon.address?.area ?? '',
     audience: salon.audience,
+    businessType: salon.businessType ?? 'salon',
     serviceModes: salon.serviceModes,
     tags: salon.tags,
     startingPrice: salon.startingPrice,
@@ -261,8 +263,7 @@ router.get('/salons/:id', optionalCustomer, validate({ params: idParams }), asyn
         description: s.description,
         price: s.price,
         durationMin: s.durationMin,
-        atSalon: s.atSalon,
-        atHome: s.atHome,
+        ...placesOf(s, salon.serviceLocation),
       })),
     },
   })
@@ -324,7 +325,7 @@ const bookLimit = limiter({ windowMs: 10 * 60_000, limit: 10 })
 // POST /public/salons/:id/bookings -> logged-in customer appointment maangta hai. Naam aur phone uske account se aate hain
 // (OTP se verify hue), form se nahi. Owner ko notification jaati hai.
 router.post('/salons/:id/bookings', authenticateCustomer, bookLimit, validate({ params: idParams, body: bookingBody }), async (req, res) => {
-  const salon = await Salon.findOne(publishedFilter(req.valid.params.id)).select('name timezone').lean()
+  const salon = await Salon.findOne(publishedFilter(req.valid.params.id)).select('name timezone serviceLocation').lean()
   if (!salon) throw new ApiError(404, 'NOT_FOUND', 'Salon not found.')
   const b = req.valid.body
   if (!dateInRange(b.date, salon.timezone)) throw new ApiError(400, 'VALIDATION_ERROR', OUT_OF_RANGE, { fieldErrors: { date: OUT_OF_RANGE } })
@@ -335,7 +336,7 @@ router.post('/salons/:id/bookings', authenticateCustomer, bookLimit, validate({ 
   if (services.length !== ids.length) {
     throw new ApiError(400, 'VALIDATION_ERROR', 'One of the services is no longer available.', { fieldErrors: { serviceIds: 'One of the services is no longer available.' } })
   }
-  const placeOk = services.every((s) => (b.mode === 'home' ? s.atHome : s.atSalon))
+  const placeOk = services.every((s) => placesOf(s, salon.serviceLocation)[b.mode === 'home' ? 'atHome' : 'atSalon'])
   if (!placeOk) {
     const message = b.mode === 'home' ? 'Some services are not available at home.' : 'Some services are not available at the salon.'
     throw new ApiError(400, 'VALIDATION_ERROR', message, { fieldErrors: { serviceIds: message } })

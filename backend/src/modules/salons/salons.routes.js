@@ -8,6 +8,8 @@ const { authenticate, requireSalon, can } = require('../../middleware/auth')
 const { Salon, Branch, Membership, Service } = require('../../models')
 const { roleCan } = require('../../config/permissions')
 const { recordAudit } = require('../audit/audit.service')
+const { BUSINESS_TYPES, SERVICE_LOCATIONS } = require('../../config/businessTypes')
+const { syncListing } = require('./listing')
 const { MAX_BYTES, addSalonImage, removeSalonImage, makeCoverImage } = require('../../utils/uploads')
 
 const router = express.Router()
@@ -43,6 +45,8 @@ const address = z.strictObject({
 
 const FACILITIES = ['ac', 'parking', 'wifi', 'wheelchair', 'card-payment', 'waiting-area', 'tea-coffee', 'bridal-room']
 const profileFields = {
+  businessType: z.enum(BUSINESS_TYPES),
+  serviceLocation: z.enum(SERVICE_LOCATIONS).nullable(),
   ownerName: personName,
   about: z.string().trim().max(500, 'At most 500 characters.'),
   audience: z.enum(['women', 'men', 'unisex']),
@@ -81,6 +85,8 @@ const createSalonBody = z.strictObject({
   audience: profileFields.audience.optional(),
   facilities: profileFields.facilities.optional(),
   location: profileFields.location.optional(),
+  businessType: profileFields.businessType.optional(),
+  serviceLocation: profileFields.serviceLocation.optional(),
 })
 
 const updateSalonBody = z
@@ -121,6 +127,8 @@ async function fullSalon(salon) {
   for (const d of DAYS) weeklyHours[d] = branch?.weeklyHours?.[d] ?? []
   return {
     ...summary(salon),
+    businessType: salon.businessType ?? 'salon',
+    serviceLocation: salon.serviceLocation ?? null,
     ownerContact: salon.ownerContact,
     socialLinks: { instagram: salon.socialLinks?.instagram ?? '', facebook: salon.socialLinks?.facebook ?? '', youtube: salon.socialLinks?.youtube ?? '' },
     about: salon.about,
@@ -146,6 +154,11 @@ async function publishReadiness(salon) {
   const hasHours = DAYS.some((d) => (branch?.weeklyHours?.[d] ?? []).length > 0)
   if (!hasHours) blockers.push('Set the salon opening hours.')
   if (!(await Service.exists({ salonId: salon._id, active: true }))) blockers.push('Add at least one active service.')
+  else if (salon.serviceLocation === 'studio' && !(await Service.exists({ salonId: salon._id, active: true, atSalon: true }))) {
+    blockers.push('Make at least one service available at your studio.')
+  } else if (salon.serviceLocation === 'customer_home' && !(await Service.exists({ salonId: salon._id, active: true, atHome: true }))) {
+    blockers.push('Make at least one service available at the customer home.')
+  }
   return blockers
 }
 
@@ -153,8 +166,9 @@ async function publishReadiness(salon) {
 // Naya salon: salon + branch + owner membership + defaults ek saath, ya kuch nahi (FR-ORG-02).
 // `owner` salon ka owner banta he; `req.user` (jo kar raha he) createdBy me jaata he. Platform admin bhi isi ko use karta he.
 async function createSalonWithOwner(req, owner, b) {
+  let salon
   try {
-    return await withTransaction(async (session) => {
+    salon = await withTransaction(async (session) => {
       const [created] = await Salon.create(
         [
           {
@@ -166,6 +180,8 @@ async function createSalonWithOwner(req, owner, b) {
             ...(b.about !== undefined ? { about: b.about } : {}),
             ...(b.audience ? { audience: b.audience } : {}),
             ...(b.facilities ? { facilities: b.facilities } : {}),
+            ...(b.businessType ? { businessType: b.businessType } : {}),
+            ...(b.serviceLocation ? { serviceLocation: b.serviceLocation } : {}),
             ownerIds: [owner._id],
             createdBy: req.user._id,
           },
@@ -187,6 +203,8 @@ async function createSalonWithOwner(req, owner, b) {
     }
     throw error
   }
+  if (salon.serviceLocation) await syncListing(salon._id)
+  return salon
 }
 
 router.post('/', authenticate, validate({ body: createSalonBody }), async (req, res) => {
@@ -227,6 +245,10 @@ router.patch('/current', authenticate, requireSalon, can('settings.write'), vali
   const salon = req.salon
   const before = { name: salon.name, slug: salon.slug, timezone: salon.timezone, publicBookingEnabled: salon.publicBookingEnabled }
 
+  if (b.businessType !== undefined) salon.businessType = b.businessType
+  const locationChanged = b.serviceLocation !== undefined && b.serviceLocation !== (salon.serviceLocation ?? null)
+  if (b.serviceLocation !== undefined) salon.serviceLocation = b.serviceLocation
+
   if (b.publicBookingEnabled === true && !salon.publicBookingEnabled) {
     const blockers = await publishReadiness(salon)
     if (blockers.length > 0) {
@@ -260,6 +282,7 @@ router.patch('/current', authenticate, requireSalon, can('settings.write'), vali
     }
     throw error
   }
+  if (locationChanged) await syncListing(salon._id)
   await recordAudit(req, { action: 'salon.updated', entityType: 'salon', entityId: salon._id, changes: { before, after: b } })
   sendSuccess(req, res, { salon: await fullSalon(salon) })
 })

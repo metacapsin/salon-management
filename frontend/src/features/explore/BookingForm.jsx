@@ -21,7 +21,9 @@ const dayString = (offset) => {
 export default function BookingForm({ salon, onBooked }) {
   const { customer } = useCustomer()
   const supportsHome = salon.services.some((s) => s.atHome)
-  const [mode, setMode] = useState('salon')
+  const supportsSalon = salon.services.some((s) => s.atSalon)
+  // Sirf ghar par service dene wale business me form seedha "At my home" se khulta he
+  const [mode, setMode] = useState(supportsSalon || !supportsHome ? 'salon' : 'home')
   const [picked, setPicked] = useState([])
   const [date, setDate] = useState(dayString(1))
   const [time, setTime] = useState('')
@@ -95,7 +97,8 @@ export default function BookingForm({ salon, onBooked }) {
     <Box component="form" onSubmit={submit} noValidate sx={{ display: 'grid', gap: 2 }}>
       {formError && <Alert severity="error">{formError}</Alert>}
 
-      {supportsHome && (
+      {supportsHome && !supportsSalon && <Alert severity="info">This service is given at your home. Please add your address below.</Alert>}
+      {supportsHome && supportsSalon && (
         <ToggleButtonGroup exclusive size="small" value={mode} onChange={changeMode} aria-label="Where do you want the service">
           <ToggleButton value="salon">🏪 At the salon</ToggleButton>
           <ToggleButton value="home">🏠 At my home</ToggleButton>
@@ -205,7 +208,7 @@ export default function BookingForm({ salon, onBooked }) {
           )}
           <Typography sx={{ fontWeight: 800 }}>Total {formatMoney(total)}</Typography>
           <Typography variant="caption" color="text.secondary">
-            {duration > 0 ? `${formatDuration(duration)}` : 'No service chosen'} · pay at the salon
+            {duration > 0 ? `${formatDuration(duration)}` : 'No service chosen'} · {mode === 'home' ? 'pay at your home' : 'pay at the salon'}
           </Typography>
         </Box>
         <Button type="submit" variant="contained" disabled={saving}>
