@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Alert, Box, Button, Checkbox, Chip, FormControlLabel, FormHelperText, Radio, RadioGroup, Stack, TextField, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
 import { ApiError, fieldErrorsOf, friendlyError } from '../../api/client'
 import { createBooking, getSlots } from '../../api/publicApi'
@@ -20,6 +20,7 @@ const dayString = (offset) => {
 // Naam aur mobile number logged-in customer ke account se aate hain (OTP se verify hue), isliye yahan nahi puchhte.
 export default function BookingForm({ salon, onBooked }) {
   const { customer } = useCustomer()
+  const queryClient = useQueryClient()
   const supportsHome = salon.services.some((s) => s.atHome)
   const supportsSalon = salon.services.some((s) => s.atSalon)
   // Sirf ghar par service dene wale business me form seedha "At my home" se khulta he
@@ -27,7 +28,7 @@ export default function BookingForm({ salon, onBooked }) {
   const [picked, setPicked] = useState([])
   const [date, setDate] = useState(dayString(1))
   const [time, setTime] = useState('')
-  const [form, setForm] = useState({ address: '', note: '' })
+  const [form, setForm] = useState({ address: '', pincode: '', note: '' })
   const [errors, setErrors] = useState({})
   const [formError, setFormError] = useState('')
   const [saving, setSaving] = useState(false)
@@ -40,12 +41,13 @@ export default function BookingForm({ salon, onBooked }) {
   const usable = (salon.offers ?? []).map((o) => ({ offer: o, discount: discountFor(o, chosen) })).filter((x) => x.discount > 0)
   const best = usable.reduce((top, x) => (!top || x.discount > top.discount ? x : top), null)
   const applied = offerChoice === 'none' ? null : (usable.find((x) => x.offer.id === offerChoice) ?? best)
-  const total = subtotal - (applied?.discount ?? 0)
+  const travelCharge = mode === 'home' ? (salon.travel?.charge ?? 0) : 0
+  const total = subtotal - (applied?.discount ?? 0) + (chosen.length ? travelCharge : 0)
   const duration = chosen.reduce((sum, s) => sum + s.durationMin, 0)
 
   const slotsQuery = useQuery({
-    queryKey: ['public', 'slots', salon.id, date, duration],
-    queryFn: () => getSlots(salon.id, date, duration),
+    queryKey: ['public', 'slots', salon.id, date, duration, mode],
+    queryFn: () => getSlots(salon.id, date, duration, mode),
     enabled: duration > 0 && Boolean(date),
   })
   const slots = slotsQuery.data ?? []
@@ -73,17 +75,19 @@ export default function BookingForm({ salon, onBooked }) {
     if (chosen.length === 0) next.serviceIds = 'Choose at least one service.'
     if (!time) next.startTime = 'Choose a time.'
     if (mode === 'home' && addressProblem(form.address)) next.address = addressProblem(form.address)
+    if (mode === 'home' && form.pincode && !/^[1-9]\d{5}$/.test(form.pincode)) next.pincode = 'Please enter a valid 6-digit PIN code.'
     setErrors(next)
     setFormError('')
     if (Object.keys(next).length > 0) return
 
     setSaving(true)
     try {
-      const booking = await createBooking(salon.id, { ...form, mode, date, startTime: time, serviceIds: chosen.map((s) => s.id), ...(applied ? { offerId: applied.offer.id } : {}) })
+      const booking = await createBooking(salon.id, { note: form.note, ...(mode === 'home' ? { address: form.address, pincode: form.pincode, travelCharge } : {}), mode, date, startTime: time, serviceIds: chosen.map((s) => s.id), ...(applied ? { offerId: applied.offer.id } : {}) })
       onBooked(booking)
     } catch (error) {
       setErrors(fieldErrorsOf(error))
       setFormError(friendlyError(error))
+      if (error instanceof ApiError && error.code === 'TRAVEL_CHARGE_CHANGED') queryClient.invalidateQueries({ queryKey: ['public', 'salon'] })
       if (error instanceof ApiError && error.code === 'SLOT_UNAVAILABLE') {
         setTime('')
         slotsQuery.refetch()
@@ -196,6 +200,10 @@ export default function BookingForm({ salon, onBooked }) {
         {mode === 'home' && (
           <TextField size="small" label="Your full address" multiline minRows={2} value={form.address} onChange={set('address')} onBlur={() => setErrors((cur) => ({ ...cur, address: addressProblem(form.address) || undefined }))} error={Boolean(errors.address)} helperText={errors.address} autoComplete="street-address" />
         )}
+        {mode === 'home' && (
+          <TextField size="small" label="PIN code (optional)" value={form.pincode} onChange={set('pincode')} error={Boolean(errors.pincode)} helperText={errors.pincode} autoComplete="postal-code" slotProps={{ htmlInput: { inputMode: 'numeric', maxLength: 6 } }} />
+        )}
+        {mode === 'home' && salon.travel?.area && <Typography variant="body2" color="text.secondary">Home visits in: {salon.travel.area}</Typography>}
         <TextField size="small" label="Note for the salon (optional)" value={form.note} onChange={set('note')} />
       </Box>
 
@@ -205,6 +213,9 @@ export default function BookingForm({ salon, onBooked }) {
             <Typography variant="caption" color="success.main" display="block">
               {formatMoney(subtotal)} − {formatMoney(applied.discount)} ({applied.offer.title})
             </Typography>
+          )}
+          {travelCharge > 0 && (
+            <Typography variant="body2">Travel charge: {formatMoney(travelCharge)}</Typography>
           )}
           <Typography sx={{ fontWeight: 800 }}>Total {formatMoney(total)}</Typography>
           <Typography variant="caption" color="text.secondary">

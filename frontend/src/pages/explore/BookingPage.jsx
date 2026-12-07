@@ -37,7 +37,7 @@ function Booked({ booking }) {
           🏷️ Offer applied: {booking.offer.title}. You saved {formatMoney(booking.offer.discount)} (was {formatMoney(booking.subtotal)}).
         </Typography>
       )}
-      <Typography color="text.secondary">Total {formatMoney(booking.total)}, pay at the salon. The salon will call you to confirm.</Typography>
+      <Typography color="text.secondary">Total {formatMoney(booking.total)}, {booking.travelCharge > 0 && ` including ${formatMoney(booking.travelCharge)} travel charge`}, {booking.mode === 'home' ? 'pay at your home' : 'pay at the salon'}. You will get a call to confirm.</Typography>
       <Button component={Link} to="/for-customers/salons" variant="contained" sx={{ '&&': { color: '#fff' } }}>
         Back to salons
       </Button>

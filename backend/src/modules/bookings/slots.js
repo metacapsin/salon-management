@@ -31,8 +31,14 @@ function dateInRange(date, timeZone) {
   return date >= today && date <= addDays(today, MAX_DAYS_AHEAD)
 }
 
+// Maujooda booking naye waqt se takrati he? Home visit (nayi ya purani) ho to beech me travel ka gap bhi chahiye.
+function overlaps(b, start, end, { mode, gap }) {
+  const pad = gap && (mode === 'home' || b.mode === 'home') ? gap : 0
+  return toMin(b.startTime) < end + pad && start < toMin(b.startTime) + b.durationMin + pad
+}
+
 // Us din ke saare slots: [{ time:'10:30', available:true|false }]
-function buildSlots({ date, durationMin, branch, bookings, timeZone, now, capacity = CAPACITY }) {
+function buildSlots({ date, durationMin, branch, bookings, timeZone, now, capacity = CAPACITY, mode, gap = 0 }) {
   if ((branch?.holidays ?? []).some((h) => h.date === date)) return []
   const dayKey = DAYS[new Date(`${date}T00:00:00Z`).getUTCDay()]
   const intervals = branch?.weeklyHours?.[dayKey] ?? []
@@ -40,7 +46,7 @@ function buildSlots({ date, durationMin, branch, bookings, timeZone, now, capaci
   const slots = []
   for (const { start, end } of intervals) {
     for (let t = toMin(start); t + durationMin <= toMin(end); t += STEP_MIN) {
-      const overlapping = bookings.filter((b) => toMin(b.startTime) < t + durationMin && t < toMin(b.startTime) + b.durationMin).length
+      const overlapping = bookings.filter((b) => overlaps(b, t, t + durationMin, { mode, gap })).length
       const past = date === current.date && t <= current.minutes
       slots.push({ time: toHHMM(t), available: !past && overlapping < capacity })
     }
@@ -50,7 +56,7 @@ function buildSlots({ date, durationMin, branch, bookings, timeZone, now, capaci
 
 // Koi bhi custom start time (jaise 10:05) check karo: salon open ho, past na ho, aur doosri booking se start/end overlap na ho.
 // Staff chuna ho to capacity 1 (uski koi bhi booking overlap = busy). Return: { ok, endTime } ya { ok:false, reason, message }
-function checkStart({ date, startTime, durationMin, branch, bookings, timeZone, now, capacity = CAPACITY, staffName = '' }) {
+function checkStart({ date, startTime, durationMin, branch, bookings, timeZone, now, capacity = CAPACITY, staffName = '', mode, gap = 0 }) {
   const start = toMin(startTime)
   const end = start + durationMin
   const endTime = toHHMM(end)
@@ -63,12 +69,13 @@ function checkStart({ date, startTime, durationMin, branch, bookings, timeZone, 
   }
   const current = nowInZone(timeZone, now)
   if (date === current.date && start <= current.minutes) return fail('past', 'This time has already passed. Choose a later time.')
-  const overlapping = bookings.filter((b) => toMin(b.startTime) < end && start < toMin(b.startTime) + b.durationMin)
+  const overlapping = bookings.filter((b) => overlaps(b, start, end, { mode, gap }))
   if (overlapping.length >= capacity) {
     const first = overlapping.sort((a, b) => toMin(a.startTime) - toMin(b.startTime))[0]
-    const who = staffName || 'This staff member'
-    const detail = capacity === 1 ? `${who} is busy from ${first.startTime} to ${toHHMM(toMin(first.startTime) + first.durationMin)}.` : 'The salon is fully booked at this time.'
-    return fail('busy', `${detail} Choose another time.`)
+    const until = toHHMM(toMin(first.startTime) + first.durationMin)
+    const detail = capacity === 1 ? `${staffName ? `${staffName} is busy` : 'Already booked'} from ${first.startTime} to ${until}.` : 'The salon is fully booked at this time.'
+    const travel = gap ? ' Keep time for travel between visits.' : ''
+    return fail('busy', `${detail}${travel} Choose another time.`)
   }
   return { ok: true, endTime }
 }

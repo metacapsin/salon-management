@@ -201,7 +201,7 @@ router.post('/:id/apply', can('memberships.sell'), validate({ params: idParams, 
   if (cm.paymentStatus !== 'paid') throw new ApiError(409, 'MEMBERSHIP_UNPAID', 'Benefits start after the membership payment is received.')
 
   // Discount booking me copy hui service prices par; offer ke baad bache total se zyada kabhi nahi
-  const discount = Math.min(discountForLines(cm, booking.services), booking.total)
+  const discount = Math.min(discountForLines(cm, booking.services), booking.total - (booking.travelCharge ?? 0))
   if (discount <= 0) throw new ApiError(409, 'NO_DISCOUNT', 'None of this appointment\'s services is eligible for this membership.')
 
   try {

@@ -54,6 +54,13 @@ const salonSchema = new Schema(
     businessType: { type: String, enum: BUSINESS_TYPES, default: 'salon' },
     // null = tay nahi (purane salons): services ke atSalon/atHome se hi chalta he
     serviceLocation: { type: String, enum: [...SERVICE_LOCATIONS, null], default: null },
+    // Home service: fixed travel charge (rupaye), visit ke aage-peeche ka gap (null = default) aur kin ilakon me jaate hain
+    travel: {
+      charge: { type: Number, default: 0, min: 0, max: 100000 },
+      gapMin: { type: Number, default: null, min: 0, max: 240 },
+      area: { type: String, default: '', trim: true, maxlength: 200 },
+    },
+    bookingSeq: { type: Number, default: 0 }, // har nayi booking par badhta he (double booking rokne ke liye)
     timezone: { type: String, required: true, default: 'Asia/Kolkata' },
     currency: { type: String, enum: ['INR'], default: 'INR' },
     ownerContact: {
@@ -297,6 +304,8 @@ const bookingSchema = new Schema(
     customerPhone: { type: String, required: true, trim: true, validate: mobileRule },
     mode: { type: String, enum: ['salon', 'home'], default: 'salon' },
     address: { type: String, default: '', maxlength: 300 }, // sirf home service me
+    pincode: { type: String, default: '', maxlength: 6 },
+    travelCharge: { type: Number, default: 0, min: 0 }, // booking ke waqt ki copy; total me shaamil
     note: { type: String, default: '', maxlength: 300 },
     date: { type: String, required: true }, // YYYY-MM-DD (salon ke timezone me)
     startTime: { type: String, required: true }, // HH:mm

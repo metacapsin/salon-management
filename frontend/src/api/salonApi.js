@@ -37,10 +37,10 @@ export const markAllNotificationsRead = () => request('/notifications/read-all',
 
 export const listBookings = (page, status, pageSize = 20) => request(`/bookings?page=${page}&pageSize=${pageSize}${status ? `&status=${status}` : ''}`)
 export const createBooking = (body) => request('/bookings', { method: 'POST', body }).then(unwrap)
-export const listBookingSlots = ({ date, serviceId, staffId }) =>
-  request(`/bookings/slots?date=${date}&serviceId=${serviceId}${staffId ? `&staffId=${staffId}` : ''}`).then(unwrap)
-export const checkBookingTime = ({ date, serviceId, staffId, startTime }) =>
-  request(`/bookings/check?date=${date}&serviceId=${serviceId}&startTime=${startTime}${staffId ? `&staffId=${staffId}` : ''}`).then(unwrap)
+export const listBookingSlots = ({ date, serviceId, staffId, mode }) =>
+  request(`/bookings/slots?date=${date}&serviceId=${serviceId}&mode=${mode}${staffId ? `&staffId=${staffId}` : ''}`).then(unwrap)
+export const checkBookingTime = ({ date, serviceId, staffId, startTime, mode }) =>
+  request(`/bookings/check?date=${date}&serviceId=${serviceId}&startTime=${startTime}&mode=${mode}${staffId ? `&staffId=${staffId}` : ''}`).then(unwrap)
 export const setBookingStatus = (id, status) => request(`/bookings/${id}/status`, { method: 'PATCH', body: { status } }).then(unwrap)
 
 export const getBookingBenefits = (id) => request(`/bookings/${id}/benefits`).then(unwrap)

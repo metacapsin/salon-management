@@ -37,7 +37,7 @@ async function bookingBenefits(req, booking) {
     let best = null
     for (const cm of cms) {
       if (!givesBenefit(cm, today)) continue
-      const discount = Math.min(discountForLines(cm, booking.services), booking.total)
+      const discount = Math.min(discountForLines(cm, booking.services), booking.total - (booking.travelCharge ?? 0))
       if (discount > 0 && (!best || discount > best.discount)) best = { customerMembershipId: cm._id, planName: cm.planName, discount }
     }
     if (best) membership = { applied: false, ...best }

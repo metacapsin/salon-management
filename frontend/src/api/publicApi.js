@@ -23,8 +23,8 @@ export function recordSalonView(id) {
   return publicRequest(`/public/salons/${id}/view`, { method: 'POST' }).catch(() => null)
 }
 
-export const getSlots = (id, date, duration) =>
-  publicRequest(`/public/salons/${id}/slots?date=${date}&duration=${duration}`).then((r) => r.data.slots)
+export const getSlots = (id, date, duration, mode) =>
+  publicRequest(`/public/salons/${id}/slots?date=${date}&duration=${duration}&mode=${mode}`).then((r) => r.data.slots)
 export const createBooking = (id, body) => publicRequest(`/public/salons/${id}/bookings`, { method: 'POST', body }).then((r) => r.data.booking)
 
 // Contact Us form: koi bhi bhej sakta hai (login ki zaroorat nahi). Server sirf "mil gaya" batata hai.

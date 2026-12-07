@@ -53,6 +53,9 @@ const profileFields = {
   facilities: z.array(z.enum(FACILITIES)).max(FACILITIES.length).refine((l) => new Set(l).size === l.length, 'Each facility can appear once.'),
   location: z.strictObject({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180) }).nullable(),
   // Instagram / Facebook profile links: khaali string = link hata do
+  travel: z
+    .strictObject({ charge: z.number().int('Use whole rupees.').min(0).max(100000), gapMin: z.number().int().min(0).max(240), area: z.string().trim().max(200) })
+    .partial(),
   socialLinks: z.strictObject({ instagram: socialUrl('instagram'), facebook: socialUrl('facebook'), youtube: socialUrl('youtube') }).partial(),
 }
 
@@ -118,7 +121,7 @@ const hoursBody = z.strictObject({
 
 // ---------- helpers ----------
 function summary(salon) {
-  return { id: salon._id, name: salon.name, slug: salon.slug, status: salon.status, timezone: salon.timezone, currency: salon.currency }
+  return { id: salon._id, name: salon.name, slug: salon.slug, status: salon.status, timezone: salon.timezone, currency: salon.currency, businessType: salon.businessType ?? 'salon', serviceLocation: salon.serviceLocation ?? null, travelCharge: salon.travel?.charge ?? 0 }
 }
 
 async function fullSalon(salon) {
@@ -127,8 +130,7 @@ async function fullSalon(salon) {
   for (const d of DAYS) weeklyHours[d] = branch?.weeklyHours?.[d] ?? []
   return {
     ...summary(salon),
-    businessType: salon.businessType ?? 'salon',
-    serviceLocation: salon.serviceLocation ?? null,
+    travel: { charge: salon.travel?.charge ?? 0, gapMin: salon.travel?.gapMin ?? 30, area: salon.travel?.area ?? '' },
     ownerContact: salon.ownerContact,
     socialLinks: { instagram: salon.socialLinks?.instagram ?? '', facebook: salon.socialLinks?.facebook ?? '', youtube: salon.socialLinks?.youtube ?? '' },
     about: salon.about,
@@ -248,6 +250,8 @@ router.patch('/current', authenticate, requireSalon, can('settings.write'), vali
   if (b.businessType !== undefined) salon.businessType = b.businessType
   const locationChanged = b.serviceLocation !== undefined && b.serviceLocation !== (salon.serviceLocation ?? null)
   if (b.serviceLocation !== undefined) salon.serviceLocation = b.serviceLocation
+
+  for (const [key, value] of Object.entries(b.travel ?? {})) salon.set(`travel.${key}`, value)
 
   if (b.publicBookingEnabled === true && !salon.publicBookingEnabled) {
     const blockers = await publishReadiness(salon)

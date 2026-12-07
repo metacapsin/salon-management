@@ -194,7 +194,7 @@ export default function AppointmentsPage() {
                         </Link>
                         {b.mode === 'home' && (
                           <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
-                            🏠 {b.address}
+                            🏠 {b.address}{b.pincode ? ` - ${b.pincode}` : ''}{b.travelCharge > 0 ? ` · travel ${formatMoney(b.travelCharge)}` : ''}
                           </Typography>
                         )}
                         {b.note && (

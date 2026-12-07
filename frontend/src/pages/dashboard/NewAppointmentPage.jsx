@@ -3,7 +3,7 @@ import { Autocomplete, TextField } from '@mui/material'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
 import { fieldErrorsOf, friendlyError } from '../../api/client'
-import { checkBookingTime, createBooking, listBookingSlots, listServices, listStaff } from '../../api/salonApi'
+import { checkBookingTime, createBooking, getCurrentSalon, listBookingSlots, listServices, listStaff } from '../../api/salonApi'
 import { useAuth } from '../../auth/AuthContext'
 import SelectBox from '../../components/SelectBox'
 import { cleanPhoneInput, nameError, normalizePhone, phoneError } from '../../utils/validators'
@@ -40,7 +40,7 @@ function parseTime(text) {
   return `${String(h).padStart(2, '0')}:${String(min).padStart(2, '0')}`
 }
 
-const EMPTY = { customerName: '', customerPhone: '', serviceId: '', staffId: '', date: dateISO(), startTime: '', note: '' }
+const EMPTY = { customerName: '', customerPhone: '', serviceId: '', staffId: '', date: dateISO(), startTime: '', note: '', mode: '', address: '', pincode: '' }
 
 // Naya appointment banane ka page (Dashboard ke "New appointment" button se yahan aate hain).
 // Services, staff aur time slots backend se aate hain; save hone par Appointments list khulti hai.
@@ -58,10 +58,19 @@ export default function NewAppointmentPage() {
   // Jis staff ne kuch services chuni hon wo sirf unhi ke liye dikhe; khaali list = sab kar sakta hai
   const staffList = (staff.data?.staff ?? []).filter((s) => s.active && (!values.serviceId || !s.serviceIds.length || s.serviceIds.includes(values.serviceId)))
 
+  // Ghar par ya salon me: business ki choice aur chuni hui service dono se tay hota he
+  const salonQuery = useQuery({ queryKey: ['salon', activeSalonId, 'current'], queryFn: getCurrentSalon })
+  const location = salonQuery.data?.salon?.serviceLocation
+  const chosenService = serviceList.find((s) => s.id === values.serviceId)
+  const canHome = Boolean(chosenService?.atHome) && location !== 'studio'
+  const canSalon = Boolean(chosenService?.atSalon ?? true) && location !== 'customer_home'
+  const mode = canHome && (values.mode === 'home' || !canSalon) ? 'home' : 'salon'
+  const travelCharge = mode === 'home' ? (salonQuery.data?.salon?.travelCharge ?? salonQuery.data?.salon?.travel?.charge ?? 0) : 0
+
   const canLoadSlots = Boolean(values.serviceId && values.date && values.date >= dateISO())
   const slots = useQuery({
-    queryKey: ['salon', activeSalonId, 'slots', values.date, values.serviceId, values.staffId],
-    queryFn: () => listBookingSlots(values),
+    queryKey: ['salon', activeSalonId, 'slots', values.date, values.serviceId, values.staffId, mode],
+    queryFn: () => listBookingSlots({ ...values, mode }),
     enabled: canLoadSlots,
   })
   const freeSlots = (slots.data?.slots ?? []).filter((s) => s.available)
@@ -70,8 +79,8 @@ export default function NewAppointmentPage() {
   const selectedService = serviceList.find((s) => s.id === values.serviceId)
   const endTime = values.startTime && selectedService ? addMinutes(values.startTime, selectedService.durationMin) : ''
   const timeCheck = useQuery({
-    queryKey: ['salon', activeSalonId, 'time-check', values.date, values.serviceId, values.staffId, values.startTime],
-    queryFn: () => checkBookingTime(values),
+    queryKey: ['salon', activeSalonId, 'time-check', values.date, values.serviceId, values.staffId, values.startTime, mode],
+    queryFn: () => checkBookingTime({ ...values, mode }),
     enabled: canLoadSlots && /^\d\d:\d\d$/.test(values.startTime),
   })
   const busyMessage = timeCheck.data && !timeCheck.data.available ? timeCheck.data.message : ''
@@ -94,7 +103,7 @@ export default function NewAppointmentPage() {
 
   function setField(name, value) {
     // Service/staff/date badalne par purana time galat ho sakta hai, isliye hata do
-    const resets = ['serviceId', 'staffId', 'date'].includes(name)
+    const resets = ['serviceId', 'staffId', 'date', 'mode'].includes(name)
     if (resets) setTimeText('')
     setValues((v) => ({ ...v, [name]: value, ...(resets ? { startTime: '' } : {}) }))
     setErrors((e) => ({ ...e, [name]: undefined, ...(resets ? { startTime: undefined } : {}) }))
@@ -113,6 +122,8 @@ export default function NewAppointmentPage() {
     if (timeText.trim() && !values.startTime) found.startTime = 'Enter a valid time, e.g. 10:05 AM.'
     else if (!values.startTime) found.startTime = 'Choose a time.'
     else if (busyMessage) found.startTime = busyMessage
+    if (mode === 'home' && values.address.trim().length < 8) found.address = 'Please enter the full address (at least 8 characters).'
+    if (mode === 'home' && values.pincode && !/^[1-9]\d{5}$/.test(values.pincode)) found.pincode = 'Please enter a valid 6-digit PIN code.'
     return found
   }
 
@@ -136,6 +147,8 @@ export default function NewAppointmentPage() {
       date: values.date,
       startTime: values.startTime,
       note: values.note.trim(),
+      mode,
+      ...(mode === 'home' ? { address: values.address.trim(), pincode: values.pincode } : {}),
     })
   }
 
@@ -237,6 +250,29 @@ export default function NewAppointmentPage() {
               )}
             </div>
           </div>
+
+          {canHome && (
+            <div className={cls('mode')}>
+              <label htmlFor="appt-mode">Where</label>
+              <SelectBox id="appt-mode" value={mode} onChange={(e) => setField('mode', e.target.value)} options={[...(canSalon ? [{ value: 'salon', label: 'At our place' }] : []), { value: 'home', label: "At the customer's home" }]} />
+              {errors.mode && <p className="gl-field__error">{errors.mode}</p>}
+            </div>
+          )}
+          {mode === 'home' && (
+            <>
+              <div className={cls('address')}>
+                <label htmlFor="appt-address">Customer address</label>
+                <textarea id="appt-address" className="gl-input gl-textarea" rows={2} maxLength={300} value={values.address} onChange={(e) => setField('address', e.target.value)} />
+                {errors.address && <p className="gl-field__error">{errors.address}</p>}
+              </div>
+              <div className={cls('pincode')}>
+                <label htmlFor="appt-pincode">PIN code (optional)</label>
+                <input id="appt-pincode" className="gl-input" inputMode="numeric" maxLength={6} value={values.pincode} onChange={(e) => setField('pincode', e.target.value)} />
+                {errors.pincode && <p className="gl-field__error">{errors.pincode}</p>}
+                {travelCharge > 0 && <p className="gl-field__hint">Travel charge ₹{travelCharge} will be added.</p>}
+              </div>
+            </>
+          )}
 
           <div className="gl-field">
             <label htmlFor="appt-notes">Notes (optional)</label>

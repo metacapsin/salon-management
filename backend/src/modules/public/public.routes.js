@@ -2,7 +2,7 @@
 // Sirf wahi salons dikhte hain jo active hain aur jinhone public booking chalu ki hai.
 const express = require('express')
 const { sendSuccess } = require('../../utils/response')
-const { z, objectId, isoDate, addressText } = require('../../utils/schemas')
+const { z, objectId, isoDate, addressText, pincode } = require('../../utils/schemas')
 const ApiError = require('../../utils/apiError')
 const { publicUrl } = require('../../utils/uploads')
 const { validate, limiter } = require('../../middleware/common')
@@ -11,6 +11,8 @@ const { Salon, Service, Notification, Branch, Booking, Offer, Review } = require
 const { buildSlots, dateInRange } = require('../bookings/slots')
 const { placesOf } = require('../salons/listing')
 const { placeKey } = require('../../utils/placeKey')
+const { rulesFor, travelChargeFor, lockCalendar } = require('../bookings/rules')
+const { withTransaction } = require('../../utils/transaction')
 const { discountFor } = require('../offers/pricing')
 const { reverseGeocode, searchPlaces } = require('../../utils/places')
 
@@ -242,6 +244,7 @@ router.get('/salons/:id', optionalCustomer, validate({ params: idParams }), asyn
   sendSuccess(req, res, {
     salon: {
       ...card(salon, null, req),
+      travel: { charge: salon.travel?.charge ?? 0, area: salon.travel?.area ?? '' },
       offers: offers.map((o) => ({
         id: o._id,
         title: o.title,
@@ -288,31 +291,33 @@ router.post('/salons/:id/view', authenticateCustomer, viewLimit, validate({ para
 
 // ---------- booking ----------
 const dateStr = isoDate
-const slotsQuery = z.object({ date: dateStr, duration: z.coerce.number().int().min(5).max(600) })
+const slotsQuery = z.object({ date: dateStr, duration: z.coerce.number().int().min(5).max(600), mode: z.enum(['salon', 'home']).default('salon') })
 const OPEN_STATUSES = ['pending', 'confirmed']
 const OUT_OF_RANGE = 'Choose a date within the next 30 days.'
 
-async function slotsFor(salon, date, durationMin) {
-  const [branch, bookings] = await Promise.all([
-    Branch.findOne({ salonId: salon._id }).lean(),
-    Booking.find({ salonId: salon._id, date, status: { $in: OPEN_STATUSES } }).select('startTime durationMin').lean(),
-  ])
-  return buildSlots({ date, durationMin, branch, bookings, timeZone: salon.timezone })
+async function slotsFor(salon, date, durationMin, mode, session = null) {
+  // Transaction ke andar queries ek ke baad ek chalti hain
+  const branch = await Branch.findOne({ salonId: salon._id }).lean()
+  const bookings = await Booking.find({ salonId: salon._id, date, status: { $in: OPEN_STATUSES } }).select('startTime durationMin mode').session(session).lean()
+  return buildSlots({ date, durationMin, branch, bookings, timeZone: salon.timezone, mode, ...rulesFor(salon) })
 }
 
 // GET /public/salons/:id/slots?date=2026-10-20&duration=60 -> us din ke time slots
 router.get('/salons/:id/slots', authenticateCustomer, validate({ params: idParams, query: slotsQuery }), async (req, res) => {
-  const salon = await Salon.findOne(publishedFilter(req.valid.params.id)).select('timezone').lean()
+  const salon = await Salon.findOne(publishedFilter(req.valid.params.id)).select('timezone businessType travel').lean()
   if (!salon) throw new ApiError(404, 'NOT_FOUND', 'Salon not found.')
-  const { date, duration } = req.valid.query
+  const { date, duration, mode } = req.valid.query
   if (!dateInRange(date, salon.timezone)) throw new ApiError(400, 'VALIDATION_ERROR', OUT_OF_RANGE, { fieldErrors: { date: OUT_OF_RANGE } })
-  sendSuccess(req, res, { slots: await slotsFor(salon, date, duration) })
+  sendSuccess(req, res, { slots: await slotsFor(salon, date, duration, mode) })
 })
 
 const bookingBody = z
   .strictObject({
     mode: z.enum(['salon', 'home']).default('salon'),
     address: addressText(300).default(''),
+    pincode: pincode.default(''),
+    // Customer ko screen par jo travel charge dikha; server ke charge se mile bina home booking nahi hoti
+    travelCharge: z.number().int().min(0).optional(),
     note: z.string().trim().max(300).default(''),
     date: dateStr,
     startTime: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Use HH:mm.'),
@@ -325,7 +330,7 @@ const bookLimit = limiter({ windowMs: 10 * 60_000, limit: 10 })
 // POST /public/salons/:id/bookings -> logged-in customer appointment maangta hai. Naam aur phone uske account se aate hain
 // (OTP se verify hue), form se nahi. Owner ko notification jaati hai.
 router.post('/salons/:id/bookings', authenticateCustomer, bookLimit, validate({ params: idParams, body: bookingBody }), async (req, res) => {
-  const salon = await Salon.findOne(publishedFilter(req.valid.params.id)).select('name timezone serviceLocation').lean()
+  const salon = await Salon.findOne(publishedFilter(req.valid.params.id)).select('name timezone serviceLocation businessType travel').lean()
   if (!salon) throw new ApiError(404, 'NOT_FOUND', 'Salon not found.')
   const b = req.valid.body
   if (!dateInRange(b.date, salon.timezone)) throw new ApiError(400, 'VALIDATION_ERROR', OUT_OF_RANGE, { fieldErrors: { date: OUT_OF_RANGE } })
@@ -343,7 +348,15 @@ router.post('/salons/:id/bookings', authenticateCustomer, bookLimit, validate({ 
   }
 
   const durationMin = services.reduce((sum, s) => sum + s.durationMin, 0)
-  const slot = (await slotsFor(salon, b.date, durationMin)).find((s) => s.time === b.startTime)
+  const travelCharge = travelChargeFor(salon, b.mode)
+  if (travelCharge > 0 && b.travelCharge !== travelCharge) {
+    throw new ApiError(409, 'TRAVEL_CHARGE_CHANGED', `A travel charge of ₹${travelCharge} applies to home visits. Please refresh the booking page on the Glamora website and try again.`)
+  }
+
+  // Slot ka check aur booking ek hi transaction me, taaki do customer ek saath wahi waqt na le sakein
+  const { booking, subtotal, applied } = await withTransaction(async (session) => {
+  await lockCalendar(salon._id, session)
+  const slot = (await slotsFor(salon, b.date, durationMin, b.mode, session)).find((s) => s.time === b.startTime)
   if (!slot?.available) {
     throw new ApiError(409, 'SLOT_UNAVAILABLE', 'This time is no longer available. Please choose another time.', { fieldErrors: { startTime: 'This time is no longer available.' } })
   }
@@ -357,19 +370,21 @@ router.post('/salons/:id/bookings', authenticateCustomer, bookLimit, validate({ 
     if (!offer) throw offerError('This offer is no longer available.')
     const discount = discountFor(offer, services)
     if (discount === 0) throw offerError('This offer does not apply to the services you chose.')
-    if (offer.oncePerCustomer && (await Booking.exists({ salonId: salon._id, customerId: req.customer._id, 'offer.offerId': offer._id, status: { $ne: 'cancelled' } }))) {
+    if (offer.oncePerCustomer && (await Booking.exists({ salonId: salon._id, customerId: req.customer._id, 'offer.offerId': offer._id, status: { $ne: 'cancelled' } }).session(session))) {
       throw offerError('You have already used this offer.')
     }
     applied = { offerId: offer._id, title: offer.title, discount }
   }
 
-  const booking = await Booking.create({
+  const [booking] = await Booking.create([{
     salonId: salon._id,
     customerId: req.customer._id,
     customerName: req.customer.name,
     customerPhone: req.customer.phone,
     mode: b.mode,
     address: b.mode === 'home' ? b.address : '',
+    pincode: b.mode === 'home' ? b.pincode : '',
+    travelCharge,
     note: b.note,
     date: b.date,
     startTime: b.startTime,
@@ -377,7 +392,9 @@ router.post('/salons/:id/bookings', authenticateCustomer, bookLimit, validate({ 
     services: services.map((s) => ({ serviceId: s._id, name: s.name, price: s.price, durationMin: s.durationMin })),
     subtotal,
     offer: applied,
-    total: subtotal - (applied?.discount ?? 0),
+    total: subtotal - (applied?.discount ?? 0) + travelCharge,
+  }], { session })
+  return { booking, subtotal, applied }
   })
   await Notification.create({
     salonId: salon._id,
@@ -388,7 +405,7 @@ router.post('/salons/:id/bookings', authenticateCustomer, bookLimit, validate({ 
   sendSuccess(
     req,
     res,
-    { booking: { id: booking._id, date: booking.date, startTime: booking.startTime, total: booking.total, subtotal, offer: applied ? { title: applied.title, discount: applied.discount } : null, status: booking.status, salonName: salon.name } },
+    { booking: { id: booking._id, date: booking.date, startTime: booking.startTime, total: booking.total, subtotal, mode: booking.mode, travelCharge, offer: applied ? { title: applied.title, discount: applied.discount } : null, status: booking.status, salonName: salon.name } },
     { status: 201 },
   )
 })
@@ -433,6 +450,7 @@ router.get('/my-bookings', authenticateCustomer, async (req, res) => {
         mode: b.mode,
         services: b.services.map((s) => s.name),
         total: b.total,
+        travelCharge: b.travelCharge ?? 0,
         status: b.status,
         canCancel: salon ? canCancel(b, salon.timezone) : false,
       }

@@ -15,7 +15,7 @@ import { applyServerFieldErrors, FACILITIES, salonSchema, slugify } from '../../
 // Props: initial, onSubmit(values), submitLabel, readOnly, mode, showSettings
 // Settings page: section ('info' | 'address' | 'booking') sirf wahi hissa dikhata he, baaki chhupa deta he (form ek hi rehta he,
 // isliye ek Save sab hisse save karta he). onDirtyChange(bool) = unsaved badlav ki khabar, onErrorSection(section) = galti wale hisse par le jaao.
-const FIELD_SECTION = { businessType: 'info', serviceLocation: 'info', name: 'info', slug: 'info', ownerName: 'info', phone: 'info', instagramUrl: 'info', facebookUrl: 'info', youtubeUrl: 'info', about: 'info', audience: 'info', facilities: 'info', timezone: 'info', area: 'address', line1: 'address', city: 'address', state: 'address', pincode: 'address', lat: 'address', lng: 'address', receptionDiscountLimitPercent: 'booking' }
+const FIELD_SECTION = { businessType: 'info', serviceLocation: 'info', travelCharge: 'booking', travelGapMin: 'booking', serviceArea: 'booking', name: 'info', slug: 'info', ownerName: 'info', phone: 'info', instagramUrl: 'info', facebookUrl: 'info', youtubeUrl: 'info', about: 'info', audience: 'info', facilities: 'info', timezone: 'info', area: 'address', line1: 'address', city: 'address', state: 'address', pincode: 'address', lat: 'address', lng: 'address', receptionDiscountLimitPercent: 'booking' }
 
 export default function SalonForm({ initial, onSubmit, submitLabel, readOnly = false, mode = 'edit', section, onDirtyChange, onErrorSection }) {
   const [formError, setFormError] = useState('')
@@ -44,6 +44,9 @@ export default function SalonForm({ initial, onSubmit, submitLabel, readOnly = f
       facilities: initial?.facilities ?? [],
       businessType: initial?.businessType ?? 'salon',
       serviceLocation: initial?.serviceLocation ?? '',
+      travelCharge: initial?.travel?.charge ?? 0,
+      travelGapMin: initial?.travel?.gapMin ?? 30,
+      serviceArea: initial?.travel?.area ?? '',
       lat: initial?.address?.location?.lat?.toString() ?? '',
       lng: initial?.address?.location?.lng?.toString() ?? '',
       line1: initial?.address?.line1 ?? '',
@@ -316,6 +319,15 @@ export default function SalonForm({ initial, onSubmit, submitLabel, readOnly = f
           helperText={errors.receptionDiscountLimitPercent?.message ?? 'Receptionists can give up to this discount. Higher needs a Manager or Owner.'}
           slotProps={{ htmlInput: { min: 0, max: 100, step: 1 } }}
         />
+      )}
+      {mode === 'edit' && values.serviceLocation !== 'studio' && (
+        <>
+          <TextField size="small" label="Travel charge for home visits (₹)" data-section="booking" type="number" disabled={readOnly} {...field(register, errors, 'travelCharge')} helperText={errors.travelCharge?.message ?? 'Added once to every home booking. 0 means free.'} slotProps={{ htmlInput: { min: 0, step: 1 } }} />
+          {values.businessType !== 'salon' && (
+            <TextField size="small" label="Travel time between visits (minutes)" data-section="booking" type="number" disabled={readOnly} {...field(register, errors, 'travelGapMin')} helperText={errors.travelGapMin?.message ?? 'This time stays blocked before and after a home visit.'} slotProps={{ htmlInput: { min: 0, max: 240, step: 5 } }} />
+          )}
+          <TextField size="small" className="full" label="Areas you visit (optional)" data-section="booking" disabled={readOnly} {...field(register, errors, 'serviceArea')} slotProps={labelShrink(values.serviceArea)} helperText={errors.serviceArea?.message ?? 'For example: Vaishali Nagar, Malviya Nagar.'} />
+        </>
       )}
       {saved && !section && <Alert className="full" severity="success">Saved.</Alert>}
       {!readOnly && !section && (

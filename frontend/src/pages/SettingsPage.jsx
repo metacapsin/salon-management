@@ -86,6 +86,7 @@ export default function SettingsPage() {
       businessType: values.businessType,
       serviceLocation: values.serviceLocation || null,
       facilities: values.facilities,
+      travel: { charge: values.travelCharge, gapMin: values.travelGapMin, area: values.serviceArea },
       location: values.lat === '' ? null : { lat: Number(values.lat), lng: Number(values.lng) },
       address: { line1: values.line1, city: values.city, area: values.area, state: values.state, pincode: values.pincode },
       settings: { receptionDiscountLimitPercent: values.receptionDiscountLimitPercent },
