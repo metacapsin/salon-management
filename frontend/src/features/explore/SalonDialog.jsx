@@ -11,14 +11,15 @@ import SalonReviews from '../reviews/SalonReviews'
 import OfferList from './OfferList'
 import SalonCover from './SalonCover'
 import SalonMap from './SalonMap'
+import SocialLinks from './SocialLinks'
 
 // Beech wale hisse ka upar wala bhaag: owner ka naam aur phone. Ye scroll nahi hota (jagah par tika rehta hai).
 function Header({ detail, loggedIn }) {
   const phoneDigits = detail.owner.phone.replace(/[^\d+]/g, '')
   return (
     <Box sx={{ display: 'grid', gap: 2 }}>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, p: 2, borderRadius: 3, bgcolor: '#faf6f1', border: '1px solid #eadfd3' }}>
-        <Avatar sx={{ bgcolor: '#c9a24a', width: 52, height: 52, fontWeight: 700 }}>{(detail.owner.name || 'O').charAt(0)}</Avatar>
+      <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: { xs: 'wrap', sm: 'nowrap' }, gap: 2, p: 2, borderRadius: 3, bgcolor: '#faf6f1', border: '1px solid #eadfd3' }}>
+        <Avatar sx={{ bgcolor: '#e6c767', width: 52, height: 52, fontWeight: 700 }}>{(detail.owner.name || 'O').charAt(0)}</Avatar>
         <Box sx={{ minWidth: 0, flexGrow: 1 }}>
           <Typography variant="overline" color="text.secondary" sx={{ lineHeight: 1.2 }}>
             Salon owner
@@ -34,6 +35,7 @@ function Header({ detail, loggedIn }) {
             </Typography>
           )}
         </Box>
+        <SocialLinks owner={detail.owner} />
       </Box>
     </Box>
   )
@@ -66,7 +68,7 @@ function Services({ detail }) {
         ) : (
           Object.entries(groups).map(([category, items]) => (
             <Box key={category} sx={{ mt: 1.5 }}>
-              <Typography variant="subtitle2" sx={{ color: '#a97f2a', mb: 0.75, display: 'flex', alignItems: 'center', gap: 1, '&::after': { content: '""', flex: 1, height: '1px', bgcolor: '#eadfd3' } }}>
+              <Typography variant="subtitle2" sx={{ color: '#8a6a1f', mb: 0.75, display: 'flex', alignItems: 'center', gap: 1, '&::after': { content: '""', flex: 1, height: '1px', bgcolor: '#eadfd3' } }}>
                 {category}
               </Typography>
               {items.map((s) => (

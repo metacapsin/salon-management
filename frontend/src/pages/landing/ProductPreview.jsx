@@ -1,84 +1,70 @@
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { useAuth } from '../../auth/AuthContext'
 import Icon from '../../components/Icon'
+import { dashboardPath } from '../../components/site/siteLinks'
 import Reveal from './Reveal'
 
-// Ek "app window" ka chhota namuna, seedha CSS se bana (koi screenshot nahi). Dikhata hai ki andar ka dashboard kaisa dikhega.
-const TILES = [
-  { icon: 'calendar', label: 'Appointments', value: '12' },
-  { icon: 'users', label: 'Customers', value: '1,248' },
-  { icon: 'rupee', label: 'Revenue', value: '₹18,450' },
-  { icon: 'user', label: 'Staff free', value: '6 of 8' },
+// "For Salon Owners": app ke asli screens ke screenshots (demo salon, demo data) aur register button.
+// Screenshots public/images/product/ me hain; app ka design badle to naye lene honge.
+const VIEWS = [
+  { id: 'dashboard', label: 'Dashboard', alt: "Glamora dashboard showing today's appointments, customers, revenue and staff", text: "Today's bookings, revenue and team at a glance." },
+  { id: 'appointments', label: 'Appointments', alt: 'Glamora appointments screen with new booking requests to confirm or decline', text: 'Confirm or decline new booking requests.' },
+  { id: 'billing', label: 'Billing', alt: 'Glamora billing screen with totals, pending payments and invoices', text: 'See what is billed, received and still due.' },
 ]
-const BARS = [48, 36, 62, 44, 78, 100, 70]
-const ROWS = [
-  { time: '11:30', name: 'Priya Sharma', service: 'Hair spa', tone: 'brown' },
-  { time: '12:15', name: 'Anjali Verma', service: 'Party makeup', tone: 'green' },
-  { time: '01:00', name: 'Neha Gupta', service: 'Gold facial', tone: 'gold' },
-]
+const POINTS = ['Online and walk-in bookings in one list', 'Staff, services, offers and memberships', 'Bills with cash, UPI and card records']
 
 export default function ProductPreview() {
+  const { status, user } = useAuth()
+  const signedIn = status === 'authenticated'
+  const [active, setActive] = useState(VIEWS[0].id)
+  const view = VIEWS.find((item) => item.id === active)
+
   return (
-    <section className="lp-preview" aria-labelledby="lp-preview-title">
+    <section id="for-owners" className="lp-section lp-section--dark lp-owners" aria-labelledby="lp-owners-title">
       <div className="lp-container">
         <Reveal>
           <div className="lp-section-head lp-section-head--center">
-            <p className="lp-eyebrow lp-eyebrow--dark">Your whole day, one screen</p>
-            <h2 id="lp-preview-title">See what is happening in your salon at a glance</h2>
+            <p className="lp-eyebrow">For Salon Owners</p>
+            <h2 id="lp-owners-title">See your whole salon day on one screen</h2>
+            <ul className="lp-owners__points">
+              {POINTS.map((point) => (
+                <li key={point}>
+                  <Icon name="check" size={16} /> {point}
+                </li>
+              ))}
+            </ul>
           </div>
         </Reveal>
 
         <Reveal delay={120}>
-          <div className="lp-window" role="img" aria-label="Preview of the Glamora dashboard with appointments, customers, revenue and staff availability">
-            <div className="lp-window__bar" aria-hidden="true">
-              <span />
-              <span />
-              <span />
-            </div>
-            <div className="lp-window__body" aria-hidden="true">
-              <div className="lp-window__side">
-                <b>G</b>
-                {['dashboard', 'calendar', 'users', 'scissors', 'card'].map((name) => (
-                  <i key={name}>
-                    <Icon name={name} size={16} />
-                  </i>
-                ))}
-              </div>
-              <div className="lp-window__main">
-                <div className="lp-window__tiles">
-                  {TILES.map((tile) => (
-                    <div key={tile.label} className="lp-tile">
-                      <Icon name={tile.icon} size={16} />
-                      <small>{tile.label}</small>
-                      <strong>{tile.value}</strong>
-                    </div>
-                  ))}
-                </div>
-                <div className="lp-window__panels">
-                  <div className="lp-panel">
-                    <small>Upcoming</small>
-                    {ROWS.map((row) => (
-                      <div key={row.time} className="lp-row">
-                        <span>{row.time}</span>
-                        <div>
-                          <strong>{row.name}</strong>
-                          <small>{row.service}</small>
-                        </div>
-                        <i className={`lp-dot lp-dot--${row.tone}`} />
-                      </div>
-                    ))}
-                  </div>
-                  <div className="lp-panel">
-                    <small>This week</small>
-                    <div className="lp-bars">
-                      {BARS.map((height, index) => (
-                        <i key={index} style={{ height: `${height}%` }} className={index === BARS.length - 1 ? 'is-gold' : ''} />
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
+          <div className="lp-owners__tabs" role="group" aria-label="Choose a screen to preview">
+            {VIEWS.map((item) => (
+              <button key={item.id} type="button" aria-pressed={item.id === active} onClick={() => setActive(item.id)}>
+                {item.label}
+              </button>
+            ))}
           </div>
-          <p className="lp-caption">Sample preview with demo data.</p>
+
+          <figure className="lp-shot">
+            <div className="lp-shot__bar" aria-hidden="true">
+              <span />
+              <span />
+              <span />
+            </div>
+            {/* Phone par app ka phone-wala screen, taaki text padha ja sake */}
+            <picture key={view.id}>
+              <source media="(max-width: 600px)" srcSet={`/images/product/${view.id}-phone.jpg`} width="780" height="1400" />
+              <img src={`/images/product/${view.id}.jpg`} alt={view.alt} width="1600" height="1000" loading="lazy" />
+            </picture>
+            <figcaption>{view.text} Real app screen with demo data.</figcaption>
+          </figure>
+
+          <div className="lp-owners__action">
+            <Link to={signedIn ? dashboardPath(user) : '/register'} className="lp-btn lp-btn--gold lp-btn--lg">
+              {signedIn ? 'Open your dashboard' : 'List your salon'}
+            </Link>
+          </div>
         </Reveal>
       </div>
     </section>

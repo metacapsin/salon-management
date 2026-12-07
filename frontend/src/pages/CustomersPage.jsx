@@ -26,7 +26,7 @@ const formatDate = (date) => (date ? new Date(`${date}T00:00:00`).toLocaleDateSt
 
 function StatCard({ label, value }) {
   return (
-    <Paper sx={{ px: 2, py: 1.5, flex: '1 1 150px', borderRadius: '12px', border: '1px solid', borderColor: 'divider', borderLeft: '4px solid #c9a24a', boxShadow: '0 1px 2px rgba(58,36,21,0.04)' }}>
+    <Paper sx={{ px: 2, py: 1.5, flex: '1 1 150px', borderRadius: '12px', border: '1px solid', borderColor: 'divider', borderLeft: '4px solid #e6c767', boxShadow: '0 1px 2px rgba(58,36,21,0.04)' }}>
       <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600 }}>
         {label}
       </Typography>

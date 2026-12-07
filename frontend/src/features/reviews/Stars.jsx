@@ -8,7 +8,7 @@ export default function Stars({ value, size = 18 }) {
       <Box component="span" aria-hidden sx={{ color: '#e3d3bd' }}>
         ★★★★★
       </Box>
-      <Box component="span" aria-hidden sx={{ position: 'absolute', left: 0, top: 0, width: `${percent}%`, overflow: 'hidden', color: '#c9a24a' }}>
+      <Box component="span" aria-hidden sx={{ position: 'absolute', left: 0, top: 0, width: `${percent}%`, overflow: 'hidden', color: '#e6c767' }}>
         ★★★★★
       </Box>
     </Box>

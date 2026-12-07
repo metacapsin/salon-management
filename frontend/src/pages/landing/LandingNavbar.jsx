@@ -1,14 +1,35 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { useAuth } from '../../auth/AuthContext'
 import Icon from '../../components/Icon'
-import { navLinks } from '../../data/landingContent'
+import { dashboardPath, MENU, SALONS } from '../../components/site/siteLinks'
+import { useCustomer } from '../../customer/CustomerAuthContext'
+import CustomerBell from '../../features/reviews/CustomerBell'
 import Logo from './Logo'
 
-// Upar ki patti. Hero ke upar saaf (transparent) dikhti hai, scroll karte hi gehre brown me badal jaati hai.
+// Dahine taraf ke buttons: har hisse (home, customer, owner) ke apne.
+function useActions(variant) {
+  const { status, user } = useAuth()
+  const customer = useCustomer()
+  const owner = status === 'authenticated'
+  const dashboard = { label: 'Open Dashboard', to: dashboardPath(user), kind: 'gold' }
+  const find = { label: 'Find a Salon', to: SALONS, kind: variant === 'customer' ? 'gold' : 'glass' }
+  const list = { label: 'List Your Salon', to: '/register', kind: 'gold' }
+
+  if (variant === 'customer') {
+    if (customer.status === 'authenticated') return [{ label: 'Log out', onClick: customer.logout, kind: 'text' }, find]
+    return [{ label: 'Customer Login', to: '/for-customers/login', kind: 'text' }, find]
+  }
+  if (variant === 'owner') return owner ? [dashboard] : [{ label: 'Owner Login', to: '/login', kind: 'text' }, list]
+  return owner ? [find, dashboard] : [{ label: 'Owner Login', to: '/login', kind: 'text' }, find, list]
+}
+
+// Upar ki patti. Photo ke upar saaf dikhti hai, scroll karte hi gehre brown me badal jaati hai.
 // Chhote screen par links hamburger ke peeche chhup jaate hain.
-export default function LandingNavbar() {
-  const { status } = useAuth()
+export default function LandingNavbar({ variant = 'home', solid = false }) {
+  const { pathname } = useLocation()
+  const customer = useCustomer()
+  const actions = useActions(variant)
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
 
@@ -28,47 +49,57 @@ export default function LandingNavbar() {
   }, [menuOpen])
 
   const closeMenu = () => setMenuOpen(false)
-  const signedIn = status === 'authenticated'
+  const bell = variant === 'customer' && customer.status === 'authenticated'
+
+  const action = ({ label, to, onClick, kind }, mobile) => {
+    const textClass = mobile ? 'lp-btn lp-btn--outline' : 'lp-nav__login'
+    const className = kind === 'text' ? textClass : `lp-btn lp-btn--${kind}${mobile ? '' : ' lp-btn--sm'}`
+    if (to) {
+      return (
+        <Link key={label} to={to} className={className} onClick={closeMenu}>
+          {label}
+        </Link>
+      )
+    }
+    return (
+      <button
+        key={label}
+        type="button"
+        className={`${className} lp-nav__button`}
+        onClick={() => {
+          closeMenu()
+          onClick()
+        }}
+      >
+        {label}
+      </button>
+    )
+  }
 
   return (
-    <header className={scrolled || menuOpen ? 'lp-nav lp-nav--solid' : 'lp-nav'}>
+    <header className={solid || scrolled || menuOpen ? 'lp-nav lp-nav--solid' : 'lp-nav'}>
       <div className="lp-container lp-nav__inner">
-        <a href="#home" className="lp-nav__brand" aria-label="Glamora home" onClick={closeMenu}>
+        {/* Logo hamesha pehle chunav wale homepage par le jaata hai; customer/owner ka apna "Home" menu me hai */}
+        <Link to="/" className="lp-nav__brand" aria-label="Glamora home" onClick={closeMenu}>
           <Logo />
-        </a>
+        </Link>
 
         <nav id="lp-menu" className={menuOpen ? 'lp-nav__links lp-nav__links--open' : 'lp-nav__links'} aria-label="Main">
-          {navLinks.map((link) => (
-            <a key={link.href} href={link.href} onClick={closeMenu}>
+          {MENU[variant].map((link) => (
+            <Link key={link.label} to={link.to} onClick={closeMenu} aria-current={link.to === pathname ? 'page' : undefined}>
               {link.label}
-            </a>
-          ))}
-          <Link to="/#find-salon" onClick={closeMenu}>
-            Find a salon
-          </Link>
-          {/* Chhote screen par menu ke andar hi Login/Get Started */}
-          <div className="lp-nav__mobile-actions">
-            <Link to={signedIn ? '/dashboard' : '/login'} className="lp-btn lp-btn--outline" onClick={closeMenu}>
-              {signedIn ? 'Open dashboard' : 'Login'}
             </Link>
-            {!signedIn && (
-              <Link to="/register" className="lp-btn lp-btn--gold" onClick={closeMenu}>
-                Get Started
-              </Link>
-            )}
-          </div>
+          ))}
+          {/* Chhote screen par menu ke andar hi buttons */}
+          <div className="lp-nav__mobile-actions">{actions.map((item) => action(item, true))}</div>
         </nav>
 
-        <div className="lp-nav__actions">
-          <Link to={signedIn ? '/dashboard' : '/login'} className="lp-nav__login">
-            {signedIn ? 'Open dashboard' : 'Login'}
-          </Link>
-          {!signedIn && (
-            <Link to="/register" className="lp-btn lp-btn--gold lp-btn--sm">
-              Get Started
-            </Link>
-          )}
-        </div>
+        {bell && (
+          <div className="lp-nav__bell">
+            <CustomerBell />
+          </div>
+        )}
+        <div className="lp-nav__actions">{actions.map((item) => action(item, false))}</div>
 
         <button type="button" className="lp-nav__toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen} aria-controls="lp-menu">
           <Icon name={menuOpen ? 'close' : 'menu'} size={24} />

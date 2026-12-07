@@ -927,3 +927,12 @@
     justify-content: center;
   }
 }
+
+.gl-admin .gl-brand__mark--logo {
+  background: none;
+  border-radius: 0;
+}
+
+.gl-admin .gl-brand__name {
+  color: #fff;
+}

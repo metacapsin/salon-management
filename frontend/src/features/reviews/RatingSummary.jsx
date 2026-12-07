@@ -23,7 +23,7 @@ export default function RatingSummary({ summary, onPick, active = null }) {
                 {star} ★
               </Typography>
               <Box role="img" aria-label={`${n} reviews with ${star} stars`} sx={{ height: 6, borderRadius: 3, bgcolor: '#eadfd3', overflow: 'hidden' }}>
-                <Box sx={{ width: `${percent}%`, height: '100%', bgcolor: '#c9a24a', borderRadius: 4 }} />
+                <Box sx={{ width: `${percent}%`, height: '100%', bgcolor: '#e6c767', borderRadius: 4 }} />
               </Box>
               <Typography variant="body2" color="text.secondary" sx={{ textAlign: 'right' }}>
                 {n}

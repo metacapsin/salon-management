@@ -53,7 +53,7 @@ function ReviewItem({ review, canReply, onChanged }) {
   return (
     <Paper component="article" variant="outlined" sx={{ px: 1.5, py: 1.25, borderRadius: 2.5, display: 'grid', gap: 0.75, bgcolor: '#fff', alignContent: 'start', breakInside: 'avoid', mb: '14px', borderColor: '#eadfd3', boxShadow: '0 1px 4px rgba(46, 27, 15, 0.06)', minWidth: 0 }}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-        <Box aria-hidden sx={{ width: 28, height: 28, fontSize: 13, borderRadius: '50%', bgcolor: '#c9a24a', color: '#2e1b0f', fontWeight: 800, display: 'grid', placeItems: 'center', flex: 'none' }}>
+        <Box aria-hidden sx={{ width: 28, height: 28, fontSize: 13, borderRadius: '50%', bgcolor: '#e6c767', color: '#2e1b0f', fontWeight: 800, display: 'grid', placeItems: 'center', flex: 'none' }}>
           {review.customerName.charAt(0).toUpperCase()}
         </Box>
         <Box sx={{ minWidth: 0, flexGrow: 1, display: 'flex', alignItems: 'baseline', gap: 0.75 }}>
@@ -109,7 +109,7 @@ function ReviewItem({ review, canReply, onChanged }) {
       {replying ? (
         <ReplyBox review={review} onDone={done} />
       ) : review.reply ? (
-        <Box sx={{ px: 1.25, py: 0.5, borderRadius: 1.5, bgcolor: '#faf6f1', borderLeft: '3px solid #c9a24a', display: 'grid', gap: 0 }}>
+        <Box sx={{ px: 1.25, py: 0.5, borderRadius: 1.5, bgcolor: '#faf6f1', borderLeft: '3px solid #e6c767', display: 'grid', gap: 0 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', minHeight: 26 }}>
             <Typography variant="caption" sx={{ fontWeight: 800, color: '#7a5a14' }}>
               Your reply · {when(review.reply.repliedAt)}

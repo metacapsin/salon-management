@@ -8,7 +8,7 @@ export default function ServicesSection() {
       <div className="lp-container">
         <Reveal>
           <div className="lp-section-head lp-section-head--center">
-            <p className="lp-eyebrow lp-eyebrow--dark">Services</p>
+            <p className="lp-eyebrow lp-eyebrow--dark">Who should use Glamora</p>
             <h2 id="lp-services-title">Made for every kind of salon</h2>
             <p>Whether you style hair, paint faces or pamper skin, Glamora fits the way you work.</p>
           </div>

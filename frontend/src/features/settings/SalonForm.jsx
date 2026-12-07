@@ -14,7 +14,7 @@ import { applyServerFieldErrors, FACILITIES, salonSchema, slugify } from '../../
 // Props: initial, onSubmit(values), submitLabel, readOnly, mode, showSettings
 // Settings page: section ('info' | 'address' | 'booking') sirf wahi hissa dikhata he, baaki chhupa deta he (form ek hi rehta he,
 // isliye ek Save sab hisse save karta he). onDirtyChange(bool) = unsaved badlav ki khabar, onErrorSection(section) = galti wale hisse par le jaao.
-const FIELD_SECTION = { name: 'info', slug: 'info', ownerName: 'info', phone: 'info', about: 'info', audience: 'info', facilities: 'info', timezone: 'info', area: 'address', line1: 'address', city: 'address', state: 'address', pincode: 'address', lat: 'address', lng: 'address', receptionDiscountLimitPercent: 'booking' }
+const FIELD_SECTION = { name: 'info', slug: 'info', ownerName: 'info', phone: 'info', instagramUrl: 'info', facebookUrl: 'info', youtubeUrl: 'info', about: 'info', audience: 'info', facilities: 'info', timezone: 'info', area: 'address', line1: 'address', city: 'address', state: 'address', pincode: 'address', lat: 'address', lng: 'address', receptionDiscountLimitPercent: 'booking' }
 
 export default function SalonForm({ initial, onSubmit, submitLabel, readOnly = false, mode = 'edit', section, onDirtyChange, onErrorSection }) {
   const [formError, setFormError] = useState('')
@@ -36,6 +36,9 @@ export default function SalonForm({ initial, onSubmit, submitLabel, readOnly = f
       ownerName: initial?.ownerContact?.name ?? '',
       phone: savedPhoneForInput(initial?.ownerContact?.phone ?? ''),
       about: initial?.about ?? '',
+      instagramUrl: initial?.socialLinks?.instagram ?? '',
+      facebookUrl: initial?.socialLinks?.facebook ?? '',
+      youtubeUrl: initial?.socialLinks?.youtube ?? '',
       audience: initial?.audience ?? 'unisex',
       facilities: initial?.facilities ?? [],
       lat: initial?.address?.location?.lat?.toString() ?? '',
@@ -120,6 +123,36 @@ export default function SalonForm({ initial, onSubmit, submitLabel, readOnly = f
       />
       <TextField size="small" label="Owner name" data-section="info" disabled={readOnly} {...field(register, errors, 'ownerName')} slotProps={{ ...labelShrink(values.ownerName), htmlInput: { maxLength: 35 } }} />
       <TextField size="small" label="Contact number" type="tel" data-section="info" disabled={readOnly} {...field(register, errors, 'phone')} slotProps={labelShrink(values.phone)} />
+      <TextField
+        size="small"
+        label="Instagram profile link"
+        placeholder="yoursalon  or  https://instagram.com/yoursalon"
+        data-section="info"
+        disabled={readOnly}
+        {...field(register, errors, 'instagramUrl')}
+        helperText={errors.instagramUrl?.message ?? 'Optional. Type your username (like aa__rtisen) or the full link. Leave empty to hide the icon.'}
+        slotProps={{ ...labelShrink(values.instagramUrl), htmlInput: { maxLength: 200, autoCapitalize: 'none', spellCheck: false } }}
+      />
+      <TextField
+        size="small"
+        label="Facebook page link"
+        placeholder="yoursalon  or  https://facebook.com/yoursalon"
+        data-section="info"
+        disabled={readOnly}
+        {...field(register, errors, 'facebookUrl')}
+        helperText={errors.facebookUrl?.message ?? 'Optional. Type your page name or the full link. Leave empty to hide the icon.'}
+        slotProps={{ ...labelShrink(values.facebookUrl), htmlInput: { maxLength: 200, autoCapitalize: 'none', spellCheck: false } }}
+      />
+      <TextField
+        size="small"
+        label="YouTube channel link"
+        placeholder="yourchannel  or  https://youtube.com/@yourchannel"
+        data-section="info"
+        disabled={readOnly}
+        {...field(register, errors, 'youtubeUrl')}
+        helperText={errors.youtubeUrl?.message ?? 'Optional. Type your channel name or the full link. Leave empty to hide the icon.'}
+        slotProps={{ ...labelShrink(values.youtubeUrl), htmlInput: { maxLength: 200, autoCapitalize: 'none', spellCheck: false } }}
+      />
       <TextField
         size="small"
         className="full"

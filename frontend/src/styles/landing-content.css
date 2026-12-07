@@ -1,0 +1,49 @@
+/* Features, Services, About aur Contact ka naya look. landing.css ke baad load hota hai. */
+
+/* ---------- Features: icon aur heading ek line me, points chhote tags ---------- */
+.lp-features { grid-template-columns: repeat(auto-fit, minmax(min(330px, 100%), 1fr)); gap: 20px; }
+.lp-feature { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto 1fr; column-gap: 16px; align-content: start; padding: 26px; }
+.lp-feature .lp-feature__icon { width: 50px; height: 50px; margin: 0; background: var(--lp-espresso); color: var(--lp-gold); }
+.lp-feature h3 { align-self: center; font-size: 1.22rem; line-height: 1.3; }
+.lp-feature p { grid-column: 1 / -1; margin-top: 16px; font-size: 0.97rem; }
+.lp .lp-feature ul { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-self: end; gap: 8px; padding-top: 18px; }
+.lp-feature li { gap: 6px; padding: 5px 12px; border: 1px solid var(--lp-line); border-radius: 999px; background: var(--lp-cream); font-size: 0.82rem; }
+
+/* ---------- Services: bade photo cards (2 x 2) ---------- */
+.lp-type { border: 1px solid rgba(230, 199, 103, 0.35); transition: transform 0.25s ease, box-shadow 0.25s ease; }
+.lp-type:hover { transform: translateY(-4px); box-shadow: 0 24px 50px rgba(58, 36, 21, 0.28); }
+.lp-type__body { inset: auto 26px 24px 26px; }
+.lp-type__body h3 { font-size: 1.6rem; }
+.lp-type__body h3::before { content: ''; display: block; width: 34px; height: 3px; margin-bottom: 12px; border-radius: 3px; background: var(--lp-gold); }
+.lp-type__body p { max-width: 380px; font-size: 0.97rem; }
+
+@media (min-width: 601px) {
+  .lp-types { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+  .lp-type { aspect-ratio: 16 / 11; }
+}
+
+/* ---------- About: photo ke peeche gold frame, facts cards me ---------- */
+.lp-about__photo::before { content: ''; position: absolute; inset: 22px -18px -18px 22px; border: 2px solid var(--lp-gold); border-radius: 28px; }
+.lp .lp-about__facts { gap: 10px; }
+.lp-about__facts li { padding: 12px 16px; border: 1px solid var(--lp-line); border-radius: 14px; background: #fff; }
+
+/* ---------- Contact: left me brown panel, right me form ---------- */
+.lp-contact { align-items: stretch; gap: 28px; }
+.lp-contact > .lp-reveal { min-width: 0; }
+.lp-contact__copy { height: 100%; padding: 44px 40px; border-radius: 24px; background: radial-gradient(500px 260px at 90% 0%, rgba(230, 199, 103, 0.28), transparent 65%), var(--lp-espresso); }
+.lp .lp-contact__copy .lp-eyebrow { color: var(--lp-gold); }
+.lp .lp-contact__copy h2 { color: #fff; }
+.lp .lp-contact__copy p:not(.lp-eyebrow) { color: #e4d4c2; }
+.lp .lp-contact__list { gap: 16px; margin-top: 32px; }
+.lp .lp-contact__list li { color: #f1e6d9; }
+.lp .lp-contact__list svg { box-sizing: content-box; padding: 10px; border-radius: 12px; background: rgba(230, 199, 103, 0.18); color: var(--lp-gold); }
+
+@media (max-width: 900px) {
+  .lp-contact { gap: 24px; }
+}
+
+@media (max-width: 600px) {
+  .lp-feature { padding: 22px 18px; }
+  .lp-contact__copy { padding: 30px 22px; }
+  .lp-about__photo::before { inset: 16px -10px -12px 16px; }
+}

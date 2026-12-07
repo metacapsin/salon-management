@@ -147,3 +147,29 @@ export function pincodeError(value) {
   const text = String(value ?? '').trim()
   return !text || PINCODE_PATTERN.test(text) ? '' : PINCODE_ERROR
 }
+
+// ---- Social profile links (Instagram / Facebook). Optional; same rule as the server (backend/src/utils/schemas.js). ----
+const SOCIAL_HOSTS = { instagram: ['instagram.com', 'instagr.am'], facebook: ['facebook.com', 'fb.com', 'fb.me'], youtube: ['youtube.com', 'youtu.be'] }
+const SOCIAL_NAMES = { instagram: 'Instagram', facebook: 'Facebook', youtube: 'YouTube' }
+
+export function socialUrlError(network, value) {
+  const text = String(value ?? '').trim()
+  if (!text) return ''
+  const message = `Please enter a valid ${SOCIAL_NAMES[network]} profile link, like https://${network}.com/yoursalon`
+  if (text.length > 200) return message
+  // Sirf username (aa__rtisen ya @aa__rtisen) bhi chalta he; server poora link bana deta he
+  const handle = text.replace(/^@/, '')
+  const looksLikeHost = SOCIAL_HOSTS[network].includes(handle.toLowerCase().replace(/^(www|m|web|mbasic)\./, ''))
+  if (/^[A-Za-z0-9._-]{1,50}$/.test(handle) && !looksLikeHost) return ''
+  let url
+  try {
+    url = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(text) ? text : `https://${text}`)
+  } catch {
+    return message
+  }
+  if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) return message
+  const host = url.hostname.toLowerCase().replace(/^(www|m|web|mbasic)\./, '')
+  if (!SOCIAL_HOSTS[network].includes(host)) return message
+  if (url.pathname.replace(/\//g, '') === '' && !url.searchParams.get('id')) return message
+  return ''
+}

@@ -36,7 +36,7 @@ export default function ReviewsPanel() {
                 <div key={star} style={{ display: 'grid', gridTemplateColumns: '28px 1fr 24px', alignItems: 'center', gap: 8, fontSize: '0.82rem' }}>
                   <span>{star} ★</span>
                   <span style={{ height: 6, borderRadius: 3, background: '#eadfd3', overflow: 'hidden' }}>
-                    <span style={{ display: 'block', height: '100%', width: `${(n / data.summary.count) * 100}%`, background: '#c9a24a' }} />
+                    <span style={{ display: 'block', height: '100%', width: `${(n / data.summary.count) * 100}%`, background: '#e6c767' }} />
                   </span>
                   <span style={{ textAlign: 'right', opacity: 0.75 }}>{n}</span>
                 </div>

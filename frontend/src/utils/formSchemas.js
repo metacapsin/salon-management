@@ -13,6 +13,7 @@ import {
   newPasswordError,
   normalizePhone,
   phoneError,
+  socialUrlError,
 } from './validators'
 
 // Wraps one of the plain validators (value -> message or '') as a zod rule, so every form shows the same messages.
@@ -80,6 +81,9 @@ export const salonSchema = z
     ownerName: nameField(),
     phone: optionalPhoneField,
     about: z.string().trim().max(500, 'At most 500 characters.'),
+    instagramUrl: z.string().trim().superRefine(checkWith((v) => socialUrlError('instagram', v))),
+    facebookUrl: z.string().trim().superRefine(checkWith((v) => socialUrlError('facebook', v))),
+    youtubeUrl: z.string().trim().superRefine(checkWith((v) => socialUrlError('youtube', v))),
     audience: z.enum(['women', 'men', 'unisex']),
     facilities: z.array(z.string()),
     line1: addressField(200),

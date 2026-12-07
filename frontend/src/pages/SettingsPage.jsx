@@ -81,6 +81,7 @@ export default function SettingsPage() {
       phone: values.phone,
       ownerName: values.ownerName,
       about: values.about,
+      socialLinks: { instagram: values.instagramUrl, facebook: values.facebookUrl, youtube: values.youtubeUrl },
       audience: values.audience,
       facilities: values.facilities,
       location: values.lat === '' ? null : { lat: Number(values.lat), lng: Number(values.lng) },
@@ -112,7 +113,7 @@ export default function SettingsPage() {
           <Box sx={{ display: 'grid', gap: { xs: 1.5, md: 3 }, gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: '250px minmax(0, 1fr)' }, alignItems: 'start' }}>
             {/* Mobile / tablet: upar scroll hone wale tabs */}
             <Paper sx={{ display: { xs: 'block', md: 'none' }, borderRadius: 3, border: '1px solid #eadfd3', overflow: 'hidden' }}>
-              <Tabs value={current} onChange={(_, value) => setCurrent(value)} variant="scrollable" scrollButtons="auto" aria-label="Settings sections" sx={{ minHeight: 44, '& .MuiTab-root': { minHeight: 44, textTransform: 'none', fontWeight: 600 }, '& .MuiTabs-indicator': { bgcolor: '#c9a24a' } }}>
+              <Tabs value={current} onChange={(_, value) => setCurrent(value)} variant="scrollable" scrollButtons="auto" aria-label="Settings sections" sx={{ minHeight: 44, '& .MuiTab-root': { minHeight: 44, textTransform: 'none', fontWeight: 600 }, '& .MuiTabs-indicator': { bgcolor: '#e6c767' } }}>
                 {SECTIONS.map((s) => (
                   <Tab key={s.id} value={s.id} label={s.label} />
                 ))}

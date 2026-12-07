@@ -122,6 +122,46 @@ const requiredAddress = (min = 8, max = 300) =>
 // India PIN code: 6 digits, not starting with 0. Empty is allowed.
 const pincode = z.string({ error: MESSAGES.pincodeInvalid }).trim().refine((v) => v === '' || /^[1-9]\d{5}$/.test(v), MESSAGES.pincodeInvalid)
 
+// Social profile link (Instagram / Facebook). Empty is allowed (= remove the link). A missing "https://" is added;
+// the host must belong to the given network and the link must point to a profile (a non-empty path), never to a bare homepage.
+const SOCIAL_HOSTS = {
+  instagram: ['instagram.com', 'instagr.am'],
+  facebook: ['facebook.com', 'fb.com', 'fb.me'],
+  youtube: ['youtube.com', 'youtu.be'],
+}
+const SOCIAL_LABELS = { instagram: 'Instagram', facebook: 'Facebook', youtube: 'YouTube' }
+function normalizeSocialUrl(network, value) {
+  const text = String(value ?? '').trim()
+  if (text === '') return ''
+  if (text.length > 200) return null
+  // Sirf username (jaise aa__rtisen ya @aa__rtisen) likha ho to poora link bana do
+  const handle = text.replace(/^@/, '')
+  const looksLikeHost = SOCIAL_HOSTS[network].includes(handle.toLowerCase().replace(/^(www|m|web|mbasic)\./, ''))
+  if (/^[A-Za-z0-9._-]{1,50}$/.test(handle) && !looksLikeHost) return `https://${network}.com/${network === 'youtube' ? '@' : ''}${handle}`
+  let url
+  try {
+    url = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(text) ? text : `https://${text}`)
+  } catch {
+    return null
+  }
+  if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) return null
+  const host = url.hostname.toLowerCase().replace(/^(www|m|web|mbasic)\./, '')
+  if (!SOCIAL_HOSTS[network].includes(host)) return null
+  if (url.pathname.replace(/\//g, '') === '' && !url.searchParams.get('id')) return null // profile.php?id=123 is a valid Facebook profile
+  return `https://${host === 'instagr.am' ? 'instagram.com' : url.hostname.toLowerCase()}${url.pathname}${url.search}`
+}
+const socialUrl = (network) =>
+  z
+    .string({ error: `Please enter a valid ${SOCIAL_LABELS[network]} profile link.` })
+    .transform((v, ctx) => {
+      const normalized = normalizeSocialUrl(network, v)
+      if (normalized === null) {
+        ctx.addIssue({ code: 'custom', message: `Please enter a valid ${SOCIAL_LABELS[network]} profile link, like https://${network}.com/yoursalon` })
+        return z.NEVER
+      }
+      return normalized
+    })
+
 const objectId = z.string().refine((v) => mongoose.isValidObjectId(v), 'Invalid id.')
 
 const token = z.string().min(20).max(200)
@@ -152,6 +192,8 @@ module.exports = {
   addressText,
   requiredAddress,
   pincode,
+  socialUrl,
+  normalizeSocialUrl,
   ADDRESS_PATTERN,
   objectId,
   token,

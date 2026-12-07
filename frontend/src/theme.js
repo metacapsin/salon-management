@@ -9,7 +9,7 @@ export const COLORS = {
   espresso: '#2e1b0f', // sidebar ka gehra brown
   brown: '#8b5e3c',
   brownDark: '#6f4a2e',
-  gold: '#c9a24a',
+  gold: '#e6c767',
   goldSoft: '#f3e7c9',
   cream: '#faf6f1',
   line: '#eadfd3',
@@ -18,7 +18,7 @@ export const COLORS = {
 
 export const theme = createTheme({
   palette: {
-    primary: { main: COLORS.brown, dark: COLORS.brownDark, contrastText: '#fff' },
+    primary: { main: COLORS.espresso, dark: '#4a2f1b', contrastText: '#fff' },
     secondary: { main: COLORS.gold },
     background: { default: COLORS.cream, paper: '#ffffff' },
     text: { primary: COLORS.ink, secondary: '#5f4a38' },
@@ -74,6 +74,8 @@ export const theme = createTheme({
       },
     },
     MuiTableRow: { styleOverrides: { root: { '&:hover:not(.MuiTableRow-head)': { backgroundColor: '#fdfaf6' }, '.MuiTableBody-root > &:last-child > .MuiTableCell-root': { borderBottom: 0 } } } },
+    // Neele info box ki jagah cream-gold, taaki khali screen bhi brand jaisi lage
+    MuiAlert: { styleOverrides: { root: { borderRadius: 12, '&.MuiAlert-colorInfo.MuiAlert-standard': { backgroundColor: '#fbf5e4', color: COLORS.ink, border: '1px solid #ecdcae', '& .MuiAlert-icon': { color: '#8a6a1f' } } } } },
     MuiChip: { styleOverrides: { root: { fontWeight: 600 } } },
   },
 })

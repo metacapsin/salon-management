@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { fieldErrorsOf, friendlyError } from '../../api/client'
 import { sendContactInquiry } from '../../api/publicApi'
 import Icon from '../../components/Icon'
+import { CONTACT } from '../../components/site/siteLinks'
 import { cleanPhoneInput, emailError, nameError, normalizePhone, phoneError } from '../../utils/validators'
 import Reveal from './Reveal'
 
@@ -84,6 +85,15 @@ export default function ContactSection() {
               </li>
               <li>
                 <Icon name="shield" size={18} /> Your details stay private
+              </li>
+              <li>
+                <Icon name="mail" size={18} /> <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
+              </li>
+              <li>
+                <Icon name="phone" size={18} /> <a href={CONTACT.phoneHref}>{CONTACT.phone}</a>
+              </li>
+              <li>
+                <Icon name="pin" size={18} /> {CONTACT.city}
               </li>
             </ul>
           </div>

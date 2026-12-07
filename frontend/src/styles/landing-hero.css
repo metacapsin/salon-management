@@ -1,0 +1,117 @@
+/* Navbar aur Hero ka naya design. landing.css ke baad load hota hai aur sirf in do hisson ko badalta hai. */
+
+/* ---------- Navbar ---------- */
+.lp-nav { background: linear-gradient(to bottom, rgba(36, 21, 11, 0.78), rgba(36, 21, 11, 0)); }
+.lp-nav--solid { background: rgba(46, 27, 15, 0.95); border-bottom: 1px solid rgba(230, 199, 103, 0.28); }
+.lp-nav .lp-container { max-width: 1280px; }
+.lp-nav__inner { gap: 16px; min-height: 76px; }
+.lp-nav__links { gap: 0; }
+.lp-nav__links > a { padding: 0 11px; font-size: 0.9rem; white-space: nowrap; }
+.lp-nav__actions { gap: 10px; }
+
+/* ---------- Hero ---------- */
+.lp-hero { min-height: max(100svh, 680px); padding: 118px 0 92px; }
+.lp-hero__shade {
+  background:
+    linear-gradient(100deg, rgba(36, 21, 11, 0.93) 0%, rgba(36, 21, 11, 0.76) 48%, rgba(36, 21, 11, 0.45) 100%),
+    linear-gradient(to top, rgba(36, 21, 11, 0.7), transparent 34%);
+}
+.lp-hero__inner { grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 56px; }
+.lp-hero__copy { animation: lp-rise 0.7s ease both; }
+.lp-hero h1 { font-size: clamp(2.5rem, 5vw, 4.3rem); }
+
+/* Do raaste: customer aur salon owner */
+.lp-paths { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; max-width: 560px; margin-top: 32px; }
+.lp-path {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 12px;
+  align-items: center;
+  padding: 16px;
+  border: 1px solid rgba(243, 231, 201, 0.4);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(8px);
+  text-decoration: none;
+  text-shadow: none;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+.lp-path:hover { transform: translateY(-3px); background: rgba(255, 255, 255, 0.17); box-shadow: 0 16px 34px rgba(0, 0, 0, 0.3); }
+.lp-path__icon { grid-row: span 2; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: rgba(230, 199, 103, 0.22); color: #e6c767; }
+.lp-path small { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #e6c767; }
+.lp-path strong { font-size: 1rem; line-height: 1.3; color: #fff; }
+.lp-path--gold { border-color: transparent; background: linear-gradient(160deg, #e3c26f, var(--lp-gold)); }
+.lp-path--gold:hover { background: linear-gradient(160deg, #ecce80, #d2ac52); }
+.lp-path--gold small, .lp-path--gold strong { color: var(--lp-espresso); }
+.lp-path--gold .lp-path__icon { background: var(--lp-espresso); }
+
+/* Dashboard ki jhalak */
+.lp-dash { width: 100%; max-width: 520px; margin: 0; justify-self: end; animation: lp-rise 0.8s 0.15s ease both; }
+.lp-dash__frame { overflow: hidden; border: 1px solid rgba(230, 199, 103, 0.55); border-radius: 22px; background: var(--lp-cream); color: var(--lp-ink); box-shadow: 0 34px 70px rgba(0, 0, 0, 0.45); }
+.lp-dash__top { display: flex; align-items: center; gap: 10px; padding: 12px 18px; background: var(--lp-espresso); color: #fff; font-size: 0.9rem; }
+.lp-dash__top span { margin-left: auto; font-size: 0.75rem; color: #e6c767; }
+.lp-dash__body { padding: 16px; }
+.lp-dash__stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.lp-dash__stat { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; align-items: center; padding: 11px 12px; border: 1px solid var(--lp-line); border-radius: 14px; background: #fff; color: var(--lp-gold-deep); }
+.lp-dash__stat svg { grid-row: span 2; }
+.lp-dash__stat b { font-family: var(--lp-heading); font-size: 1.25rem; line-height: 1.2; color: var(--lp-brown); }
+.lp-dash__stat small { font-size: 0.7rem; line-height: 1.3; color: var(--lp-muted); }
+.lp-dash__title { margin: 16px 0 6px; font-size: 0.82rem; font-weight: 700; color: var(--lp-brown); }
+.lp .lp-dash ul { margin: 0; }
+.lp-dash li { display: grid; grid-template-columns: 42px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 9px 0; border-top: 1px solid var(--lp-line); line-height: 1.35; }
+.lp-dash li time { font-size: 0.78rem; font-weight: 700; color: var(--lp-brown-mid); }
+.lp-dash li strong { display: block; font-size: 0.86rem; }
+.lp-dash li small { display: block; font-size: 0.72rem; color: var(--lp-muted); }
+.lp-dash li em { padding: 3px 9px; border-radius: 999px; background: #e3f0e1; color: #2f6b34; font-size: 0.68rem; font-style: normal; font-weight: 700; }
+.lp-dash li em.is-waiting { background: var(--lp-gold-soft); color: #7a5a14; }
+.lp-dash figcaption { margin-top: 10px; text-align: center; font-size: 0.75rem; color: #e8d9c6; }
+
+@keyframes lp-rise {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp .lp-hero__copy, .lp .lp-dash { animation: none; }
+}
+
+/* 6 links + 2 buttons 1240px se kam me ek line me nahi aate: hamburger menu */
+@media (max-width: 1240px) {
+  .lp-nav__toggle { display: grid; }
+  .lp-nav__actions { display: none; }
+  .lp-nav__links {
+    position: absolute;
+    inset: 76px 0 auto 0;
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    margin: 0;
+    padding: 12px 24px 24px;
+    max-height: calc(100dvh - 76px);
+    overflow-y: auto;
+    background: rgba(46, 27, 15, 0.98);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+  }
+  .lp-nav__links--open { display: flex; }
+  .lp-nav__links > a { min-height: 48px; padding: 0 14px; border-radius: 12px; font-size: 0.98rem; }
+  .lp-nav__mobile-actions { display: grid; gap: 10px; margin-top: 12px; }
+}
+
+/* Tablet: ek column, preview neeche */
+@media (max-width: 960px) {
+  .lp-hero__inner { grid-template-columns: minmax(0, 1fr); gap: 40px; justify-items: center; text-align: center; }
+  .lp-hero__text, .lp-paths { margin-left: auto; margin-right: auto; }
+  .lp-path { text-align: left; }
+  .lp-hero__ticks { justify-content: center; }
+  .lp-dash { justify-self: center; text-align: left; }
+}
+
+@media (max-width: 600px) {
+  .lp-hero { padding: 100px 0 80px; }
+  .lp-paths { grid-template-columns: minmax(0, 1fr); }
+  .lp-dash__body { padding: 12px; }
+  .lp-dash__stat { padding: 10px 8px; column-gap: 8px; }
+  .lp-dash__stat b { font-size: 1.08rem; }
+  .lp-logo__img { height: 40px; }
+}

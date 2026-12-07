@@ -37,7 +37,7 @@ function ReviewCard({ review, salonId, onEdit }) {
   return (
     <Box component="article" sx={{ p: 2, borderRadius: 3, border: '1px solid #eadfd3', bgcolor: '#fff', display: 'grid', gap: 1 }}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
-        <Box aria-hidden sx={{ width: 38, height: 38, borderRadius: '50%', bgcolor: '#c9a24a', color: '#2e1b0f', fontWeight: 800, display: 'grid', placeItems: 'center', flex: 'none' }}>
+        <Box aria-hidden sx={{ width: 38, height: 38, borderRadius: '50%', bgcolor: '#e6c767', color: '#2e1b0f', fontWeight: 800, display: 'grid', placeItems: 'center', flex: 'none' }}>
           {review.customerName.charAt(0).toUpperCase()}
         </Box>
         <Box sx={{ minWidth: 0, flexGrow: 1 }}>
@@ -56,7 +56,7 @@ function ReviewCard({ review, salonId, onEdit }) {
       {review.comment && <Typography sx={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{review.comment}</Typography>}
 
       {review.reply && (
-        <Box sx={{ p: 1.5, borderRadius: 2, bgcolor: '#faf6f1', borderLeft: '3px solid #c9a24a' }}>
+        <Box sx={{ p: 1.5, borderRadius: 2, bgcolor: '#faf6f1', borderLeft: '3px solid #e6c767' }}>
           <Typography variant="caption" sx={{ fontWeight: 800, color: '#7a5a14' }}>
             Reply from the salon · {when(review.reply.repliedAt)}
           </Typography>

@@ -47,7 +47,7 @@ export default function CustomerBell({ tone = 'dark' }) {
       >
         <Icon name="bell" />
         {unread > 0 && (
-          <Box component="span" aria-hidden sx={{ position: 'absolute', top: -4, right: -4, minWidth: 20, height: 20, px: '5px', borderRadius: 10, bgcolor: '#c9a24a', color: '#2e1b0f', fontSize: 12, fontWeight: 800, display: 'grid', placeItems: 'center' }}>
+          <Box component="span" aria-hidden sx={{ position: 'absolute', top: -4, right: -4, minWidth: 20, height: 20, px: '5px', borderRadius: 10, bgcolor: '#e6c767', color: '#2e1b0f', fontSize: 12, fontWeight: 800, display: 'grid', placeItems: 'center' }}>
             {unread > 9 ? '9+' : unread}
           </Box>
         )}

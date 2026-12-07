@@ -6,7 +6,7 @@ const { SERVICE_CATEGORIES } = require('../config/serviceCategories')
 const { placeKey } = require('../utils/placeKey')
 const { INQUIRY_STATUSES } = require('../config/inquiry')
 
-const { NAME_PATTERN, MOBILE_PATTERN } = require('../utils/schemas')
+const { NAME_PATTERN, MOBILE_PATTERN, normalizeSocialUrl } =require('../utils/schemas')
 
 // validateModifiedOnly: save() par sirf badli hui values check hoti hain. Isse purane records (purana "+91 ..." phone,
 // lamba naam) bina chhede status/version jaise update par nahi tootte; nayi ya badli hui value poori validate hoti he.
@@ -55,6 +55,12 @@ const salonSchema = new Schema(
       name: { type: String, trim: true, maxlength: 35, validate: nameRule },
       email: { type: String, trim: true, maxlength: 254, validate: optionalEmailRule },
       phone: { type: String, default: '', trim: true, validate: optionalMobileRule },
+    },
+    // Salon ke apne social profile links (khaali = nahi diya). Har salon ke apne, alag alag.
+    socialLinks: {
+      instagram: { type: String, default: '', trim: true, maxlength: 200, validate: { validator: (v) => v === '' || normalizeSocialUrl('instagram', v) === v, message: 'Please enter a valid Instagram profile link.' } },
+      facebook: { type: String, default: '', trim: true, maxlength: 200, validate: { validator: (v) => v === '' || normalizeSocialUrl('facebook', v) === v, message: 'Please enter a valid Facebook profile link.' } },
+      youtube: { type: String, default: '', trim: true, maxlength: 200, validate: { validator: (v) => v === '' || normalizeSocialUrl('youtube', v) === v, message: 'Please enter a valid YouTube channel link.' } },
     },
     address: {
       line1: { type: String, default: '' },

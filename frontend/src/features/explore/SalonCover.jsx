@@ -24,7 +24,7 @@ export default function SalonCover({ salon, titleId, sx }) {
         images={photosOf(salon)}
         alt={`${salon.name} salon`}
         fallback={
-          <Typography aria-hidden sx={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', fontSize: '5rem', fontFamily: 'Georgia, serif', color: '#a97f2a' }}>
+          <Typography aria-hidden sx={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', fontSize: '5rem', fontFamily: 'Georgia, serif', color: '#8a6a1f' }}>
             {salon.name.charAt(0)}
           </Typography>
         }

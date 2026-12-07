@@ -16,21 +16,15 @@ import SalonCard from './SalonCard'
 import SalonDialog from './SalonDialog'
 import '../../styles/explore.css'
 
-// Landing page ke andar ka hissa "Find a salon near you": city/area chuno, salons dekho (Zomato jaisa). Salon ki list bina login ke dikhti hai;
+// /customers/salons page ka hissa "Find a salon": city/area chuno, salons dekho (Zomato jaisa). Salon ki list bina login ke dikhti hai;
 // login tab maangte hain jab customer kisi salon par click kare (taaki owner ko pata chale kaun dekh raha hai).
 // Saare chunav URL me rehte hain (?city=Delhi&area=Rohini&mode=home), isliye link share ya refresh karne par bhi wahi dikhta hai.
 export default function ExploreSection() {
   const { status } = useCustomer()
   const [params] = useSearchParams()
   const navigate = useNavigate()
-  // Filter badalne par URL ka ?city=.. badalta hai. #find-salon saath rakhna zaroori hai, warna landing page ye section hata deta hai.
-  const setParams = (next) => navigate({ pathname: '/', search: `?${new URLSearchParams(next)}`, hash: '#find-salon' }, { replace: true })
-  const sectionRef = useRef(null)
-
-  // Section khulte hi (button dabane par) is hisse tak scroll karo. Filter badalne par scroll nahi hota.
-  useEffect(() => {
-    sectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  }, [])
+  // Filter badalne par URL ka ?city=.. badalta hai.
+  const setParams = (next) => navigate({ pathname: '/for-customers/salons', search: `?${new URLSearchParams(next)}` }, { replace: true })
 
   const locations = useQuery({ queryKey: ['public', 'locations'], queryFn: getLocations, staleTime: 5 * 60_000 })
   const cities = locations.data?.cities ?? []
@@ -143,8 +137,8 @@ export default function ExploreSection() {
   const where = area ? `${area}, ${city}` : city
 
   return (
-    <section id="find-salon" ref={sectionRef} className="ex ex-section" aria-label="Find a salon near you">
-      <main className="lp-container ex-main">
+    <section id="find-salon" className="ex ex-section" aria-label="Find a salon near you">
+      <div className="lp-container ex-main">
         <div className="ex-hero">
           <div className="ex-hero__text">
             <p className="ex-hero__eyebrow">Glamora</p>
@@ -201,7 +195,7 @@ export default function ExploreSection() {
             </div>
           </ResultsState>
         </QueryState>
-      </main>
+      </div>
       {loginFor && (
         <LoginDialog
           salon={loginFor}

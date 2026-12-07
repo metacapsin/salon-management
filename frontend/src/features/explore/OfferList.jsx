@@ -30,7 +30,7 @@ export default function OfferList({ offers, services }) {
       </Typography>
       {offers.map((o) => (
         <Box key={o.id} sx={{ mt: 0.75, display: 'flex', borderRadius: 2.5, overflow: 'hidden', border: '1px solid #e3cf9b', bgcolor: '#fffaf0', boxShadow: '0 2px 8px rgba(169,127,42,.15)' }}>
-          <Box sx={{ minWidth: 92, px: 1.5, py: 1.5, display: 'grid', placeItems: 'center', textAlign: 'center', color: '#fff', background: 'linear-gradient(135deg, #c9a24a, #8b5e3c)', borderRight: '2px dashed #fffaf0' }}>
+          <Box sx={{ minWidth: 92, px: 1.5, py: 1.5, display: 'grid', placeItems: 'center', textAlign: 'center', color: '#fff', background: 'linear-gradient(135deg, #e6c767, #8b5e3c)', borderRight: '2px dashed #fffaf0' }}>
             <Box>
               <Typography sx={{ fontWeight: 900, fontSize: '1.4rem', lineHeight: 1 }}>{bigText(o)}</Typography>
               <Typography sx={{ fontWeight: 700, fontSize: '0.8rem', letterSpacing: '0.1em' }}>OFF</Typography>

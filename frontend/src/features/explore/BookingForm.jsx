@@ -124,7 +124,7 @@ export default function BookingForm({ salon, onBooked }) {
         ))}
         {errors.serviceIds && <FormHelperText error>{errors.serviceIds}</FormHelperText>}
         {usable.length > 0 && (
-          <Box sx={{ mt: 1, p: 1.5, borderRadius: 2, bgcolor: '#fff8e6', border: '1px dashed #c9a24a' }}>
+          <Box sx={{ mt: 1, p: 1.5, borderRadius: 2, bgcolor: '#fff8e6', border: '1px dashed #e6c767' }}>
             <Typography variant="subtitle2">🏷️ Apply an offer</Typography>
             <RadioGroup value={applied?.offer.id ?? 'none'} onChange={(e) => setOfferChoice(e.target.value)}>
               {usable.map(({ offer, discount }) => (
@@ -180,7 +180,7 @@ export default function BookingForm({ salon, onBooked }) {
       <Box sx={{ display: 'grid', gap: 1.5 }}>
         <Typography variant="subtitle2">3. Your details</Typography>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, p: 1.5, borderRadius: 2, bgcolor: '#faf6f1', border: '1px solid #eadfd3' }}>
-          <Box sx={{ width: 36, height: 36, borderRadius: '50%', bgcolor: '#c9a24a', color: '#fff', display: 'grid', placeItems: 'center', fontWeight: 700 }} aria-hidden>
+          <Box sx={{ width: 36, height: 36, borderRadius: '50%', bgcolor: '#e6c767', color: '#fff', display: 'grid', placeItems: 'center', fontWeight: 700 }} aria-hidden>
             {customer.name.charAt(0)}
           </Box>
           <Box sx={{ minWidth: 0 }}>

@@ -59,7 +59,7 @@ const navItemSx = {
   color: SIDEBAR_TEXT,
   '& .MuiListItemIcon-root': { color: 'inherit', minWidth: 40 },
   '&:hover': { bgcolor: 'rgba(255,255,255,0.07)' },
-  '&.active': { bgcolor: 'rgba(201,162,74,0.18)', color: COLORS.gold, fontWeight: 700, '& .MuiTypography-root': { fontWeight: 700 } },
+  '&.active': { bgcolor: 'rgba(230, 199, 103,0.18)', color: COLORS.gold, fontWeight: 700, '& .MuiTypography-root': { fontWeight: 700 } },
   '&:focus-visible': { outline: `2px solid ${COLORS.gold}`, outlineOffset: 2 },
 }
 
@@ -78,7 +78,7 @@ export default function AppLayout() {
   const drawer = (
     <Box sx={{ width: DRAWER_WIDTH, display: 'flex', flexDirection: 'column', height: '100%', bgcolor: COLORS.espresso, color: SIDEBAR_TEXT }}>
       <Box sx={{ px: 3, pt: 3, pb: 2 }}>
-        <Typography sx={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: '1.9rem', fontWeight: 700, color: COLORS.gold, lineHeight: 1 }}>Glamora</Typography>
+        <Box component="img" src="/brand/glamora-logo-primary-on-dark.svg" alt="Glamora" sx={{ display: 'block', width: '100%', maxWidth: 220, height: 'auto', mx: 'auto' }} />
         <Typography variant="caption" sx={{ color: 'rgba(233,220,205,0.7)', letterSpacing: '0.08em' }}>
           SALON &amp; BEAUTY PARLOUR
         </Typography>
@@ -151,7 +151,7 @@ export default function AppLayout() {
           variant="outlined"
           startIcon={<LogoutIcon />}
           onClick={logout}
-          sx={{ color: SIDEBAR_TEXT, borderColor: 'rgba(255,255,255,0.3)', '&:hover': { borderColor: COLORS.gold, bgcolor: 'rgba(201,162,74,0.1)' } }}
+          sx={{ color: SIDEBAR_TEXT, borderColor: 'rgba(255,255,255,0.3)', '&:hover': { borderColor: COLORS.gold, bgcolor: 'rgba(230, 199, 103,0.1)' } }}
         >
           Sign out
         </Button>
@@ -166,7 +166,7 @@ export default function AppLayout() {
           <IconButton edge="start" color="inherit" aria-label="Open menu" onClick={() => setOpen(true)}>
             <MenuIcon />
           </IconButton>
-          <Typography sx={{ ml: 1, fontFamily: "'Playfair Display', Georgia, serif", fontSize: '1.4rem', fontWeight: 700, color: COLORS.gold }}>Glamora</Typography>
+          <Box component="img" src="/brand/glamora-logo-horizontal-on-dark.svg" alt="Glamora" sx={{ ml: 1, height: 34, width: 'auto' }} />
           <Typography variant="body2" sx={{ ml: 'auto', color: SIDEBAR_TEXT }} noWrap>
             {activeSalon?.salonName}
           </Typography>

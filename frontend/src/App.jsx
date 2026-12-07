@@ -9,9 +9,20 @@ import { CustomerAuthProvider, useCustomer } from './customer/CustomerAuthContex
 import BookingPage from './pages/explore/BookingPage'
 import CustomerLoginPage from './pages/explore/CustomerLoginPage'
 import LandingPage from './pages/landing/LandingPage'
+import ScrollManager from './components/site/ScrollManager'
+import Seo from './components/site/Seo'
+import CustomerHomePage from './pages/customers/CustomerHomePage'
+import OwnersPage from './pages/owners/OwnersPage'
+import LegalPage from './pages/legal/LegalPage'
+import { LEGAL_PAGES } from './data/legalContent'
 import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
 import VerifyEmailPage from './pages/VerifyEmailPage'
+
+// Salon search aur customer ke apne pages bhi zaroorat par hi download hote hain.
+const SalonsPage = lazy(() => import('./pages/customers/SalonsPage'))
+const MyBookingsPage = lazy(() => import('./pages/customers/MyBookingsPage'))
+const ProfilePage = lazy(() => import('./pages/customers/ProfilePage'))
 
 // Login ke baad wale (bhaari, MUI wale) pages tabhi download hote hain jab zaroorat ho, taaki login page jaldi khule.
 const DashboardLayout = lazy(() => import('./layout/DashboardLayout'))
@@ -63,8 +74,14 @@ function RequireCustomer() {
   const { status } = useCustomer()
   const location = useLocation()
   if (status === 'loading') return <FullPageSpinner />
-  if (status === 'anonymous') return <Navigate to="/customer-login" replace state={{ from: location }} />
+  if (status === 'anonymous') return <Navigate to="/for-customers/login" replace state={{ from: location }} />
   return <Outlet />
+}
+
+// Purane customer links naye pate par (query aur login ke baad wapas jaane ki jaankari saath).
+function Moved({ to }) {
+  const location = useLocation()
+  return <Navigate to={{ pathname: to, search: location.search }} state={location.state} replace />
 }
 
 // Role ko ye page dikhna chahiye? Nahi to dashboard par wapas.
@@ -91,19 +108,32 @@ function PublicOnly() {
 function App() {
   return (
     <BrowserRouter>
+      <ScrollManager />
+      <Seo />
       <AuthProvider>
         <CustomerAuthProvider>
         <Suspense fallback={<FullPageSpinner />}>
         <Routes>
           {/* Website ka pehla page: sab ke liye khula (login ho ya na ho) */}
           <Route path="/" element={<LandingPage />} />
-          {/* Customer: pehle mobile OTP se login, phir city/area chuno, salons dekho aur book karo */}
-          <Route path="/customer-login" element={<CustomerLoginPage />} />
-          {/* Purana /explore link: ab salon dhundhna landing page ke andar hi hota hai */}
-          <Route path="/explore" element={<Navigate to="/#find-salon" replace />} />
+          {/* Customer hissa. Salon list khuli hai; salon kholne ya book karne par login maangte hain. */}
+          <Route path="/for-customers" element={<CustomerHomePage />} />
+          <Route path="/for-customers/salons" element={<SalonsPage />} />
+          <Route path="/for-customers/login" element={<CustomerLoginPage />} />
+          {/* QR / shared link: salon aur prices bina login dikhte hain; time chunna aur book karna login ke baad */}
+          <Route path="/book/:salonId" element={<BookingPage />} />
           <Route element={<RequireCustomer />}>
-            <Route path="/book/:salonId" element={<BookingPage />} />
+            <Route path="/for-customers/bookings" element={<MyBookingsPage />} />
+            <Route path="/for-customers/profile" element={<ProfilePage />} />
           </Route>
+          {/* Salon owner hissa (login, register aur dashboard ke raaste pehle jaise) */}
+          <Route path="/owners" element={<OwnersPage />} />
+          {/* Kanooni pages (sab ke liye khule) */}
+          {LEGAL_PAGES.map((page) => (
+            <Route key={page.path} path={page.path} element={<LegalPage page={page} />} />
+          ))}
+          <Route path="/explore" element={<Moved to="/for-customers/salons" />} />
+          <Route path="/customer-login" element={<Moved to="/for-customers/login" />} />
 
           <Route element={<PublicOnly />}>
             <Route path="/login" element={<LoginPage />} />

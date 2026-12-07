@@ -12,7 +12,7 @@ export default function CustomerLoginPage() {
   const { status } = useCustomer()
   const navigate = useNavigate()
   const location = useLocation()
-  const goTo = location.state?.from?.pathname ? `${location.state.from.pathname}${location.state.from.search ?? ''}` : '/#find-salon'
+  const goTo = location.state?.from?.pathname ? `${location.state.from.pathname}${location.state.from.search ?? ''}` : '/for-customers/salons'
 
   if (status === 'authenticated') return <Navigate to={goTo} replace />
 
@@ -28,6 +28,7 @@ export default function CustomerLoginPage() {
 
       <main className="ex-login__main">
         <Paper variant="outlined" sx={{ width: '100%', maxWidth: 440, p: { xs: 3, sm: 4 }, borderRadius: 4 }}>
+          <p className="lp-eyebrow lp-eyebrow--dark">Customer login</p>
           <CustomerLoginForm onDone={() => navigate(goTo, { replace: true })} />
         </Paper>
       </main>

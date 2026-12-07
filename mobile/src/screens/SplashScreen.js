@@ -19,11 +19,13 @@ export default function SplashScreen() {
     <View style={styles.screen} accessibilityLabel="Glamora is loading">
       <View style={[styles.ring, { width: 420, height: 420, borderRadius: 210 }]} />
       <View style={[styles.ring, { width: 300, height: 300, borderRadius: 150 }]} />
-      <Animated.View style={{ opacity: logo, transform: [{ scale: logo.interpolate({ inputRange: [0, 1], outputRange: [0.8, 1] }) }] }}>
-        <BrandMark size={96} />
-      </Animated.View>
+      <View style={styles.row}>
+        <Animated.View style={{ opacity: logo, transform: [{ scale: logo.interpolate({ inputRange: [0, 1], outputRange: [0.8, 1] }) }] }}>
+          <BrandMark size={104} />
+        </Animated.View>
+        <Animated.Text style={[styles.name, { opacity: text, transform: [{ translateX: text.interpolate({ inputRange: [0, 1], outputRange: [-10, 0] }) }] }]}>LAMORA</Animated.Text>
+      </View>
       <Animated.View style={[styles.textBlock, { opacity: text, transform: [{ translateY: text.interpolate({ inputRange: [0, 1], outputRange: [10, 0] }) }] }]}>
-        <Text style={styles.name}>Glamora</Text>
         <GoldDivider style={{ marginVertical: 12 }} />
         <Text style={styles.tagline}>Salon · Beauty · Booking</Text>
       </Animated.View>
@@ -34,7 +36,8 @@ export default function SplashScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: COLORS.espresso, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   ring: { position: 'absolute', borderWidth: 1, borderColor: 'rgba(230,199,103,0.18)' },
+  row: { flexDirection: 'row', alignItems: 'center' },
   textBlock: { alignItems: 'center', marginTop: 24 },
-  name: { fontSize: 44, color: COLORS.gold, fontFamily: FONT.heading, fontWeight: '700', letterSpacing: 2 },
+  name: { fontSize: 40, color: COLORS.gold, fontFamily: FONT.heading, fontWeight: '700', letterSpacing: 6, marginLeft: -4 },
   tagline: { color: COLORS.goldSoft, fontSize: 12, letterSpacing: 4, textTransform: 'uppercase' },
 })

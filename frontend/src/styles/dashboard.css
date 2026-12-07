@@ -13,8 +13,8 @@
   --gl-espresso: #2e1b0f; /* sabse gehra brown: sidebar */
   --gl-brown: #5c3b22;
   --gl-brown-mid: #8b5e3c;
-  --gl-gold: #c9a24a;
-  --gl-gold-deep: #a97f2a;
+  --gl-gold: #e6c767;
+  --gl-gold-deep: #8a6a1f;
   --gl-gold-soft: #f3e7c9;
   --gl-cream: #faf6f1;
   --gl-beige: #efe3d3;
@@ -69,9 +69,9 @@
   overflow-y: auto;
   scrollbar-width: none; /* Firefox: scroll bar chhupa, scroll chalta rahega */
   background:
-    radial-gradient(120% 60% at 0% 0%, rgba(201, 162, 74, 0.14) 0%, rgba(201, 162, 74, 0) 60%),
+    radial-gradient(120% 60% at 0% 0%, rgba(230, 199, 103, 0.14) 0%, rgba(230, 199, 103, 0) 60%),
     linear-gradient(180deg, #3a2312 0%, var(--gl-espresso) 100%);
-  border-right: 1px solid rgba(201, 162, 74, 0.18);
+  border-right: 1px solid rgba(230, 199, 103, 0.18);
   color: #e9dccd;
   padding: 20px 14px;
 }
@@ -88,7 +88,7 @@
   align-items: center;
   margin-bottom: 14px;
   padding: 0 6px 18px;
-  border-bottom: 1px solid rgba(201, 162, 74, 0.2); /* brand aur menu ke beech patli line */
+  border-bottom: 1px solid rgba(230, 199, 103, 0.2); /* brand aur menu ke beech patli line */
 }
 
 .gl-brand__mark {
@@ -200,8 +200,8 @@
 
 /* NavLink jis page par ho, use "active" class mil jaati hai */
 .gl-nav__link.active {
-  background: linear-gradient(90deg, rgba(201, 162, 74, 0.28), rgba(201, 162, 74, 0.1));
-  box-shadow: inset 0 0 0 1px rgba(201, 162, 74, 0.28), 0 4px 14px rgba(0, 0, 0, 0.2);
+  background: linear-gradient(90deg, rgba(230, 199, 103, 0.28), rgba(230, 199, 103, 0.1));
+  box-shadow: inset 0 0 0 1px rgba(230, 199, 103, 0.28), 0 4px 14px rgba(0, 0, 0, 0.2);
   color: #f0d58a;
   font-weight: 600;
 }
@@ -219,7 +219,7 @@
   width: 4px;
   border-radius: 0 4px 4px 0;
   background: var(--gl-gold);
-  box-shadow: 0 0 10px rgba(201, 162, 74, 0.6);
+  box-shadow: 0 0 10px rgba(230, 199, 103, 0.6);
 }
 
 .gl-nav__link--muted {
@@ -282,16 +282,16 @@
   width: 36px;
   height: 36px;
   margin: 0;
-  border: 1px solid rgba(201, 162, 74, 0.35);
+  border: 1px solid rgba(230, 199, 103, 0.35);
   border-radius: 10px;
-  background: rgba(201, 162, 74, 0.1);
+  background: rgba(230, 199, 103, 0.1);
   color: var(--gl-gold);
   cursor: pointer;
   transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
 }
 
 .gl-sidebar__toggle:hover {
-  background: rgba(201, 162, 74, 0.22);
+  background: rgba(230, 199, 103, 0.22);
   border-color: var(--gl-gold);
   color: #f3e7c9;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
@@ -368,7 +368,7 @@
 
 .gl-search:focus-within {
   border-color: var(--gl-gold);
-  box-shadow: 0 0 0 3px rgba(201, 162, 74, 0.25);
+  box-shadow: 0 0 0 3px rgba(230, 199, 103, 0.25);
 }
 
 .gl-search input {
@@ -626,13 +626,13 @@
 
 /* Gold = sabse zaroori kaam (jaise "New appointment") */
 .gl-btn--gold {
-  background: linear-gradient(180deg, #d8b45a, var(--gl-gold));
+  background: linear-gradient(180deg, #eed483, var(--gl-gold));
   color: var(--gl-espresso);
   box-shadow: 0 6px 16px rgba(169, 127, 42, 0.35);
 }
 
 .gl-btn--gold:hover {
-  background: linear-gradient(180deg, #e0be68, #d1ab50);
+  background: linear-gradient(180deg, #eed483, #e6c767);
   transform: translateY(-1px);
   box-shadow: 0 10px 22px rgba(169, 127, 42, 0.4);
 }
@@ -727,7 +727,7 @@
 
 .gl-input:focus {
   border-color: var(--gl-brown-mid);
-  box-shadow: 0 0 0 3px rgba(201, 162, 74, 0.3);
+  box-shadow: 0 0 0 3px rgba(230, 199, 103, 0.3);
 }
 
 .gl-select {
@@ -1402,7 +1402,7 @@
 }
 
 .gl-chart__bar--today {
-  background: linear-gradient(to top, #b8892a, #e0be68);
+  background: linear-gradient(to top, #b8892a, #eed483);
 }
 
 /* Hover par exact rakam */
@@ -1975,3 +1975,33 @@
     white-space: normal;
   }
 }
+
+/* Official logo symbol: koi gold box nahi, seedha logo */
+.gl-brand__mark--logo {
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
+  object-fit: contain;
+}
+
+/* Sidebar brand naam: white */
+.gl-brand__name {
+  color: #fff;
+}
+
+/* G (logo mark) + LAMORA = GLAMORA */
+.gl-brand__name {
+  letter-spacing: 0.14em;
+  font-size: 1.35rem;
+}
+
+/* Salon ka booking link */
+.gl-booklink { gap: 10px; margin-bottom: 20px; }
+.gl-booklink input { width: 100%; padding: 10px 12px; border: 1px solid var(--gl-line); border-radius: 10px; font: inherit; }
+.gl-booklink__buttons { display: flex; flex-wrap: wrap; gap: 10px; }
+.gl-booklink__buttons a { text-decoration: none; }
+
+.gl-booklink__qr { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; padding-top: 14px; border-top: 1px solid var(--gl-line); }
+.gl-booklink__qr img { display: block; border: 3px solid var(--gl-gold); border-radius: 12px; }
+.gl-booklink__qr > div { display: grid; gap: 10px; justify-items: start; flex: 1 1 220px; }
+.gl-booklink__qr a { text-decoration: none; }

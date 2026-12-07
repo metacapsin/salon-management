@@ -1,0 +1,64 @@
+/* Glamora ka ek jaisa design: espresso #2e1b0f, champagne gold #e6c767, cream. Baaki CSS ke upar halki parat.
+   "body" aage isliye ki page ke saath baad me aane wali CSS bhi inhe na badle. */
+
+/* Headings santulit, aur Playfair ke ank seedhe (0, 1, 2 ek oonchai ke) */
+body { font-variant-numeric: lining-nums; -webkit-font-smoothing: antialiased; }
+body h1, body h2, body h3 { text-wrap: balance; }
+
+/* Buttons: gold = khaas kaam, espresso = baaki. Chamakdaar gradient nahi. */
+body .lp-btn--gold, body .gl-btn--gold { background: #e6c767; color: #2e1b0f; box-shadow: 0 4px 14px rgba(138, 106, 31, 0.25); }
+body .lp-btn--gold:hover, body .gl-btn--gold:hover { background: #eed483; }
+body .login-form__submit { background: #2e1b0f; border-radius: 12px; }
+body .login-form__submit:hover:not(:disabled) { background: #4a2f1b; }
+
+/* Hari-bhari gradient ki jagah gehra brown, ek halki gold roshni */
+body .lp-chero, body .lp-banner { background: radial-gradient(720px 380px at 85% 0%, rgba(230, 199, 103, 0.14), transparent 70%), #2e1b0f; }
+body .lp-banner { padding: 132px 0 72px; }
+body .lp .lp-section { padding-top: 72px; padding-bottom: 72px; }
+body .lp .au-tight { padding-top: 48px; padding-bottom: 48px; }
+
+/* Halke background par gold text/icon padhne layak (gehra gold) */
+body .au-ticks svg, body .au-steps li::before { color: #8a6a1f; }
+
+/* Cards: patli border, naram chhaya, halka uthna */
+body .lp-feature, body .au-faq details { border: 1px solid #eadfd3; box-shadow: 0 1px 2px rgba(46, 27, 15, 0.04), 0 10px 28px rgba(46, 27, 15, 0.05); }
+body .au-faq details { transition: border-color 0.2s; }
+body .au-faq details:hover, body .au-faq details[open] { border-color: #e6c767; }
+body .au-split__photo { transition: transform 0.3s; }
+body .au-split__photo:hover { transform: translateY(-3px); }
+
+/* Owner login/register/forgot */
+body .login__card { border-radius: 18px; border-top: 4px solid #e6c767; padding: 36px 32px; }
+body .login__card h1 { font-family: 'Playfair Display', Georgia, serif; color: #2e1b0f; }
+
+/* Customer login: salon photo ke upar saaf card */
+body .ex-login { display: flex; flex-direction: column; background: linear-gradient(rgba(46, 27, 15, 0.78), rgba(46, 27, 15, 0.78)), url('https://images.unsplash.com/photo-1562322140-8baeececf3df?fm=jpg&q=60&w=1600&auto=format&fit=crop') center / cover #2e1b0f; }
+body .ex-login .ex-header { background: transparent; }
+body .ex-login__main { flex: 1; align-content: center; }
+body .ex-login__main > .MuiPaper-root { border: 0; border-top: 4px solid #e6c767; border-radius: 18px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35); }
+
+/* Booking link card: baayein link, daayein QR */
+body .gl-booklink { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 28px; border-top: 4px solid #e6c767; }
+body .gl-booklink__main { display: grid; gap: 12px; justify-items: start; min-width: 0; }
+body .gl-booklink input { background: #faf6f1; color: #3a2415; }
+body .gl-booklink__qr { flex-direction: column; flex-wrap: nowrap; gap: 12px; padding: 16px; border: 1px solid #eadfd3; border-radius: 16px; background: #faf6f1; text-align: center; }
+body .gl-booklink__qr img { width: 156px; height: 156px; }
+body .gl-booklink__qr > div { flex: none; justify-items: center; max-width: 200px; }
+body .gl-booklink__qr p { font-size: 0.82rem; color: #6f5a47; }
+@media (max-width: 700px) {
+  body .gl-booklink { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  body .gl-booklink__buttons, body .gl-booklink__buttons > * { width: 100%; justify-content: center; }
+  body .login__card { padding: 28px 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body .au-split__photo { transition: none; }
+}
+
+/* Footer me ab teen link column */
+body .lp-footer__grid { grid-template-columns: 2fr 1fr 1fr 1fr; }
+@media (max-width: 900px) { body .lp-footer__grid { grid-template-columns: repeat(3, 1fr); } body .lp-footer__brand { grid-column: 1 / -1; } }
+@media (max-width: 600px) { body .lp-footer__grid { grid-template-columns: 1fr 1fr; gap: 28px; } }
+
+/* Phone par dashboard ke chaar number do-do ki jodi me */
+@media (max-width: 600px) { body .gl-stats { grid-template-columns: 1fr 1fr; gap: 10px; } }

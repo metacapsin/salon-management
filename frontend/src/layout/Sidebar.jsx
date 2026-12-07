@@ -26,10 +26,8 @@ export default function Sidebar({ isOpen, onNavigate, onToggle, collapsed }) {
   return (
     <aside id="gl-sidebar" className={isOpen ? 'gl-sidebar gl-sidebar--open' : 'gl-sidebar'} aria-label="Sidebar">
       <div className="gl-brand">
-        <span className="gl-brand__mark" aria-hidden="true">
-          G
-        </span>
-        <span className="gl-brand__name">Glamora</span>
+        <img className="gl-brand__mark gl-brand__mark--logo" src="/brand/glamora-symbol.svg" alt="" aria-hidden="true" />
+        <span className="gl-brand__name">LAMORA</span>
         <span className="gl-brand__sub">SALON &amp; BEAUTY PARLOUR</span>
         {/* Desktop par sidebar hide/show ka button (mobile par header wala hamburger chalta hai) */}
         <button type="button" className="gl-sidebar__toggle" onClick={onToggle} aria-label={collapsed ? 'Show menu' : 'Hide menu'} aria-expanded={!collapsed} title={collapsed ? 'Show menu' : 'Hide menu'}>

@@ -15,7 +15,7 @@ function StarPicker({ value, onChange }) {
   return (
     <Box role="radiogroup" aria-label="Your rating" sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
       {[1, 2, 3, 4, 5].map((n) => (
-        <IconButton key={n} role="radio" aria-checked={value === n} aria-label={`${n} star${n > 1 ? 's' : ''}`} onClick={() => onChange(n)} sx={{ p: 0.5, fontSize: { xs: '2.1rem', sm: '2.4rem' }, lineHeight: 1, color: n <= value ? '#c9a24a' : '#e3d3bd', '&:hover': { color: '#a97f2a' } }}>
+        <IconButton key={n} role="radio" aria-checked={value === n} aria-label={`${n} star${n > 1 ? 's' : ''}`} onClick={() => onChange(n)} sx={{ p: 0.5, fontSize: { xs: '2.1rem', sm: '2.4rem' }, lineHeight: 1, color: n <= value ? '#e6c767' : '#e3d3bd', '&:hover': { color: '#8a6a1f' } }}>
           ★
         </IconButton>
       ))}

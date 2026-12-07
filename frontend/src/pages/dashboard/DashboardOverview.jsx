@@ -5,6 +5,7 @@ import { listBookings, listCustomers, listNotifications, listStaff } from '../..
 import { useAuth } from '../../auth/AuthContext'
 import ActivityList from '../../components/ActivityList'
 import AppointmentTable from '../../components/AppointmentTable'
+import BookingLinkCard from '../../components/BookingLinkCard'
 import Icon from '../../components/Icon'
 import ReviewsPanel from '../../components/ReviewsPanel'
 import ScheduleSummary from '../../components/ScheduleSummary'
@@ -123,6 +124,8 @@ export default function DashboardOverview() {
           <StatCard key={stat.id} {...stat} delay={index * 70} />
         ))}
       </section>
+
+      <BookingLinkCard />
 
       <div className="gl-grid">
         <section className="gl-card gl-panel gl-panel--main gl-fade-up" style={{ '--delay': '260ms' }} aria-labelledby="gl-upcoming-title">

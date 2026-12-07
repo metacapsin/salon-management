@@ -2,7 +2,7 @@ const express = require('express')
 const ApiError = require('../../utils/apiError')
 const { sendSuccess } = require('../../utils/response')
 const { withTransaction } = require('../../utils/transaction')
-const { z, personName, businessName, mobile, optionalMobile, isoDate, addressText, pincode } = require('../../utils/schemas')
+const { z, personName, businessName, mobile, optionalMobile, isoDate, addressText, pincode, socialUrl } =require('../../utils/schemas')
 const { validate } = require('../../middleware/common')
 const { authenticate, requireSalon, can } = require('../../middleware/auth')
 const { Salon, Branch, Membership, Service } = require('../../models')
@@ -48,6 +48,8 @@ const profileFields = {
   audience: z.enum(['women', 'men', 'unisex']),
   facilities: z.array(z.enum(FACILITIES)).max(FACILITIES.length).refine((l) => new Set(l).size === l.length, 'Each facility can appear once.'),
   location: z.strictObject({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180) }).nullable(),
+  // Instagram / Facebook profile links: khaali string = link hata do
+  socialLinks: z.strictObject({ instagram: socialUrl('instagram'), facebook: socialUrl('facebook'), youtube: socialUrl('youtube') }).partial(),
 }
 
 const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']
@@ -120,6 +122,7 @@ async function fullSalon(salon) {
   return {
     ...summary(salon),
     ownerContact: salon.ownerContact,
+    socialLinks: { instagram: salon.socialLinks?.instagram ?? '', facebook: salon.socialLinks?.facebook ?? '', youtube: salon.socialLinks?.youtube ?? '' },
     about: salon.about,
     audience: salon.audience,
     facilities: salon.facilities,
@@ -239,6 +242,9 @@ router.patch('/current', authenticate, requireSalon, can('settings.write'), vali
   if (b.address !== undefined) Object.assign(salon.address, b.address)
   if (b.ownerName !== undefined) salon.ownerContact.name = b.ownerName
   if (b.about !== undefined) salon.about = b.about
+  if (b.socialLinks?.instagram !== undefined) salon.set('socialLinks.instagram', b.socialLinks.instagram)
+  if (b.socialLinks?.facebook !== undefined) salon.set('socialLinks.facebook', b.socialLinks.facebook)
+  if (b.socialLinks?.youtube !== undefined) salon.set('socialLinks.youtube', b.socialLinks.youtube)
   if (b.audience !== undefined) salon.audience = b.audience
   if (b.facilities !== undefined) salon.facilities = b.facilities
   if (b.location !== undefined) salon.address.location = b.location ?? { lat: null, lng: null }

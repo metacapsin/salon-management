@@ -1,0 +1,70 @@
+/* Alag customer aur owner pages ke liye. */
+.lp--solid > main { padding-top: 76px; min-height: 70vh; }
+.lp-nav__links > a[aria-current='page'] { color: var(--lp-gold); }
+.lp-nav__button { cursor: pointer; }
+button.lp-nav__login { border: 0; background: transparent; font: inherit; font-weight: 600; }
+.lp-nav__bell { display: flex; }
+
+.lp-banner { padding: 150px 0 88px; text-align: center; color: #fff; background: radial-gradient(900px 420px at 80% 0%, rgba(230, 199, 103, 0.28), transparent 65%), linear-gradient(135deg, var(--lp-espresso), var(--lp-brown)); }
+.lp-banner h1 { font-family: var(--lp-heading); font-size: clamp(2.3rem, 5vw, 3.8rem); line-height: 1.12; }
+.lp-banner h1 em { display: block; color: var(--lp-gold); }
+.lp-banner p:not(.lp-eyebrow) { max-width: 580px; margin: 18px auto 0; font-size: 1.1rem; color: #f1e6d9; }
+.lp-banner__buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-top: 32px; }
+
+.lp-account { max-width: 760px; padding-top: 40px; padding-bottom: 72px; }
+.lp-account h1 { margin-bottom: 24px; font-family: var(--lp-heading); color: var(--lp-brown); }
+
+.lp-footer__top { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.lp-footer__top:hover { color: var(--lp-gold); }
+
+@media (max-width: 1240px) {
+  .lp-nav__bell { margin-left: auto; }
+  .lp-nav__bell ~ .lp-nav__toggle { margin-left: 0; }
+}
+
+@media (max-width: 600px) {
+  .lp-banner { padding: 120px 0 64px; }
+  .lp-banner__buttons .lp-btn { width: 100%; }
+  /* Booking page ka header chhote phone par na toote */
+  .ex-header__user .ex-header__name { display: none; }
+  .ex-header__user { gap: 8px; font-size: 0.82rem; }
+}
+
+/* Customer homepage: baayein heading, daayein card */
+.lp-chero { padding: 136px 0 80px; color: #fff; background: radial-gradient(900px 420px at 80% 0%, rgba(230, 199, 103, 0.28), transparent 65%), linear-gradient(135deg, var(--lp-espresso), var(--lp-brown)); }
+.lp-chero__grid { display: grid; grid-template-columns: 1.15fr 1fr; align-items: center; gap: 56px; }
+.lp-chero h1 { font-family: var(--lp-heading); font-size: clamp(2.2rem, 3.8vw, 3rem); line-height: 1.15; text-wrap: balance; }
+.lp-chero h1 em { display: block; color: var(--lp-gold); }
+.lp-chero__lead { max-width: 520px; margin-top: 18px; font-size: 1.1rem; color: #f1e6d9; }
+.lp-chero__buttons { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 32px; }
+.lp-visit { width: 100%; max-width: 440px; justify-self: end; padding: 24px; border-radius: 22px; background: #fffaf3; color: var(--lp-brown); box-shadow: 0 30px 60px rgba(0, 0, 0, 0.35); }
+.lp-visit__head { display: flex; align-items: center; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid rgba(74, 44, 24, 0.12); }
+.lp-visit__head small { display: block; opacity: 0.7; }
+.lp-visit__badge { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--lp-brown); color: var(--lp-gold); }
+.lp-visit__note { margin-top: 16px; padding: 18px; border-radius: 14px; background: rgba(230, 199, 103, 0.16); }
+.lp-visit__note h2 { font-family: var(--lp-heading); font-size: 1.35rem; }
+.lp-visit__note p { margin-top: 8px; font-size: 0.92rem; }
+.lp-visit__tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 14px 0 0; padding: 0; list-style: none; }
+.lp-visit__tiles li { display: flex; flex-direction: column; gap: 6px; padding: 14px; border: 1px solid rgba(74, 44, 24, 0.14); border-radius: 14px; font-size: 0.82rem; }
+.lp-visit__tiles strong { font-size: 0.9rem; }
+.lp-visit__button { width: 100%; justify-content: center; margin-top: 16px; }
+
+@media (max-width: 900px) {
+  .lp-chero__grid { grid-template-columns: 1fr; gap: 40px; }
+  .lp-chero__text { text-align: center; }
+  .lp-chero__lead { margin-inline: auto; }
+  .lp-chero__buttons { justify-content: center; }
+  .lp-visit { justify-self: center; }
+}
+
+@media (max-width: 600px) {
+  .lp-chero { padding: 112px 0 56px; }
+  .lp-chero__buttons .lp-btn { width: 100%; justify-content: center; }
+}
+.lp-footer__legal { display: flex; flex-wrap: wrap; gap: 10px 22px; padding-bottom: 18px; font-size: 0.85rem; }
+.lp-footer__legal a { color: inherit; text-decoration: none; }
+.lp-footer__legal a:hover { color: var(--lp-gold); }
+.lp-footer__contact { display: grid; justify-items: start; gap: 6px; margin-top: 14px; font-size: 0.85rem; font-style: normal; overflow-wrap: anywhere; }
+.lp-footer__contact a { color: inherit; }
+.lp-footer__contact a:hover { color: var(--lp-gold); }
+.lp-contact__list a { color: inherit; overflow-wrap: anywhere; }

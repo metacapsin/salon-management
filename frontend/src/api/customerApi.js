@@ -18,3 +18,7 @@ export const getSalonReviews = (salonId, page = 1) => publicRequest(`/public/sal
 // "Helpful" on someone else's review (one vote per customer; the server counts the real votes)
 export const markReviewHelpful = (id) => publicRequest(`/public/reviews/${id}/helpful`, { method: 'PUT' }).then((r) => r.data)
 export const unmarkReviewHelpful = (id) => publicRequest(`/public/reviews/${id}/helpful`, { method: 'DELETE' }).then((r) => r.data)
+
+// Customer ki apni appointments
+export const getMyBookings = () => publicRequest('/public/my-bookings').then((r) => r.data.bookings)
+export const cancelMyBooking = (id) => publicRequest(`/public/my-bookings/${id}/cancel`, { method: 'POST' }).then((r) => r.data.booking)

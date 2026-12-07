@@ -17,8 +17,8 @@ html:has(.lp) {
   --lp-espresso: #2e1b0f;
   --lp-brown: #5c3b22;
   --lp-brown-mid: #8b5e3c;
-  --lp-gold: #c9a24a;
-  --lp-gold-deep: #a97f2a;
+  --lp-gold: #e6c767;
+  --lp-gold-deep: #8a6a1f;
   --lp-gold-soft: #f3e7c9;
   --lp-cream: #faf6f1;
   --lp-beige: #f1e7da;
@@ -104,7 +104,7 @@ html:has(.lp) {
 }
 
 .lp-section--dark {
-  background: radial-gradient(1200px 500px at 80% -10%, rgba(201, 162, 74, 0.16), transparent 60%), var(--lp-espresso);
+  background: radial-gradient(1200px 500px at 80% -10%, rgba(230, 199, 103, 0.16), transparent 60%), var(--lp-espresso);
   color: #f1e6d9;
 }
 
@@ -652,7 +652,7 @@ html:has(.lp) {
 }
 
 .lp-bars i.is-gold {
-  background: linear-gradient(to top, #b8892a, #e0be68);
+  background: linear-gradient(to top, #b8892a, #eed483);
 }
 
 .lp-caption {
@@ -807,12 +807,12 @@ html:has(.lp) {
 
 .lp-benefit:hover {
   transform: translateY(-4px);
-  border-color: rgba(201, 162, 74, 0.5);
+  border-color: rgba(230, 199, 103, 0.5);
   background: rgba(255, 255, 255, 0.09);
 }
 
 .lp-benefit__icon {
-  background: rgba(201, 162, 74, 0.18);
+  background: rgba(230, 199, 103, 0.18);
   color: var(--lp-gold);
 }
 
@@ -892,7 +892,7 @@ html:has(.lp) {
   text-align: center;
   color: #fff;
   background:
-    radial-gradient(700px 300px at 85% 0%, rgba(201, 162, 74, 0.35), transparent 60%),
+    radial-gradient(700px 300px at 85% 0%, rgba(230, 199, 103, 0.35), transparent 60%),
     linear-gradient(135deg, var(--lp-espresso), var(--lp-brown));
   box-shadow: 0 30px 70px rgba(46, 27, 15, 0.3);
 }
@@ -1044,7 +1044,7 @@ html:has(.lp) {
   outline: none;
   border-color: var(--lp-gold-deep);
   background: #fff;
-  box-shadow: 0 0 0 4px rgba(201, 162, 74, 0.28);
+  box-shadow: 0 0 0 4px rgba(230, 199, 103, 0.28);
 }
 
 .lp-field--error input,
@@ -1326,3 +1326,10 @@ html:has(.lp) {
     grid-template-columns: 1fr;
   }
 }
+
+.lp-logo__img {
+  display: block;
+  height: 48px;
+  width: auto;
+}
+

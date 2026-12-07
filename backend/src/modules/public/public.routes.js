@@ -251,7 +251,7 @@ router.get('/salons/:id', optionalCustomer, validate({ params: idParams }), asyn
         endsOn: o.endsOn,
         oncePerCustomer: o.oncePerCustomer,
       })),
-      owner: { name: salon.ownerContact?.name ?? '', phone: req.customer ? salon.ownerContact?.phone ?? '' : '' }, // owner ka phone sirf logged-in customer ko
+      owner: { name: salon.ownerContact?.name ?? '', phone: req.customer ? salon.ownerContact?.phone ?? '' : '', instagram: salon.socialLinks?.instagram ?? '', facebook: salon.socialLinks?.facebook ?? '', youtube: salon.socialLinks?.youtube ?? '' }, // owner ka phone sirf logged-in customer ko; social links is salon ke apne
       address: [a.line1, a.area, a.city, a.state, a.pincode].filter(Boolean).join(', '),
       location: typeof a.location?.lat === 'number' && typeof a.location?.lng === 'number' ? { lat: a.location.lat, lng: a.location.lng } : null,
       services: services.map((s) => ({
