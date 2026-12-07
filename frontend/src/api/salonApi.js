@@ -47,3 +47,8 @@ export const getBookingBenefits = (id) => request(`/bookings/${id}/benefits`).th
 
 export const listCustomers = ({ page, search, segment }) =>
   request(`/customers?page=${page}&pageSize=20${search ? `&search=${encodeURIComponent(search)}` : ''}${segment ? `&segment=${segment}` : ''}`)
+
+// Portfolio (kaam ki photos)
+export const uploadPortfolioPhoto = (file) => request('/salons/current/portfolio', { method: 'POST', body: file }).then(unwrap)
+export const savePortfolioCaption = (body) => request('/salons/current/portfolio', { method: 'PATCH', body }).then(unwrap)
+export const removePortfolioPhoto = (url) => request('/salons/current/portfolio', { method: 'DELETE', body: { url } }).then(unwrap)

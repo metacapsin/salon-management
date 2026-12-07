@@ -43,6 +43,14 @@ function BookingCard({ booking, onReview }) {
       <Typography color="text.secondary">
         {booking.services.join(', ')} · {formatMoney(booking.total)}
       </Typography>
+      {booking.studioAddress && (
+        <Typography variant="body2">
+          📍 {booking.studioAddress} ·{' '}
+          <a href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(booking.studioAddress)}`} target="_blank" rel="noopener noreferrer">
+            Get directions
+          </a>
+        </Typography>
+      )}
       {cancel.isError && <Alert severity="error">{friendlyError(cancel.error)}</Alert>}
       <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
         {booking.canCancel && !asking && (

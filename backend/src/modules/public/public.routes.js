@@ -11,7 +11,7 @@ const { Salon, Service, Notification, Branch, Booking, Offer, Review } = require
 const { buildSlots, dateInRange } = require('../bookings/slots')
 const { placesOf } = require('../salons/listing')
 const { placeKey } = require('../../utils/placeKey')
-const { rulesFor, travelChargeFor, lockCalendar } = require('../bookings/rules')
+const { isSolo, rulesFor, travelChargeFor, lockCalendar } = require('../bookings/rules')
 const { withTransaction } = require('../../utils/transaction')
 const { discountFor } = require('../offers/pricing')
 const { reverseGeocode, searchPlaces } = require('../../utils/places')
@@ -61,6 +61,17 @@ function distanceKm(lat1, lng1, lat2, lng2) {
     Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(rad(lng2 - lng1) / 2) ** 2
   return 6371 * 2 * Math.asin(Math.sqrt(a))
 }
+
+// Home studio / freelancer ka pata aksar unka ghar hota he: public ko sirf area aur city.
+// Coordinates 2 decimal (lagbhag 1 km) tak gol, taaki doori se bhi sahi jagah na nikale.
+const rough = (n) => Math.round(n * 100) / 100
+function publicPoint(salon) {
+  const { lat, lng } = salon.address?.location ?? {}
+  if (typeof lat !== 'number' || typeof lng !== 'number') return null
+  return isSolo(salon) ? { lat: rough(lat), lng: rough(lng) } : { lat, lng }
+}
+const fullAddress = (a = {}) => [a.line1, a.area, a.city, a.state, a.pincode].filter(Boolean).join(', ')
+const publicAddress = (salon) => (isSolo(salon) ? [salon.address?.area, salon.address?.city, salon.address?.state].filter(Boolean).join(', ') : fullAddress(salon.address))
 
 function card(salon, distance, req) {
   return {
@@ -137,7 +148,7 @@ router.get('/locations', async (req, res) => {
   }
   // Har shehar ka centre (uske salons ke coordinates ka average): "Near me" sabse paas ka shehar isi se chunta hai
   const data = [...cities.values()]
-    .map(({ latSum, lngSum, located, ...c }) => ({ ...c, center: located > 0 ? { lat: latSum / located, lng: lngSum / located } : null }))
+    .map(({ latSum, lngSum, located, ...c }) => ({ ...c, center: located > 0 ? { lat: rough(latSum / located), lng: rough(lngSum / located) } : null }))
     .sort((a, b) => b.salonCount - a.salonCount)
   for (const c of data) c.areas.sort((a, b) => a.area.localeCompare(b.area))
   sendSuccess(req, res, { cities: data })
@@ -168,9 +179,8 @@ router.get('/salons', validate({ query: listQuery }), async (req, res) => {
   const salons = await Salon.find(filter).limit(500).lean()
   const hasOrigin = f.lat !== undefined && f.lng !== undefined
   const items = salons.map((s) => {
-    const { lat, lng } = s.address?.location ?? {}
-    const known = hasOrigin && typeof lat === 'number' && typeof lng === 'number'
-    return card(s, known ? distanceKm(f.lat, f.lng, lat, lng) : null, req)
+    const point = publicPoint(s)
+    return card(s, hasOrigin && point ? distanceKm(f.lat, f.lng, point.lat, point.lng) : null, req)
   })
   const badges = await offerBadges(salons)
   for (const item of items) item.offer = badges.get(String(item.id)) ?? null
@@ -220,7 +230,7 @@ router.get('/nearest-salons', validate({ query: nearestQuery }), async (req, res
   const { lat, lng, limit } = req.valid.query
   const salons = await Salon.find({ ...baseFilter, 'address.location.lat': { $type: 'number' }, 'address.location.lng': { $type: 'number' } }).limit(2000).lean()
   const items = salons
-    .map((s) => card(s, distanceKm(lat, lng, s.address.location.lat, s.address.location.lng), req))
+    .map((s) => card(s, distanceKm(lat, lng, publicPoint(s).lat, publicPoint(s).lng), req))
     .sort((a, b) => a.distanceKm - b.distanceKm)
     .slice(0, limit)
   const badges = await offerBadges(salons)
@@ -240,7 +250,6 @@ router.get('/salons/:id', optionalCustomer, validate({ params: idParams }), asyn
   // Sirf aaj chal rahe offers (salon ki timezone ke hisaab se aaj ki date)
   const today = new Date().toLocaleDateString('en-CA', { timeZone: salon.timezone })
   const offers = await Offer.find({ salonId: salon._id, active: true, startsOn: { $lte: today }, endsOn: { $gte: today } }).sort({ endsOn: 1 }).lean()
-  const a = salon.address ?? {}
   sendSuccess(req, res, {
     salon: {
       ...card(salon, null, req),
@@ -257,8 +266,10 @@ router.get('/salons/:id', optionalCustomer, validate({ params: idParams }), asyn
         oncePerCustomer: o.oncePerCustomer,
       })),
       owner: { name: salon.ownerContact?.name ?? '', phone: req.customer ? salon.ownerContact?.phone ?? '' : '', instagram: salon.socialLinks?.instagram ?? '', facebook: salon.socialLinks?.facebook ?? '', youtube: salon.socialLinks?.youtube ?? '' }, // owner ka phone sirf logged-in customer ko; social links is salon ke apne
-      address: [a.line1, a.area, a.city, a.state, a.pincode].filter(Boolean).join(', '),
-      location: typeof a.location?.lat === 'number' && typeof a.location?.lng === 'number' ? { lat: a.location.lat, lng: a.location.lng } : null,
+      address: publicAddress(salon),
+      // Gol kiye hue point par map ka pin galat ghar dikhata, isliye solo me map nahi
+      location: isSolo(salon) ? null : publicPoint(salon),
+      portfolio: (salon.portfolio ?? []).map((p) => ({ url: publicUrl(req, p.url), caption: p.caption })),
       services: services.map((s) => ({
         id: s._id,
         name: s.name,
@@ -433,7 +444,7 @@ const canCancel = (booking, timezone) =>
 // GET /public/my-bookings -> logged-in customer ki sari appointments (nayi pehle)
 router.get('/my-bookings', authenticateCustomer, async (req, res) => {
   const bookings = await Booking.find({ customerId: req.customer._id }).sort({ date: -1, startTime: -1 }).limit(50).lean()
-  const salons = await Salon.find({ _id: { $in: [...new Set(bookings.map((b) => String(b.salonId)))] } }).select('name timezone').lean()
+  const salons = await Salon.find({ _id: { $in: [...new Set(bookings.map((b) => String(b.salonId)))] } }).select('name timezone businessType address').lean()
   const bySalon = new Map(salons.map((s) => [String(s._id), s]))
   const reviews = new Map((await Review.find({ bookingId: { $in: bookings.map((b) => b._id) } }).select('bookingId').lean()).map((r) => [String(r.bookingId), r._id]))
   sendSuccess(req, res, {
@@ -451,6 +462,8 @@ router.get('/my-bookings', authenticateCustomer, async (req, res) => {
         services: b.services.map((s) => s.name),
         total: b.total,
         travelCharge: b.travelCharge ?? 0,
+        // Studio ka poora pata sirf usi customer ko, aur booking confirm hone ke baad
+        studioAddress: salon && isSolo(salon) && b.mode === 'salon' && b.status === 'confirmed' ? fullAddress(salon.address) : '',
         status: b.status,
         canCancel: salon ? canCancel(b, salon.timezone) : false,
       }

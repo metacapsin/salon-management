@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link as RouterLink } from 'react-router-dom'
 import { Alert, Box, Button, Divider, FormControlLabel, Paper, Switch, Tab, Tabs, Typography } from '@mui/material'
 import AccessTimeOutlinedIcon from '@mui/icons-material/AccessTimeOutlined'
+import CollectionsOutlinedIcon from '@mui/icons-material/CollectionsOutlined'
 import ContentCutOutlinedIcon from '@mui/icons-material/ContentCutOutlined'
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
 import PhotoLibraryOutlinedIcon from '@mui/icons-material/PhotoLibraryOutlined'
@@ -19,6 +20,7 @@ import QueryState from '../components/QueryState'
 import AccountSecurity from '../features/settings/AccountSecurity'
 import HoursEditor from '../features/settings/HoursEditor'
 import SalonForm from '../features/settings/SalonForm'
+import Portfolio from '../features/settings/Portfolio'
 import SalonPhotos from '../features/settings/SalonPhotos'
 
 // Left menu / mobile tabs. Sirf wahi hisse jo backend me sach me save hote hain.
@@ -27,6 +29,7 @@ const SECTIONS = [
   { id: 'address', label: 'Address & location', icon: PlaceOutlinedIcon, text: 'Where customers find you, including the map location.' },
   { id: 'hours', label: 'Business hours', icon: AccessTimeOutlinedIcon, text: 'Weekly opening hours and holidays. Customers can book only inside these times.' },
   { id: 'gallery', label: 'Salon gallery', icon: PhotoLibraryOutlinedIcon, text: 'Photos customers see on your salon card and profile.' },
+  { id: 'portfolio', label: 'Portfolio', icon: CollectionsOutlinedIcon, text: 'Photos of your work that customers see before booking.' },
   { id: 'services', label: 'Services', icon: ContentCutOutlinedIcon, text: 'The services you offer right now.' },
   { id: 'booking', label: 'Online booking', icon: PublicOutlinedIcon, text: 'Publish your salon for online booking and set the reception discount limit.' },
   { id: 'security', label: 'Account & security', icon: LockOutlinedIcon, text: 'Change your password and sign out.' },
@@ -168,6 +171,12 @@ export default function SettingsPage() {
               <Box sx={show('gallery')}>
                 <SectionCard>
                   <SalonPhotos images={query.data.salon.images ?? []} readOnly={readOnly} onChanged={() => queryClient.invalidateQueries({ queryKey })} />
+                </SectionCard>
+              </Box>
+
+              <Box sx={show('portfolio')}>
+                <SectionCard>
+                  <Portfolio photos={query.data.salon.portfolio ?? []} readOnly={readOnly} onChanged={() => queryClient.invalidateQueries({ queryKey })} />
                 </SectionCard>
               </Box>
 

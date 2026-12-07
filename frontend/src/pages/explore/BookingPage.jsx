@@ -8,6 +8,7 @@ import QueryState from '../../components/QueryState'
 import BookingForm from '../../features/explore/BookingForm'
 import SalonCover from '../../features/explore/SalonCover'
 import SalonMap from '../../features/explore/SalonMap'
+import PortfolioGallery from '../../features/explore/PortfolioGallery'
 import CustomerBell from '../../features/reviews/CustomerBell'
 import { formatMoney } from '../../utils/formatMoney'
 import Logo from '../landing/Logo'
@@ -138,6 +139,7 @@ export default function BookingPage() {
               <Box sx={{ display: 'grid', gap: 3, gridTemplateColumns: { xs: '1fr', md: '1fr 360px' }, alignItems: 'start' }}>
                 <Paper variant="outlined" sx={{ p: { xs: 2, md: 3 }, borderRadius: 3, order: { xs: 2, md: 1 } }}>
                   {customer ? <BookingForm salon={salon} onBooked={setBooking} /> : <LoginToBook salon={salon} />}
+                  <PortfolioGallery photos={salon.portfolio} />
                 </Paper>
 
                 <Paper variant="outlined" sx={{ borderRadius: 3, overflow: 'hidden', position: { md: 'sticky' }, top: { md: 150 }, order: { xs: 1, md: 2 } }}>

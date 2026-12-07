@@ -4,6 +4,7 @@ const fs = require('fs')
 const path = require('path')
 const crypto = require('crypto')
 const ApiError = require('./apiError')
+const { stripJpegMetadata } = require('./photoPrivacy')
 
 const UPLOAD_ROOT = path.join(__dirname, '..', '..', 'uploads')
 const MAX_BYTES = 3 * 1024 * 1024
@@ -24,7 +25,7 @@ function saveImage(folder, id, buf) {
   const dir = path.join(UPLOAD_ROOT, folder, String(id))
   fs.mkdirSync(dir, { recursive: true })
   const name = `${crypto.randomBytes(12).toString('hex')}.${ext}`
-  fs.writeFileSync(path.join(dir, name), buf)
+  fs.writeFileSync(path.join(dir, name), ext === 'jpg' ? stripJpegMetadata(buf) : buf)
   return `/uploads/${folder}/${id}/${name}`
 }
 const saveSalonImage = (salonId, buf) => saveImage('salons', salonId, buf)
@@ -42,6 +43,8 @@ function publicUrl(req, stored) {
 }
 
 const MAX_IMAGES = 5
+const MAX_PORTFOLIO = 20
+const savePortfolioImage = (salonId, buf) => saveImage('portfolio', salonId, buf)
 
 // Photo list badalne ke baad cover hamesha pehli photo hoti he. Photo na bache to (apni upload ki hui) cover hat jaati he.
 function syncCover(salon) {
@@ -68,4 +71,4 @@ function makeCoverImage(salon, url) {
   syncCover(salon)
 }
 
-module.exports = { UPLOAD_ROOT, MAX_BYTES, MAX_IMAGES, saveSalonImage, deleteUploadedFile, addSalonImage, removeSalonImage, makeCoverImage, publicUrl }
+module.exports = { MAX_PORTFOLIO, savePortfolioImage, UPLOAD_ROOT, MAX_BYTES, MAX_IMAGES, saveSalonImage, deleteUploadedFile, addSalonImage, removeSalonImage, makeCoverImage, publicUrl }

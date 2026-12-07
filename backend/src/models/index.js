@@ -93,6 +93,12 @@ const salonSchema = new Schema(
     coverUrl: { type: String, default: '' },
     // Salon ki photos (max 5). Pehli photo hi cover banti he. Path "/uploads/salons/<id>/<file>" ke roop me.
     images: { type: [{ type: String, maxlength: 300 }], default: [], validate: [(v) => v.length <= 5, 'A salon can have at most 5 photos.'] },
+    // Kaam ki photos (portfolio), salon ki photos se alag. Max 20.
+    portfolio: {
+      type: [new Schema({ url: { type: String, required: true, maxlength: 300 }, caption: { type: String, default: '', trim: true, maxlength: 100 } }, { _id: false })],
+      default: [],
+      validate: [(v) => v.length <= 20, 'A portfolio can have at most 20 photos.'],
+    },
     audience: { type: String, enum: ['women', 'men', 'unisex'], default: 'unisex' },
     serviceModes: {
       salonVisit: { type: Boolean, default: true },

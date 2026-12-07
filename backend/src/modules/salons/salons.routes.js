@@ -10,7 +10,7 @@ const { roleCan } = require('../../config/permissions')
 const { recordAudit } = require('../audit/audit.service')
 const { BUSINESS_TYPES, SERVICE_LOCATIONS } = require('../../config/businessTypes')
 const { syncListing } = require('./listing')
-const { MAX_BYTES, addSalonImage, removeSalonImage, makeCoverImage } = require('../../utils/uploads')
+const { MAX_BYTES, MAX_PORTFOLIO, savePortfolioImage, deleteUploadedFile, addSalonImage, removeSalonImage, makeCoverImage } = require('../../utils/uploads')
 
 const router = express.Router()
 
@@ -124,6 +124,8 @@ function summary(salon) {
   return { id: salon._id, name: salon.name, slug: salon.slug, status: salon.status, timezone: salon.timezone, currency: salon.currency, businessType: salon.businessType ?? 'salon', serviceLocation: salon.serviceLocation ?? null, travelCharge: salon.travel?.charge ?? 0 }
 }
 
+const portfolioOf = (salon) => (salon.portfolio ?? []).map((p) => ({ url: p.url, caption: p.caption }))
+
 async function fullSalon(salon) {
   const branch = await Branch.findOne({ salonId: salon._id }).lean()
   const weeklyHours = {}
@@ -140,6 +142,7 @@ async function fullSalon(salon) {
     logoUrl: salon.logoUrl,
     coverUrl: salon.coverUrl,
     images: salon.images ?? [],
+    portfolio: portfolioOf(salon),
     publicBookingEnabled: salon.publicBookingEnabled,
     settings: salon.settings,
     version: salon.version,
@@ -240,6 +243,35 @@ router.patch('/current/images/cover', authenticate, requireSalon, can('settings.
   await req.salon.save()
   await recordAudit(req, { action: 'salon.cover_changed', entityType: 'salon', entityId: req.salon._id })
   sendSuccess(req, res, { images: req.salon.images, coverUrl: req.salon.coverUrl })
+})
+
+// ---------- portfolio (kaam ki photos) ----------
+const ownerOnly = [authenticate, requireSalon, can('settings.write')]
+async function savePortfolio(req, res, action, status = 200) {
+  await req.salon.save()
+  await recordAudit(req, { action, entityType: 'salon', entityId: req.salon._id })
+  sendSuccess(req, res, { portfolio: portfolioOf(req.salon) }, { status })
+}
+function portfolioPhoto(salon, url) {
+  const photo = salon.portfolio.find((p) => p.url === url)
+  if (!photo) throw new ApiError(404, 'NOT_FOUND', 'Photo not found.')
+  return photo
+}
+router.post('/current/portfolio', ...ownerOnly, express.raw({ type: ['image/jpeg', 'image/png', 'image/webp'], limit: MAX_BYTES }), async (req, res) => {
+  if (req.salon.portfolio.length >= MAX_PORTFOLIO) throw new ApiError(409, 'IMAGE_LIMIT', `A portfolio can have at most ${MAX_PORTFOLIO} photos.`)
+  req.salon.portfolio.push({ url: savePortfolioImage(req.salon._id, req.body) })
+  await savePortfolio(req, res, 'salon.portfolio_added', 201)
+})
+router.patch('/current/portfolio', ...ownerOnly, validate({ body: z.strictObject({ url: z.string().min(1).max(300), caption: z.string().trim().max(100, 'At most 100 characters.') }) }), async (req, res) => {
+  portfolioPhoto(req.salon, req.valid.body.url).caption = req.valid.body.caption
+  await savePortfolio(req, res, 'salon.portfolio_updated')
+})
+router.delete('/current/portfolio', ...ownerOnly, validate({ body: photoUrlBody }), async (req, res) => {
+  const { url } = req.valid.body
+  portfolioPhoto(req.salon, url)
+  req.salon.portfolio = req.salon.portfolio.filter((p) => p.url !== url)
+  deleteUploadedFile(url)
+  await savePortfolio(req, res, 'salon.portfolio_removed')
 })
 
 router.patch('/current', authenticate, requireSalon, can('settings.write'), validate({ body: updateSalonBody }), async (req, res) => {

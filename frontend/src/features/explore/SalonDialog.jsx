@@ -11,6 +11,7 @@ import SalonReviews from '../reviews/SalonReviews'
 import OfferList from './OfferList'
 import SalonCover from './SalonCover'
 import SalonMap from './SalonMap'
+import PortfolioGallery from './PortfolioGallery'
 import SocialLinks from './SocialLinks'
 
 // Beech wale hisse ka upar wala bhaag: owner ka naam aur phone. Ye scroll nahi hota (jagah par tika rehta hai).
@@ -190,6 +191,7 @@ export default function SalonDialog({ salon, onClose, onBook }) {
                 </Box>
                 <Box sx={{ flex: 1, minHeight: 0, overflowY: { md: 'auto' }, p: { xs: 2, md: 3 }, pt: { md: 2 } }}>
                   <Services detail={detail} />
+                  <PortfolioGallery photos={detail.portfolio} />
                   <Box sx={{ mt: 3 }}>
                     <SalonReviews salonId={detail.id} />
                   </Box>
