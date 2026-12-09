@@ -17,7 +17,7 @@ const ROWS = [
 export default function HeroDashboard() {
   return (
     <figure className="lp-dash">
-      <div className="lp-dash__frame" role="img" aria-label="Sample view of the Glamora salon dashboard">
+      <div className="lp-dash__frame" role="img" aria-label="Sample view of the Glamaura salon dashboard">
         <div className="lp-dash__top" aria-hidden="true">
           <img src="/brand/glamora-symbol.svg" alt="" width="26" height="26" />
           <strong>Salon dashboard</strong>

@@ -2,7 +2,7 @@
   "name": "glamora-backend",
   "version": "1.0.0",
   "private": true,
-  "description": "Glamora salon management backend",
+  "description": "Glamaura salon management backend",
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",

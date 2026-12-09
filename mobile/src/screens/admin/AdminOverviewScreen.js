@@ -23,7 +23,7 @@ export default function AdminOverviewScreen() {
           <Text style={styles.heroTitle}>Platform overview</Text>
           <Text style={styles.heroSub}>{loading ? '…' : `${stats?.total ?? 0} registered salons`}</Text>
         </View>
-        <BrandMark size={46} />
+        <BrandMark size={56} />
       </View>
 
       <View style={styles.grid}>

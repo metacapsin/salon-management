@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useState } from 'react'
 import { Animated, Easing, StyleSheet, Text, View } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { COLORS, FONT } from '../config/theme'
@@ -18,7 +18,7 @@ export function ErrorBanner({ message }) {
 
 // Soft pulse (opacity) used by the loading logo and the skeleton blocks.
 function usePulse(from = 0.45) {
-  const value = useRef(new Animated.Value(from)).current
+  const [value] = useState(() => new Animated.Value(from))
   useEffect(() => {
     const loop = Animated.loop(
       Animated.sequence([
@@ -32,13 +32,15 @@ function usePulse(from = 0.45) {
   return value
 }
 
-// Centered loading page: the Glamora mark pulsing gently, with an optional label.
+// Centered loading page: the Glamaura mark pulsing gently, with an optional label.
 export function LoadingState({ label }) {
   const pulse = usePulse()
   return (
     <View style={styles.center} accessibilityRole="progressbar" accessibilityLabel={label ?? 'Loading'}>
       <Animated.View style={{ opacity: pulse, transform: [{ scale: pulse.interpolate({ inputRange: [0.45, 1], outputRange: [0.94, 1] }) }] }}>
-        <BrandMark size={52} />
+        <View style={styles.markBack}>
+          <BrandMark size={60} />
+        </View>
       </Animated.View>
       <Text style={styles.loadingText}>{label ?? 'Loading'}</Text>
     </View>
@@ -88,6 +90,8 @@ const styles = StyleSheet.create({
   bannerText: { flex: 1, color: COLORS.error, fontSize: 14 },
   center: { alignItems: 'center', justifyContent: 'center', paddingVertical: 48, paddingHorizontal: 24, gap: 8 },
   loadingText: { marginTop: 10, fontSize: 13, color: COLORS.muted, letterSpacing: 1, textTransform: 'uppercase' },
+  // the logo is gold and ivory, so it needs a dark disc on the cream page
+  markBack: { width: 84, height: 84, borderRadius: 42, backgroundColor: COLORS.espresso, alignItems: 'center', justifyContent: 'center' },
   ring: { width: 92, height: 92, borderRadius: 46, borderWidth: 1, borderColor: COLORS.goldLine, alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
   badge: { width: 68, height: 68, borderRadius: 34, backgroundColor: COLORS.espresso, alignItems: 'center', justifyContent: 'center' },
   title: { fontSize: 20, fontWeight: '700', color: COLORS.espresso, fontFamily: FONT.heading, textAlign: 'center' },

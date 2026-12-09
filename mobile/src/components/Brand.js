@@ -1,19 +1,22 @@
 import { Image, StyleSheet, Text, View } from 'react-native'
-import { COLORS, FONT } from '../config/theme'
+import { COLORS } from '../config/theme'
 
-// Glamora logo mark: gold line-art face with a flower (same logo as the website). Transparent PNG, works on dark or light.
+// Glamaura logo mark: gold G with a swan and crown (same logo as the website). Made for dark backgrounds.
 export function BrandMark({ size = 56 }) {
-  return <Image source={require('../../assets/brand-mark.png')} style={{ width: size, height: size }} resizeMode="contain" accessibilityLabel="Glamora logo" />
+  return <Image source={require('../../assets/brand-mark.png')} style={{ width: size, height: size }} resizeMode="contain" accessibilityLabel="Glamaura logo" />
 }
 
-// The G mark is the first letter: G + LAMORA reads GLAMORA. `light` = gold name on dark brown, or dark name on cream.
+// The full logo: swan G with the "Glamaura" script. `light` = for a dark background, otherwise for cream.
 export function BrandLogo({ size = 56, tagline, light = true }) {
+  const height = size * 2
   return (
     <View style={styles.logo}>
-      <View style={styles.logoRow}>
-        <BrandMark size={size} />
-        <Text style={[styles.name, { fontSize: size * 0.46, marginLeft: -size * 0.04 }, !light && { color: COLORS.espresso }]}>LAMORA</Text>
-      </View>
+      <Image
+        source={light ? require('../../assets/logo-on-dark.png') : require('../../assets/logo-on-light.png')}
+        style={{ width: (height * 574) / 240, height, maxWidth: '100%' }}
+        resizeMode="contain"
+        accessibilityLabel="Glamaura"
+      />
       {tagline ? <Text style={[styles.tagline, !light && { color: COLORS.goldDeep }]}>{tagline}</Text> : null}
     </View>
   )
@@ -32,9 +35,6 @@ export function GoldDivider({ style }) {
 
 const styles = StyleSheet.create({
   logo: { alignItems: 'center', gap: 10 },
-  logoRow: { flexDirection: 'row', alignItems: 'center' },
-  center: { alignItems: 'center' },
-  name: { color: COLORS.gold, fontFamily: FONT.heading, fontWeight: '700', letterSpacing: 5 },
   tagline: { color: COLORS.goldSoft, fontSize: 11, letterSpacing: 3, textTransform: 'uppercase', marginTop: 2 },
   divider: { flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'center', width: 140 },
   dividerLine: { flex: 1, height: 1, backgroundColor: COLORS.goldLine },

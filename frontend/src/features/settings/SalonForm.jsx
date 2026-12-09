@@ -114,7 +114,8 @@ export default function SalonForm({ initial, onSubmit, submitLabel, readOnly = f
             select
             label="Business type"
             data-section="info"
-            disabled={readOnly}
+            disabled={readOnly || mode !== 'create'}
+            helperText={mode !== 'create' ? 'Business type cannot be changed after setup.' : undefined}
             value={f.value}
             onChange={(e) => {
               f.onChange(e)
@@ -201,7 +202,7 @@ export default function SalonForm({ initial, onSubmit, submitLabel, readOnly = f
         size="small"
         className="full"
         data-section="info"
-        label="About the salon"
+        label={values.businessType === 'freelancer' ? 'About your business' : 'About the salon'}
         multiline
         minRows={2}
         disabled={readOnly}
@@ -213,7 +214,7 @@ export default function SalonForm({ initial, onSubmit, submitLabel, readOnly = f
         name="audience"
         control={control}
         render={({ field: f }) => (
-          <TextField size="small" select label="Salon is for" data-section="info" disabled={readOnly} value={f.value} onChange={f.onChange}>
+          <TextField size="small" select label={values.businessType === 'freelancer' ? 'Business is for' : 'Salon is for'} data-section="info" disabled={readOnly} value={f.value} onChange={f.onChange}>
             <MenuItem value="unisex">Men and women</MenuItem>
             <MenuItem value="women">Women</MenuItem>
             <MenuItem value="men">Men</MenuItem>

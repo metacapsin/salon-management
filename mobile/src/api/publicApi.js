@@ -10,10 +10,11 @@ export async function fetchLocations() {
 }
 
 // Salons of one city, best rated first. -> { salons, total }
-export async function fetchCitySalons({ city, q, category }) {
+export async function fetchCitySalons({ city, q, category, type }) {
   const params = new URLSearchParams({ city, sort: 'rating', pageSize: '50' })
   if (q) params.set('q', q)
   if (category) params.set('category', category)
+  if (type) params.set('type', type)
   const { data, meta } = await request(`/public/salons?${params}`, open)
   return { salons: data.salons, total: meta?.total ?? data.salons.length }
 }

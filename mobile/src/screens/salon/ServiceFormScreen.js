@@ -83,7 +83,7 @@ export default function ServiceFormScreen({ navigation, route }) {
             <Button title="Stop this service" onPress={() => setConfirmStop(true)} disabled={save.isPending} />
           ) : (
             <>
-              <Text style={styles.confirm}>Stop "{existing.name}"? Customers will no longer be able to book it. You can turn it on again later.</Text>
+              <Text style={styles.confirm}>Stop &quot;{existing.name}&quot;? Customers will no longer be able to book it. You can turn it on again later.</Text>
               <Button title="Yes, stop it" onPress={() => stop.mutate()} loading={stop.isPending} />
               <View style={styles.gap} />
               <Button title="Keep it" onPress={() => setConfirmStop(false)} />

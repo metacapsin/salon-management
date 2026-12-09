@@ -1,5 +1,5 @@
 /* =====================================================================
-   Glamora landing page (public website) styling. Plain CSS.
+   Glamaura landing page (public website) styling. Plain CSS.
    Saare class naam "lp-" se shuru hote hain (landing page), taaki baaki app ki CSS se na takraayein.
    Rang pehle "variables" me: ek jagah badlo, poori website me badal jaye.
 
@@ -275,68 +275,6 @@ html:has(.lp) {
   font-size: 1.6rem;
   font-weight: 700;
   color: #fff;
-}
-
-.lp-nav__links {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  margin: 0 auto;
-}
-
-.lp-nav__links > a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 14px;
-  border-radius: 999px;
-  font-size: 0.95rem;
-  font-weight: 500;
-  text-decoration: none;
-  color: rgba(255, 255, 255, 0.9);
-  transition: background 0.18s, color 0.18s;
-}
-
-.lp-nav__links > a:hover {
-  background: rgba(255, 255, 255, 0.12);
-  color: var(--lp-gold);
-}
-
-.lp-nav__mobile-actions {
-  display: none;
-}
-
-.lp-nav__actions {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.lp-nav__login {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 6px;
-  font-weight: 600;
-  text-decoration: none;
-  color: #fff;
-}
-
-.lp-nav__login:hover {
-  color: var(--lp-gold);
-}
-
-.lp-nav__toggle {
-  display: none;
-  place-items: center;
-  width: 46px;
-  height: 46px;
-  margin-left: auto;
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  border-radius: 12px;
-  background: transparent;
-  color: #fff;
-  cursor: pointer;
 }
 
 /* ---------- 4. Hero ---------- */
@@ -1206,45 +1144,6 @@ html:has(.lp) {
 
 /* Tablet aur mobile: links hamburger menu me */
 @media (max-width: 900px) {
-  .lp-nav__toggle {
-    display: grid;
-  }
-
-  .lp-nav__actions {
-    display: none;
-  }
-
-  .lp-nav__links {
-    position: absolute;
-    inset: 72px 0 auto 0;
-    display: none;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 2px;
-    margin: 0;
-    padding: 12px 24px 24px;
-    /* Landscape phone me menu screen se lamba na ho: andar scroll */
-    max-height: calc(100dvh - 72px);
-    overflow-y: auto;
-    background: rgba(46, 27, 15, 0.98);
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
-  }
-
-  .lp-nav__links--open {
-    display: flex;
-  }
-
-  .lp-nav__links > a {
-    min-height: 48px;
-    border-radius: 12px;
-  }
-
-  .lp-nav__mobile-actions {
-    display: grid;
-    gap: 10px;
-    margin-top: 12px;
-  }
-
   .lp-about,
   .lp-contact {
     grid-template-columns: 1fr;
@@ -1329,7 +1228,7 @@ html:has(.lp) {
 
 .lp-logo__img {
   display: block;
-  height: 48px;
+  height: 96px;
   width: auto;
 }
 

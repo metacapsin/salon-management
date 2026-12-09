@@ -10,6 +10,7 @@ import { COLORS, FONT, RADIUS } from '../../config/theme'
 import { ErrorBanner } from '../../components/States'
 import { BrandLogo, GoldDivider } from '../../components/Brand'
 import CustomerLoginForm from './CustomerLoginForm'
+import OwnerRegisterForm from './OwnerRegisterForm'
 import { validateLogin, emailError, newPasswordError } from '../../utils/validators'
 
 // Same rules as the website/backend: valid email, password not empty.
@@ -23,6 +24,7 @@ function TeamLoginForm({ onSubmit }) {
   const [formError, setFormError] = useState('')
   const [loading, setLoading] = useState(false)
   const [forgot, setForgot] = useState(false)
+  const [registering, setRegistering] = useState(false)
   const [resetSent, setResetSent] = useState(false)
   const [otp, setOtp] = useState('')
   const [newPassword, setNewPassword] = useState('')
@@ -86,6 +88,8 @@ function TeamLoginForm({ onSubmit }) {
     setErrors({})
     setFormError('')
   }
+
+  if (registering) return <OwnerRegisterForm onBack={() => setRegistering(false)} />
 
   if (forgot) {
     const backLink = (
@@ -166,6 +170,9 @@ function TeamLoginForm({ onSubmit }) {
         <Text style={styles.linkText}>Forgot password?</Text>
       </Pressable>
       <Button title="Sign in" onPress={handleSubmit} loading={loading} />
+      <Pressable onPress={() => { setRegistering(true); setFormError('') }} accessibilityRole="button" style={styles.link}>
+        <Text style={styles.linkText}>New salon owner? Create an account</Text>
+      </Pressable>
     </View>
   )
 }

@@ -1,4 +1,4 @@
-# Glamora Frontend
+# Glamaura Frontend
 
 React + JavaScript + Vite.
 

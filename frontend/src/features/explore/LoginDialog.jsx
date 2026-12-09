@@ -9,7 +9,7 @@ export default function LoginDialog({ salon, onDone, onClose }) {
         ✕
       </IconButton>
       <DialogContent sx={{ p: { xs: 3, sm: 4 } }}>
-        <CustomerLoginForm intro={`Log in with your mobile number to book ${salon.name}.`} onDone={onDone} />
+        <CustomerLoginForm intro={`Enter your mobile number and email. We will email you a code so you can book ${salon.name}.`} onDone={onDone} />
       </DialogContent>
     </Dialog>
   )

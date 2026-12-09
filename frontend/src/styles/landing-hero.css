@@ -4,11 +4,7 @@
 .lp-nav { background: linear-gradient(to bottom, rgba(36, 21, 11, 0.78), rgba(36, 21, 11, 0)); }
 .lp-nav--solid { background: rgba(46, 27, 15, 0.95); border-bottom: 1px solid rgba(230, 199, 103, 0.28); }
 .lp-nav .lp-container { max-width: 1280px; }
-.lp-nav__inner { gap: 16px; min-height: 76px; }
-.lp-nav__links { gap: 0; }
-.lp-nav__links > a { padding: 0 11px; font-size: 0.9rem; white-space: nowrap; }
-.lp-nav__actions { gap: 10px; }
-
+.lp-nav__inner { gap: 16px; min-height: 104px; }
 /* ---------- Hero ---------- */
 .lp-hero { min-height: max(100svh, 680px); padding: 118px 0 92px; }
 .lp-hero__shade {
@@ -75,28 +71,6 @@
   .lp .lp-hero__copy, .lp .lp-dash { animation: none; }
 }
 
-/* 6 links + 2 buttons 1240px se kam me ek line me nahi aate: hamburger menu */
-@media (max-width: 1240px) {
-  .lp-nav__toggle { display: grid; }
-  .lp-nav__actions { display: none; }
-  .lp-nav__links {
-    position: absolute;
-    inset: 76px 0 auto 0;
-    display: none;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 2px;
-    margin: 0;
-    padding: 12px 24px 24px;
-    max-height: calc(100dvh - 76px);
-    overflow-y: auto;
-    background: rgba(46, 27, 15, 0.98);
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
-  }
-  .lp-nav__links--open { display: flex; }
-  .lp-nav__links > a { min-height: 48px; padding: 0 14px; border-radius: 12px; font-size: 0.98rem; }
-  .lp-nav__mobile-actions { display: grid; gap: 10px; margin-top: 12px; }
-}
 
 /* Tablet: ek column, preview neeche */
 @media (max-width: 960px) {
@@ -113,5 +87,17 @@
   .lp-dash__body { padding: 12px; }
   .lp-dash__stat { padding: 10px 8px; column-gap: 8px; }
   .lp-dash__stat b { font-size: 1.08rem; }
-  .lp-logo__img { height: 40px; }
+  .lp-logo__img { height: 68px; }
+}
+
+/* Bridal slide khadi photo hai: upar se dikhayein taaki chehra na kate, aur thoda ujala karein */
+.lp-hero img[src$="bridal-makeup.jpg"] { object-position: 50% 8%; filter: brightness(1.35) saturate(1.05); }
+/* Chaudi screen par chehra dashboard card ke peeche na chhupe: photo thodi baayein, daayan kinara ghulta hua */
+@media (min-width: 961px) {
+  .lp-hero img[src$="bridal-makeup.jpg"] {
+    width: 84%;
+    filter: brightness(1.6) saturate(1.05);
+    -webkit-mask-image: linear-gradient(90deg, #000 78%, transparent);
+    mask-image: linear-gradient(90deg, #000 78%, transparent);
+  }
 }

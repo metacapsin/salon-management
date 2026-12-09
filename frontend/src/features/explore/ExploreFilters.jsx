@@ -9,6 +9,12 @@ const MODES = [
   { value: 'salon', label: '🏪 Visit salon' },
   { value: 'home', label: '🏠 Home service' },
 ]
+const TYPES = [
+  { value: '', label: 'All' },
+  { value: 'salon', label: 'Salons' },
+  { value: 'home_studio', label: '🏡 Home Studios' },
+  { value: 'freelancer', label: '💄 Freelance Artists' },
+]
 const SORTS = [
   { value: 'rating', label: 'Highest rated' },
   { value: 'nearest', label: 'Nearest' },
@@ -36,7 +42,7 @@ function MoreFilters({ rating, price, sort, nearMe, onChange }) {
 }
 
 // Salon ya Home service tabs, search box aur chhote filters.
-export default function ExploreFilters({ mode, sort, q, nearMe, rating, price, onChange }) {
+export default function ExploreFilters({ mode, type, sort, q, nearMe, rating, price, onChange }) {
   const compact = useMediaQuery('(max-width: 720px)')
   const [open, setOpen] = useState(false)
   const activeCount = (rating ? 1 : 0) + (price ? 1 : 0)
@@ -48,6 +54,14 @@ export default function ExploreFilters({ mode, sort, q, nearMe, rating, price, o
         {MODES.map((m) => (
           <button key={m.value} type="button" role="tab" aria-selected={mode === m.value} className={mode === m.value ? 'ex-tab ex-tab--active' : 'ex-tab'} onClick={() => onChange({ mode: m.value })}>
             {m.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="ex-tabs" role="group" aria-label="Business type">
+        {TYPES.map((t) => (
+          <button key={t.value} type="button" aria-pressed={type === t.value} className={type === t.value ? 'ex-tab ex-tab--active' : 'ex-tab'} onClick={() => onChange({ type: t.value })}>
+            {t.label}
           </button>
         ))}
       </div>

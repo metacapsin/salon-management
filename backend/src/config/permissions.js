@@ -30,6 +30,7 @@ const CAPABILITIES = {
   'billing.write': ['owner', 'manager', 'receptionist'], // bill banana, payment record karna
   'billing.refund': ['owner', 'manager'], // refund / correction
   'billing.void': ['owner'], // galat bill radd karna
+  'earnings.read': ['owner', 'manager'],
   'staff.read': ['owner', 'manager', 'receptionist'],
   'staff.write': ['owner', 'manager'],
 }

@@ -39,6 +39,7 @@ const listQuery = z.object({
   city: z.string().trim().min(1).max(100),
   area: z.string().trim().max(100).optional(),
   mode: z.enum(['salon', 'home']).optional(),
+  type: z.enum(['salon', 'home_studio', 'freelancer']).optional(),
   audience: z.enum(['women', 'men', 'unisex']).optional(),
   category: z.enum(Object.keys(CATEGORY_CHIPS)).optional(),
   q: z.string().trim().max(100).optional(),
@@ -162,6 +163,8 @@ router.get('/salons', validate({ query: listQuery }), async (req, res) => {
   if (f.area) filter['address.area'] = exactNoCase(f.area)
   if (f.mode === 'salon') filter['serviceModes.salonVisit'] = true
   if (f.mode === 'home') filter['serviceModes.homeService'] = true
+  // purane salons me businessType field nahi hoti, isliye 'salon' = baaki dono ke alawa sab
+  if (f.type) filter.businessType = f.type === 'salon' ? { $nin: ['home_studio', 'freelancer'] } : f.type
   // "women" chunne par women-only aur unisex dono dikhte hain, "men" par men-only aur unisex; "unisex" par sirf unisex salons
   if (f.audience === 'unisex') filter.audience = 'unisex'
   else if (f.audience) filter.audience = { $in: [f.audience, 'unisex'] }
@@ -269,7 +272,8 @@ router.get('/salons/:id', optionalCustomer, validate({ params: idParams }), asyn
       address: publicAddress(salon),
       // Gol kiye hue point par map ka pin galat ghar dikhata, isliye solo me map nahi
       location: isSolo(salon) ? null : publicPoint(salon),
-      portfolio: (salon.portfolio ?? []).map((p) => ({ url: publicUrl(req, p.url), caption: p.caption })),
+      // Portfolio sirf home studio / freelancer ka dikhta he
+      portfolio: (isSolo(salon) ? (salon.portfolio ?? []) : []).map((p) => ({ url: publicUrl(req, p.url), caption: p.caption })),
       services: services.map((s) => ({
         id: s._id,
         name: s.name,
@@ -294,7 +298,7 @@ router.post('/salons/:id/view', authenticateCustomer, viewLimit, validate({ para
   // Ek hi step me "dhundho, na mile to banao": do requests ek saath aayein to bhi ek hi notification banti hai
   const result = await Notification.updateOne(
     { salonId: salon._id, type: 'salon_viewed', viewerKey: viewerId, createdAt: { $gt: since } },
-    { $setOnInsert: { title: 'A customer is looking at your salon', body: `${req.customer.name} (+91 ${req.customer.phone}) just opened your salon page on Glamora.` } },
+    { $setOnInsert: { title: 'A customer is looking at your salon', body: `${req.customer.name} (+91 ${req.customer.phone}) just opened your salon page on Glamaura.` } },
     { upsert: true },
   )
   sendSuccess(req, res, { counted: result.upsertedCount > 0 })
@@ -361,7 +365,7 @@ router.post('/salons/:id/bookings', authenticateCustomer, bookLimit, validate({ 
   const durationMin = services.reduce((sum, s) => sum + s.durationMin, 0)
   const travelCharge = travelChargeFor(salon, b.mode)
   if (travelCharge > 0 && b.travelCharge !== travelCharge) {
-    throw new ApiError(409, 'TRAVEL_CHARGE_CHANGED', `A travel charge of ₹${travelCharge} applies to home visits. Please refresh the booking page on the Glamora website and try again.`)
+    throw new ApiError(409, 'TRAVEL_CHARGE_CHANGED', `A travel charge of ₹${travelCharge} applies to home visits. Please refresh the booking page on the Glamaura website and try again.`)
   }
 
   // Slot ka check aur booking ek hi transaction me, taaki do customer ek saath wahi waqt na le sakein

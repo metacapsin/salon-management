@@ -10,7 +10,7 @@ const { authenticate, requireSalon, can } = require('../../middleware/auth')
 const { Invoice, InvoiceCounter, Payment, Booking, Service, Offer, Customer, CustomerPackage, PackageLedger, CustomerMembership, MembershipLedger } = require('../../models')
 const { withTransaction } = require('../../utils/transaction')
 const { recordAudit } = require('../audit/audit.service')
-const { todayIn } = require('../packages/util')
+const { todayIn, dayStart } = require('../packages/util')
 const { givesBenefit } = require('../memberships/util')
 const { toPaise } = require('./money')
 const { computeInvoice, discountOn } = require('./calc')
@@ -66,12 +66,6 @@ function present(inv) {
 
 // ---------- list + dashboard ----------
 // Salon ke timezone me 'YYYY-MM-DD' ka din shuru hone ka waqt (UTC Date). Din ke andar DST nahi maanta, India ke liye theek.
-function dayStart(day, tz) {
-  const utc = new Date(`${day}T00:00:00Z`)
-  const local = new Date(utc.toLocaleString('en-US', { timeZone: tz }))
-  const offsetMs = local.getTime() - new Date(utc.toLocaleString('en-US', { timeZone: 'UTC' })).getTime()
-  return new Date(utc.getTime() - offsetMs)
-}
 const dayEnd = (day, tz) => new Date(dayStart(day, tz).getTime() + 86400000) // exclusive
 
 const dateStr = isoDate

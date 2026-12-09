@@ -7,6 +7,7 @@ import '../../styles/landing-content.css'
 import '../../styles/explore.css'
 import '../../styles/experiences.css'
 import '../../styles/audience.css'
+import '../../styles/site-nav.css'
 
 // Public pages ka dhancha: navbar + content + footer. variant = 'home' | 'customer' | 'owner'.
 // solid: jin pages par upar badi photo nahi, wahan navbar shuru se gehra aur content uske neeche.

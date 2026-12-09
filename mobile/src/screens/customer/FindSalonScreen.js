@@ -10,6 +10,7 @@ import { useAuth } from '../../auth/AuthContext'
 import { EmptyState, ErrorState, LoadingState } from '../../components/States'
 import { COLORS, FONT, RADIUS, SHADOW } from '../../config/theme'
 import { BrandMark } from '../../components/Brand'
+import { FilterChips } from '../../components/Chips'
 import { formatDate } from '../../utils/formatMoney'
 import { todayString } from '../../utils/dates'
 import SalonCard from './SalonCard'
@@ -25,6 +26,13 @@ const CATEGORIES = [
   { value: 'makeup', label: 'Makeup', icon: 'brush-outline' },
   { value: 'nails', label: 'Nails', icon: 'hand-left-outline' },
   { value: 'grooming', label: 'Grooming', icon: 'man-outline' },
+]
+
+const TYPES = [
+  { value: '', label: 'All' },
+  { value: 'salon', label: 'Salons' },
+  { value: 'home_studio', label: '🏡 Home Studios' },
+  { value: 'freelancer', label: '💄 Freelance Artists' },
 ]
 
 function CategoryChip({ item, selected, onPress }) {
@@ -72,6 +80,7 @@ export default function FindSalonScreen({ navigation }) {
   const insets = useSafeAreaInsets()
   const [city, setCity] = useState(null) // a city name, NEAR_ME, or null = the city with most salons
   const [category, setCategory] = useState(null)
+  const [type, setType] = useState('')
   const [text, setText] = useState('')
   const [q, setQ] = useState('')
   const [coords, setCoords] = useState(null)
@@ -91,8 +100,8 @@ export default function FindSalonScreen({ navigation }) {
   const nearMe = city === NEAR_ME && coords
 
   const salons = useQuery({
-    queryKey: ['public', 'salons', nearMe ? coords : activeCity, nearMe ? '' : q, nearMe ? null : category],
-    queryFn: () => (nearMe ? fetchNearestSalons(coords) : fetchCitySalons({ city: activeCity, q, category })),
+    queryKey: ['public', 'salons', nearMe ? coords : activeCity, nearMe ? '' : q, nearMe ? null : category, nearMe ? '' : type],
+    queryFn: () => (nearMe ? fetchNearestSalons(coords) : fetchCitySalons({ city: activeCity, q, category, type })),
     enabled: Boolean(nearMe || (city !== NEAR_ME && activeCity)),
   })
 
@@ -159,7 +168,7 @@ export default function FindSalonScreen({ navigation }) {
       <View style={[styles.hero, { paddingTop: 14 + insets.top }]}>
         <View style={styles.heroRing} pointerEvents="none" />
         <View style={styles.heroTop}>
-          <BrandMark size={38} />
+          <BrandMark size={50} />
           <View style={styles.heroActions}>
             <Pressable onPress={() => setSheet(true)} accessibilityRole="button" accessibilityLabel={`Location: ${placeLabel}`} style={styles.place}>
               <Ionicons name="location" size={14} color={COLORS.gold} />
@@ -178,7 +187,7 @@ export default function FindSalonScreen({ navigation }) {
             )}
           </View>
         </View>
-        <Text style={styles.welcome}>{guest ? 'Welcome to Glamora' : `Hello, ${firstName}`}</Text>
+        <Text style={styles.welcome}>{guest ? 'Welcome to Glamaura' : `Hello, ${firstName}`}</Text>
         <Text style={styles.headline}>Find your perfect salon</Text>
         <View style={styles.search}>
           <Ionicons name="search" size={20} color={COLORS.muted} />
@@ -223,6 +232,9 @@ export default function FindSalonScreen({ navigation }) {
 
         {city !== NEAR_ME ? (
           <>
+            <View style={styles.types}>
+              <FilterChips options={TYPES} value={type} onChange={setType} inset={0} />
+            </View>
             <Text style={styles.section}>Categories</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.cats}>
               {CATEGORIES.map((c) => (
@@ -245,7 +257,7 @@ export default function FindSalonScreen({ navigation }) {
   else if (salons.isError) empty = <ErrorState offline={offline} message={friendlyError(salons.error)} onRetry={salons.refetch} />
   else if (nearMe) empty = <EmptyState icon="location-outline" title="No salons near you yet" text="Pick a city to see salons there." actionTitle="Choose a city" onAction={() => setSheet(true)} />
   else if (cities.length === 0) empty = <EmptyState icon="storefront-outline" title="No salons yet" text="Salons open for booking will appear here." />
-  else if (q || category) empty = <EmptyState icon="search-outline" title="No salons found" text="Try another name or category." actionTitle="Clear filters" onAction={() => { setText(''); setCategory(null) }} />
+  else if (q || category || type) empty = <EmptyState icon="search-outline" title="No salons found" text="Try another name, type or category." actionTitle="Clear filters" onAction={() => { setText(''); setCategory(null); setType('') }} />
   else empty = <EmptyState icon="storefront-outline" title={`No salons found in ${activeCity}`} text="Try another city." actionTitle="Choose a city" onAction={() => setSheet(true)} />
 
   return (
@@ -296,6 +308,7 @@ const styles = StyleSheet.create({
   nextTitle: { color: COLORS.cream, fontSize: 16, fontWeight: '700', fontFamily: FONT.heading },
   nextWhen: { color: COLORS.gold, fontSize: 13, fontWeight: '600' },
   section: { fontSize: 20, fontWeight: '700', color: COLORS.espresso, fontFamily: FONT.heading, marginTop: 22, marginBottom: 12 },
+  types: { marginTop: 8 },
   cats: { gap: 14, paddingRight: 16 },
   cat: { alignItems: 'center', width: 68 },
   catIcon: { width: 58, height: 58, borderRadius: 29, backgroundColor: COLORS.goldSoft, borderWidth: 1, borderColor: COLORS.goldLine, alignItems: 'center', justifyContent: 'center' },

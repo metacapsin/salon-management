@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { createBooking, fetchSlots } from '../../api/publicApi'
+import { createBooking, fetchSalon, fetchSlots } from '../../api/publicApi'
 import { ApiError, friendlyError } from '../../api/client'
 import Button from '../../components/Button'
 import { Ionicons } from '@expo/vector-icons'
@@ -43,7 +43,9 @@ function Chip({ label, selected, disabled, onPress }) {
 
 // Book the chosen services: where (salon/home), day, time, offer, note. The server checks the slot, prices and offer again.
 export default function BookScreen({ route, navigation }) {
-  const { salon, serviceIds } = route.params
+  const { serviceIds } = route.params
+  // Kept in state so a changed travel charge can be reloaded without leaving this screen
+  const [salon, setSalon] = useState(route.params.salon)
   const insets = useSafeAreaInsets()
   const services = useMemo(() => salon.services.filter((s) => serviceIds.includes(s.id)), [salon, serviceIds])
   const subtotal = services.reduce((sum, s) => sum + s.price, 0)
@@ -56,7 +58,7 @@ export default function BookScreen({ route, navigation }) {
   const offers = useMemo(() => (salon.offers ?? []).map((o) => ({ ...o, discount: discountFor(o, services) })).filter((o) => o.discount > 0), [salon, services])
   const bestOffer = offers.reduce((best, o) => (!best || o.discount > best.discount ? o : best), null)
 
-  const days = useMemo(nextDays, [])
+  const days = useMemo(() => nextDays(), [])
   const [mode, setMode] = useState(modes[0]?.[0] ?? null)
   const [date, setDate] = useState(days[0])
   const [time, setTime] = useState(null)
@@ -69,16 +71,25 @@ export default function BookScreen({ route, navigation }) {
   const queryClient = useQueryClient()
   const slots = useQuery({ queryKey: ['public', 'slots', salon.id, date, duration], queryFn: () => fetchSlots(salon.id, { date, duration }) })
   const offer = offers.find((o) => o.id === offerId) ?? null
-  const total = subtotal - (offer?.discount ?? 0)
+  const travelCharge = mode === 'home' ? (salon.travel?.charge ?? 0) : 0
+  const total = subtotal - (offer?.discount ?? 0) + travelCharge
 
   const book = useMutation({
-    mutationFn: () => createBooking(salon.id, { mode, date, startTime: time, serviceIds, address: mode === 'home' ? address.replace(/\s+/g, ' ').trim() : '', note: note.trim(), ...(offerId ? { offerId } : {}) }),
+    mutationFn: () => createBooking(salon.id, { mode, date, startTime: time, serviceIds, address: mode === 'home' ? address.replace(/\s+/g, ' ').trim() : '', note: note.trim(), ...(mode === 'home' ? { travelCharge } : {}), ...(offerId ? { offerId } : {}) }),
     onSuccess: (booking) => {
       queryClient.invalidateQueries({ queryKey: ['public', 'my-bookings'] })
       setDone(booking)
     },
     onError: (e) => {
       setError(friendlyError(e))
+      if (e instanceof ApiError && e.code === 'TRAVEL_CHARGE_CHANGED') {
+        fetchSalon(salon.id)
+          .then((fresh) => {
+            setSalon(fresh)
+            setError('The travel charge has changed. Check the new total and request again.')
+          })
+          .catch(() => {})
+      }
       if (e instanceof ApiError && e.code === 'SLOT_UNAVAILABLE') {
         setTime(null)
         slots.refetch()
@@ -133,6 +144,7 @@ export default function BookScreen({ route, navigation }) {
           </View>
         </>
       ) : null}
+      {mode === 'home' && salon.travel?.area ? <Text style={styles.muted}>Home visits in: {salon.travel.area}</Text> : null}
       {mode === 'home' ? (
         <TextInput value={address} onChangeText={setAddress} placeholder="Your full address" placeholderTextColor="#a8978a" accessibilityLabel="Your full address" multiline style={[styles.input, { minHeight: 72 }]} />
       ) : null}
@@ -166,8 +178,9 @@ export default function BookScreen({ route, navigation }) {
       <View style={styles.summary}>
         <Text style={styles.sumLine}>Services  {formatMoney(subtotal)}</Text>
         {offer ? <Text style={styles.sumLine}>Offer  −{formatMoney(offer.discount)}</Text> : null}
+        {travelCharge > 0 ? <Text style={styles.sumLine}>Travel charge  {formatMoney(travelCharge)}</Text> : null}
         <Text style={styles.sumTotal}>Total  {formatMoney(total)}</Text>
-        <Text style={styles.muted}>Pay at the salon. The price is confirmed by the server.</Text>
+        <Text style={styles.muted}>{mode === 'home' ? 'Pay at your home' : 'Pay at the salon'}. The price is confirmed by the server.</Text>
       </View>
 
       <ErrorBanner message={error} />

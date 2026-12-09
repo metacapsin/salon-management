@@ -73,7 +73,7 @@ export default function DashboardScreen({ navigation }) {
       <View style={styles.hero}>
         <View style={styles.heroRing} pointerEvents="none" />
         <View style={styles.heroMark}>
-          <BrandMark size={40} />
+          <BrandMark size={54} />
         </View>
         <Text style={styles.heroHello}>Hello, {user?.name?.split(' ')[0]}</Text>
         <Text style={styles.heroSalon} numberOfLines={2}>{activeSalon?.salonName}</Text>
@@ -92,7 +92,7 @@ export default function DashboardScreen({ navigation }) {
 
       {activeSalon?.salonStatus === 'suspended' ? (
         <Card style={styles.warning}>
-          <Text style={styles.warningText}>This salon is suspended. You can view data, but changes are not allowed.</Text>
+          <Text style={styles.warningText}>This {activeSalon.businessType === 'freelancer' ? 'business' : 'salon'} is suspended. You can view data, but changes are not allowed.</Text>
         </Card>
       ) : null}
 

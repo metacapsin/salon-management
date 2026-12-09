@@ -105,11 +105,11 @@ export default function CustomerLoginForm({ onDone, intro }) {
   return (
     <>
       <Typography variant="h4" component="h1" sx={{ fontFamily: 'var(--lp-heading)', fontWeight: 700, color: 'var(--lp-espresso)' }}>
-        {step === 'phone' ? 'Log in to Glamora' : step === 'otp' ? 'Enter the code' : 'One last thing'}
+        {step === 'phone' ? 'Log in to Glamaura' : step === 'otp' ? 'Enter the code' : 'One last thing'}
       </Typography>
       <Typography color="text.secondary" sx={{ mt: 0.5, mb: 3 }}>
-        {step === 'phone' && (intro ?? 'Log in with your mobile number to find and book salons near you.')}
-        {step === 'otp' && (sentTo ? `We emailed a 6 digit code to ${sentTo}. Check your inbox (and spam).` : `We sent a 6 digit code to +91 ${shownPhone}.`)}
+        {step === 'phone' && (intro ?? 'Enter your mobile number and email. We will email you a code to log in and book salons near you.')}
+        {step === 'otp' && (sentTo ? `We emailed a 6 digit code to ${sentTo} for +91 ${shownPhone}. Check your inbox (and spam).` : `We sent a 6 digit code to +91 ${shownPhone}.`)}
         {step === 'name' && 'Welcome! Tell us your name so the salon knows who is coming.'}
       </Typography>
 
@@ -139,7 +139,7 @@ export default function CustomerLoginForm({ onDone, intro }) {
             value={email}
             onChange={(e) => setEmail(e.target.value.trim().slice(0, 254))}
             error={Boolean(errors.email)}
-            helperText={errors.email ?? 'We will email you a one time code.'}
+            helperText={errors.email ?? 'The 6 digit code will be sent to this email.'}
             autoComplete="email"
           />
           <Button type="submit" variant="contained" size="large" disabled={busy} sx={{ py: 1.3, textTransform: 'none', fontWeight: 700 }}>

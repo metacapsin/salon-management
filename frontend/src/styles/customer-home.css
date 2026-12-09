@@ -1,0 +1,81 @@
+/* Customer page: photo-first, salon discovery. Sab class "ch-" se shuru. */
+.ch-hero { display: flex; align-items: flex-end; min-height: max(88svh, 600px); padding: 140px 0 64px; color: #fff; background-color: #2e1b0f; background-position: center 30%; background-size: cover; box-shadow: inset 0 -420px 260px -140px rgba(36, 21, 11, 0.92), inset 0 200px 160px -80px rgba(36, 21, 11, 0.55); }
+.ch-hero h1 { max-width: 760px; font-family: var(--lp-heading); font-size: clamp(2.4rem, 6vw, 4.4rem); line-height: 1.08; text-shadow: 0 2px 18px rgba(0, 0, 0, 0.45); }
+.ch-hero h1 em { display: block; color: #e6c767; }
+.ch-hero p:not(.lp-eyebrow) { max-width: 540px; margin-top: 14px; font-size: 1.1rem; text-shadow: 0 1px 10px rgba(0, 0, 0, 0.6); }
+.ch-search { display: flex; gap: 10px; max-width: 640px; margin-top: 28px; padding: 10px; border-radius: 18px; background: #fff; box-shadow: 0 24px 50px rgba(0, 0, 0, 0.35); }
+.ch-search__field { flex: 1; min-width: 0; align-self: center; }
+.ch-search .lp-btn { flex: none; gap: 8px; }
+
+.ch-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 24px; }
+.ch-head h2, .ch-why-title, .ch-profile h2, .ch-manage h2, .ch-flow h2, .ch-end h2 { font-family: var(--lp-heading); font-size: clamp(1.7rem, 3.2vw, 2.5rem); line-height: 1.2; }
+.ch-head a { font-weight: 600; color: #8a6a1f; }
+.ch-mosaic { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 210px; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.ch-mosaic li:nth-child(1) { grid-area: span 2 / span 2; }
+.ch-mosaic li:nth-child(2) { grid-row: span 2; }
+.ch-mosaic li:nth-child(6) { grid-column: span 2; }
+.ch-mosaic li:nth-child(5) { grid-column: span 2; }
+.ch-mosaic a { position: relative; display: block; height: 100%; overflow: hidden; border-radius: 16px; background: #4a2f1b; color: #fff; text-decoration: none; }
+.ch-mosaic img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s; }
+.ch-mosaic a:hover img, .ch-mosaic a:focus-visible img { transform: scale(1.05); }
+.ch-mosaic span { position: absolute; inset: auto 0 0 0; padding: 40px 16px 14px; background: linear-gradient(transparent, rgba(36, 21, 11, 0.9)); font-size: 0.85rem; }
+.ch-mosaic strong { display: block; font-family: var(--lp-heading); font-size: 1.35rem; }
+
+.ch-profile { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 64px; }
+.ch-card { max-width: 420px; margin: 0 auto; overflow: hidden; border-radius: 22px; background: #fff; box-shadow: 0 28px 56px rgba(46, 27, 15, 0.18); transform: rotate(-1.5deg); }
+.ch-card__cover { display: block; width: 100%; height: 230px; object-fit: cover; }
+.ch-card__body { padding: 18px 22px 6px; color: #2e1b0f; }
+.ch-card__title { display: flex; align-items: center; justify-content: space-between; font-family: var(--lp-heading); font-size: 1.4rem; }
+.ch-card__title span { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; background: #2e1b0f; color: #e6c767; font: 700 0.85rem var(--lp-body, sans-serif); }
+.ch-card ul { margin: 10px 0 0; padding: 0; list-style: none; }
+.ch-card li { display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; border-top: 1px dashed #e3d5c4; }
+.ch-card figcaption { padding: 8px 22px 14px; font-size: 0.75rem; color: #7a6a5c; }
+.ch-facts { margin: 22px 0 26px; }
+.ch-facts dt { padding-top: 14px; border-top: 1px solid #e3d5c4; font-weight: 700; color: #2e1b0f; }
+.ch-facts dd { margin: 4px 0 14px; color: var(--lp-muted); }
+
+.ch-flow { padding: 72px 0; background: #2e1b0f; color: #fff; }
+.ch-flow ol { display: grid; grid-template-columns: repeat(4, 1fr); margin: 36px 0 0; padding: 0; list-style: none; counter-reset: flow; }
+.ch-flow li { position: relative; counter-increment: flow; padding: 62px 24px 0 0; }
+.ch-flow li::before { content: counter(flow); position: absolute; top: 0; left: 0; z-index: 1; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: #e6c767; color: #2e1b0f; font-weight: 700; }
+.ch-flow li:not(:last-child)::after { content: ''; position: absolute; top: 20px; left: 42px; right: 0; height: 2px; background: rgba(230, 199, 103, 0.4); }
+.ch-flow h3 { margin-bottom: 6px; color: #e6c767; }
+.ch-flow p { color: #eaded0; }
+
+.ch-manage { display: grid; grid-template-columns: 1fr 1fr; background: #fff; }
+.ch-manage img { width: 100%; height: 100%; min-height: 320px; max-height: 480px; object-fit: cover; }
+.ch-manage__text { align-self: center; max-width: 520px; padding: 48px 56px; }
+.ch-manage__text > p:not(.lp-eyebrow) { margin: 14px 0 24px; color: var(--lp-muted); }
+
+.ch-why-title { margin-bottom: 28px; text-align: center; }
+.ch-why { display: grid; grid-template-columns: 1fr 1fr; gap: 26px 48px; max-width: 880px; margin: 0 auto; padding: 0; list-style: none; }
+.ch-why li { display: flex; gap: 14px; }
+.ch-why svg { flex: none; margin-top: 3px; color: #8a6a1f; }
+.ch-why p { color: var(--lp-muted); }
+
+.ch-end { padding: 72px 0; text-align: center; background: #e6c767; color: #2e1b0f; }
+.ch-end p { margin: 10px 0 24px; }
+.ch-end .lp-btn--gold, body .ch-end .lp-btn--gold { background: #2e1b0f; color: #fff; }
+.ch-end .lp-btn--glass, body .ch-end .lp-btn--glass { background: transparent; color: #2e1b0f; border-color: #2e1b0f; }
+
+@media (max-width: 900px) {
+  .ch-mosaic { grid-template-columns: 1fr 1fr; grid-auto-rows: 180px; }
+  .ch-mosaic li:nth-child(n) { grid-area: auto; }
+  .ch-mosaic li:nth-child(1) { grid-column: span 2; }
+  .ch-mosaic li:nth-child(6) { grid-column: span 2; }
+  .ch-profile, .ch-manage { grid-template-columns: 1fr; }
+  .ch-profile { gap: 40px; }
+  .ch-manage__text { padding: 40px 24px; }
+  /* Steps upar se neeche */
+  .ch-flow ol { grid-template-columns: 1fr; gap: 26px; }
+  .ch-flow li { min-height: 42px; padding: 0 0 0 62px; }
+  .ch-flow li:not(:last-child)::after { top: 42px; bottom: -26px; left: 20px; right: auto; width: 2px; height: auto; }
+}
+@media (max-width: 600px) {
+  .ch-hero { padding-bottom: 36px; }
+  .ch-search { flex-direction: column; }
+  .ch-search__field { align-self: stretch; }
+  .ch-search .lp-btn { justify-content: center; }
+  .ch-mosaic { grid-auto-rows: 150px; gap: 10px; }
+  .ch-why { grid-template-columns: 1fr; }
+}

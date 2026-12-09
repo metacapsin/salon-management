@@ -5,6 +5,14 @@ function addDays(day, n) {
   return new Date(Date.parse(`${day}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10)
 }
 
+// Salon ke timezone me us din ki shuruaat (UTC Date)
+function dayStart(day, tz) {
+  const utc = new Date(`${day}T00:00:00Z`)
+  const local = new Date(utc.toLocaleString('en-US', { timeZone: tz }))
+  const offsetMs = local.getTime() - new Date(utc.toLocaleString('en-US', { timeZone: 'UTC' })).getTime()
+  return new Date(utc.getTime() - offsetMs)
+}
+
 // cancelled > exhausted (sab sessions khatam) > expired (aaj expiry ke baad) > upcoming > active
 function packageStatus(cp, today) {
   if (cp.cancelled) return 'cancelled'
@@ -55,4 +63,4 @@ function presentCustomerPackage(cp, today) {
   }
 }
 
-module.exports = { todayIn, addDays, packageStatus, presentPackage, presentCustomerPackage }
+module.exports = { todayIn, addDays, dayStart, packageStatus, presentPackage, presentCustomerPackage }

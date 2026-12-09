@@ -38,7 +38,7 @@ test('/me/memberships: lists only my active salons with my role; others never ap
   const mgr = (await h.request(h.app).get(api('/me/memberships')).set(h.bearer(manager.token))).body.data.memberships
   assert.deepEqual(mgr.map((m) => [String(m.salonId), m.role]), [[String(a.salonId), 'manager']])
   assert.ok(!JSON.stringify(mgr).includes(String(b.salonId)))
-  assert.deepEqual(Object.keys(mgr[0]).sort(), ['role', 'salonId', 'salonName', 'slug', 'salonStatus'].sort()) // andar ki cheezein leak nahi
+  assert.deepEqual(Object.keys(mgr[0]).sort(), ['role', 'salonId', 'salonName', 'slug', 'salonStatus', 'businessType'].sort()) // andar ki cheezein leak nahi
 
   // ek hi user ke do salon -> dono dikhte hain
   const second = await h.createSalon(a.token, { name: 'Second Salon', slug: 'mm-salon-a2' })

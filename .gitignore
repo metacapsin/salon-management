@@ -11,3 +11,6 @@ dist/
 .git-nested-backup/
 backend/uploads/
 *.err
+# APK files are hosted on the server, never committed
+*.apk
+*.aab

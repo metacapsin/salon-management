@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { CONTACT, MENU } from '../../components/site/siteLinks'
 import { LEGAL_PAGES } from '../../data/legalContent'
+import Icon from '../../components/Icon'
 import Logo from './Logo'
 
 const ACCOUNT = {
@@ -55,27 +56,38 @@ export default function LandingFooter({ variant = 'home' }) {
         <div className="lp-footer__brand">
           <Logo />
           <p>{variant === 'customer' ? 'Find a salon you like and book your visit online.' : 'Calm, simple software for independent salons and beauty parlours.'}</p>
-          <address className="lp-footer__contact">
-            <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
-            <a href={CONTACT.phoneHref}>{CONTACT.phone}</a>
-            <span>{CONTACT.city}</span>
-          </address>
         </div>
         {column('Explore', MENU[variant])}
         {column('Account', ACCOUNT[variant])}
         {column('Help', HELP[variant])}
+          <div className="lp-footer__contactcol">
+          <h3>Contact</h3>
+          <address className="lp-footer__contact">
+            <a href={`mailto:${CONTACT.email}`}>
+              <Icon name="mail" size={16} /> {CONTACT.email}
+            </a>
+            <a href={CONTACT.phoneHref}>
+              <Icon name="phone" size={16} /> {CONTACT.phone}
+            </a>
+            <a href={CONTACT.instagramHref} target="_blank" rel="noopener noreferrer" aria-label={`Instagram: ${CONTACT.instagram}`}>
+              <Icon name="instagram" size={16} /> {CONTACT.instagram}
+            </a>
+            <span>
+              <Icon name="pin" size={16} /> {CONTACT.city}
+            </span>
+          </address>
+        </div>
       </div>
 
-      <nav className="lp-container lp-footer__legal" aria-label="Legal">
-        {LEGAL_PAGES.map((page) => (
-          <Link key={page.path} to={page.path}>
-            {page.title}
-          </Link>
-        ))}
-      </nav>
-
       <div className="lp-container lp-footer__bottom">
-        <p>© {year} Glamora. All rights reserved.</p>
+        <p>© {year} Glamaura. All rights reserved.</p>
+        <nav className="lp-footer__legal" aria-label="Legal">
+          {LEGAL_PAGES.map((page) => (
+            <Link key={page.path} to={page.path}>
+              {page.title}
+            </Link>
+          ))}
+        </nav>
         <button type="button" className="lp-footer__top" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
           Back to top ↑
         </button>

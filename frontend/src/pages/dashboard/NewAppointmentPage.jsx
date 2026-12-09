@@ -251,26 +251,32 @@ export default function NewAppointmentPage() {
             </div>
           </div>
 
-          {canHome && (
-            <div className={cls('mode')}>
-              <label htmlFor="appt-mode">Where</label>
-              <SelectBox id="appt-mode" value={mode} onChange={(e) => setField('mode', e.target.value)} options={[...(canSalon ? [{ value: 'salon', label: 'At our place' }] : []), { value: 'home', label: "At the customer's home" }]} />
-              {errors.mode && <p className="gl-field__error">{errors.mode}</p>}
-            </div>
-          )}
-          {mode === 'home' && (
+          {(canHome || mode === 'home') && (
             <>
-              <div className={cls('address')}>
-                <label htmlFor="appt-address">Customer address</label>
-                <textarea id="appt-address" className="gl-input gl-textarea" rows={2} maxLength={300} value={values.address} onChange={(e) => setField('address', e.target.value)} />
-                {errors.address && <p className="gl-field__error">{errors.address}</p>}
+              <div className={`gl-form__row${mode === 'home' ? ' gl-form__row--address' : ''}`}>
+                {canHome && (
+                  <div className={cls('mode')}>
+                    <label htmlFor="appt-mode">Where</label>
+                    <SelectBox id="appt-mode" value={mode} onChange={(e) => setField('mode', e.target.value)} options={[...(canSalon ? [{ value: 'salon', label: 'At our place' }] : []), { value: 'home', label: "At the customer's home" }]} />
+                    {errors.mode && <p className="gl-field__error">{errors.mode}</p>}
+                  </div>
+                )}
+                {mode === 'home' && (
+                  <>
+                <div className={cls('address')}>
+                  <label htmlFor="appt-address">Customer address</label>
+                  <textarea id="appt-address" className="gl-input gl-textarea gl-textarea--address" rows={2} maxLength={300} value={values.address} onChange={(e) => setField('address', e.target.value)} />
+                  {errors.address && <p className="gl-field__error">{errors.address}</p>}
+                </div>
+                <div className={cls('pincode')}>
+                  <label htmlFor="appt-pincode">PIN code (optional)</label>
+                  <input id="appt-pincode" className="gl-input" inputMode="numeric" maxLength={6} value={values.pincode} onChange={(e) => setField('pincode', e.target.value.replace(/\D/g, ''))} />
+                  {errors.pincode && <p className="gl-field__error">{errors.pincode}</p>}
+                </div>
+                  </>
+                )}
               </div>
-              <div className={cls('pincode')}>
-                <label htmlFor="appt-pincode">PIN code (optional)</label>
-                <input id="appt-pincode" className="gl-input" inputMode="numeric" maxLength={6} value={values.pincode} onChange={(e) => setField('pincode', e.target.value)} />
-                {errors.pincode && <p className="gl-field__error">{errors.pincode}</p>}
-                {travelCharge > 0 && <p className="gl-field__hint">Travel charge ₹{travelCharge} will be added.</p>}
-              </div>
+              {mode === 'home' && travelCharge > 0 && <p className="gl-field__hint">Travel charge ₹{travelCharge} will be added.</p>}
             </>
           )}
 

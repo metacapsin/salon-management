@@ -26,4 +26,9 @@ export const tabOptions = {
 }
 
 // Tab icon: pass the outline name ('home-outline'); the focused tab shows the filled one.
-export const tabIcon = (name) => ({ color, size, focused }) => <Ionicons name={focused ? name.replace('-outline', '') : name} size={size} color={color} />
+export const tabIcon = (name) => {
+  function TabIcon({ color, size, focused }) {
+    return <Ionicons name={focused ? name.replace('-outline', '') : name} size={size} color={color} />
+  }
+  return TabIcon
+}

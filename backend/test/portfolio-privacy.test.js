@@ -70,4 +70,7 @@ test('a normal salon still shows its full address and map', async () => {
   const pub = (await h.request(h.app).get(api(`/public/salons/${s.salonId}`))).body.data.salon
   assert.match(pub.address, /12 Secret Lane/)
   assert.equal(pub.location.lat, 26.912345)
+  // salon par portfolio data ho tab bhi customer ko nahi dikhta
+  await h.models.Salon.updateOne({ _id: s.salonId }, { portfolio: [{ url: '/uploads/portfolio/x.jpg' }] })
+  assert.deepEqual((await h.request(h.app).get(api(`/public/salons/${s.salonId}`))).body.data.salon.portfolio, [])
 })

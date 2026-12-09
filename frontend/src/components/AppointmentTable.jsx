@@ -11,7 +11,7 @@ function dayLabel(date) {
 // Aane wali appointments ki table.
 // Props: items (list), searchText (abhi kya dhoondha gaya), onClearSearch (search hatane ka function), action (khaali haal me dikhne wala button).
 // Bade screen par asli <table>; chhote screen par CSS isi ko cards me badal deti hai (data-label se naam dikhta hai).
-export default function AppointmentTable({ items, searchText, onClearSearch, action }) {
+export default function AppointmentTable({ items, searchText, onClearSearch, action, hideStaff }) {
   if (items.length === 0) {
     return searchText ? (
       <EmptyState icon="search" title="No matching appointments" text={`Nothing matches "${searchText}". Try a customer name, service or staff member.`}>
@@ -34,7 +34,7 @@ export default function AppointmentTable({ items, searchText, onClearSearch, act
             <th scope="col">Time</th>
             <th scope="col">Customer</th>
             <th scope="col">Service</th>
-            <th scope="col">Staff</th>
+            {!hideStaff && <th scope="col">Staff</th>}
             <th scope="col">Status</th>
           </tr>
         </thead>
@@ -55,7 +55,7 @@ export default function AppointmentTable({ items, searchText, onClearSearch, act
                 </span>
               </td>
               <td data-label="Service">{item.service}</td>
-              <td data-label="Staff">{item.staff}</td>
+              {!hideStaff && <td data-label="Staff">{item.staff}</td>}
               <td data-label="Status">
                 <StatusBadge status={item.status} />
               </td>

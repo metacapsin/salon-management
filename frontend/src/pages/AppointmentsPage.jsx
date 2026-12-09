@@ -8,6 +8,7 @@ import { friendlyError } from '../api/client'
 import { getBookingBenefits, listBookings, setBookingStatus } from '../api/salonApi'
 import { useAuth } from '../auth/AuthContext'
 import { roleCan } from '../auth/permissions'
+import useIsFreelancer from '../auth/useIsFreelancer'
 import QueryState from '../components/QueryState'
 import { formatDuration } from '../utils/duration'
 import BenefitsDialog from '../features/appointments/BenefitsDialog'
@@ -48,6 +49,7 @@ const formatDate = (date) => new Date(`${date}T00:00:00`).toLocaleDateString('en
 // Customers ki aayi hui appointments. Owner, manager aur receptionist confirm ya cancel kar sakte hain.
 export default function AppointmentsPage() {
   const { role, activeSalonId } = useAuth()
+  const isFreelancer = useIsFreelancer()
   const queryClient = useQueryClient()
   const canWrite = roleCan(role, 'appointments.write')
   const [status, setStatus] = useState('pending')
@@ -192,10 +194,16 @@ export default function AppointmentsPage() {
                           <PhoneIcon sx={{ fontSize: 13 }} />
                           {b.customerPhone}
                         </Link>
-                        {b.mode === 'home' && (
+                        {b.mode === 'home' ? (
                           <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
-                            🏠 {b.address}{b.pincode ? ` - ${b.pincode}` : ''}{b.travelCharge > 0 ? ` · travel ${formatMoney(b.travelCharge)}` : ''}
+                            🏠 {isFreelancer ? 'Go to: ' : ''}{b.address}{b.pincode ? ` - ${b.pincode}` : ''}{b.travelCharge > 0 ? ` · travel ${formatMoney(b.travelCharge)}` : ''}
                           </Typography>
+                        ) : (
+                          isFreelancer && (
+                            <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
+                              📍 At your place
+                            </Typography>
+                          )
                         )}
                         {b.note && (
                           <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>

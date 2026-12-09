@@ -65,7 +65,7 @@ export default function BookingLinkCard() {
         <div className="gl-booklink__qr">
           <img src={qr} width="180" height="180" alt={`QR code for the booking page of ${salon.name}`} />
           <div>
-            <p>Print it for your salon. Customers scan to open your booking page.</p>
+            <p>Print it for your {salon.businessType === 'freelancer' ? 'business' : 'salon'}. Customers scan to open your booking page.</p>
             <a className="gl-btn gl-btn--ghost" href={qr} download="salon-booking-qr.png">
               Download QR (PNG)
             </a>

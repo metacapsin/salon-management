@@ -28,6 +28,7 @@ const CAPABILITIES = {
   'billing.write': ['owner', 'manager', 'receptionist'],
   'billing.refund': ['owner', 'manager'],
   'billing.void': ['owner'],
+  'earnings.read': ['owner', 'manager'],
   'staff.read': ['owner', 'manager', 'receptionist'],
   'staff.write': ['owner', 'manager'],
 }

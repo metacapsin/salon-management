@@ -87,7 +87,18 @@ export async function updateOffer(id, body) {
   return data.offer
 }
 
+// Freelance artist's earnings (owner / manager). -> { today, week, month, pending }
+export async function fetchEarnings() {
+  const { data } = await request('/earnings')
+  return data
+}
+
 // ---------- Salon settings (read: owner/manager, write: owner) ----------
+// Portfolio (work photos). The photo goes as the raw file.
+export const uploadPortfolioPhoto = (file) => request('/salons/current/portfolio', { method: 'POST', body: file })
+export const savePortfolioCaption = (body) => request('/salons/current/portfolio', { method: 'PATCH', body })
+export const removePortfolioPhoto = (url) => request('/salons/current/portfolio', { method: 'DELETE', body: { url } })
+
 // Other roles get only a short summary here (no hours, no address).
 export async function fetchSalonSettings() {
   const { data } = await request('/salons/current')
@@ -114,4 +125,54 @@ export async function replyToReview(id, text) {
 export async function removeReviewReply(id) {
   const { data } = await request(`/reviews/${id}/reply`, { method: 'DELETE' })
   return data.review
+}
+
+// Team & roles (same server routes as the website). Reading needs users.read; invite / change / cancel need users.manage (owner only).
+export async function fetchTeam() {
+  const { data } = await request('/users?page=1&pageSize=50')
+  return data.members
+}
+
+export async function fetchInvitations() {
+  const { data } = await request('/users/invitations?page=1&pageSize=50')
+  return data.invitations
+}
+
+// The server emails a one-time link that expires in 48 hours.
+export async function inviteMember({ email, role }) {
+  await request('/users/invitations', { method: 'POST', body: { email, role } })
+}
+
+export async function revokeInvitation(id) {
+  await request(`/users/invitations/${id}`, { method: 'DELETE' })
+}
+
+// body: { role } or { active }. The server refuses to leave a salon without an active owner (code LAST_OWNER).
+export async function updateMember(userId, body) {
+  await request(`/users/${userId}`, { method: 'PATCH', body })
+}
+
+// Audit history of the active salon, newest first. Read only; needs audit.read (owner, manager).
+export async function fetchSalonAudit({ page = 1, pageSize = 20 }) {
+  const { data, meta } = await request(`/audit-events?page=${page}&pageSize=${pageSize}`)
+  return { items: data.events, meta }
+}
+
+// A signed-in owner with no salon yet creates one (same route as the website's onboarding). Not tied to a salon, so no X-Salon-Id.
+export async function createSalon(body) {
+  const { data } = await request('/salons', { method: 'POST', body, salon: false })
+  return data.salon
+}
+
+// The signed-in user and the salons they belong to (used to refresh the list after creating a salon).
+export async function fetchMe() {
+  const { data } = await request('/me', { salon: false })
+  return data
+}
+
+// Opening hours and holidays of the active salon (Owner only). Replaces both lists:
+// body = { weeklyHours: { mon: [{ start: '10:00', end: '20:00' }], ... }, holidays: [{ date: 'YYYY-MM-DD', name }] }.
+export async function saveHours(body) {
+  const { data } = await request('/salons/current/hours', { method: 'PUT', body })
+  return data
 }

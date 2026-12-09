@@ -197,7 +197,7 @@ export const inviteSchema = z.object({
   role: z.enum(['manager', 'receptionist']),
 })
 
-// "Glamora Demo!" -> "glamora-demo"
+// "Glamaura Demo!" -> "glamora-demo"
 export function slugify(text) {
   return text
     .toLowerCase()

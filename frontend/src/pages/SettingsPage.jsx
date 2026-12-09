@@ -104,6 +104,12 @@ export default function SettingsPage() {
     await queryClient.invalidateQueries({ queryKey })
   }
 
+  // Portfolio sirf akele professional (home studio / freelancer) ke liye; normal salon ko Salon gallery milti he
+  const solo = ['home_studio', 'freelancer'].includes(query.data?.salon?.businessType)
+  // Freelancer ko "salon" ki jagah "business" likha dikhta he
+  const freelancer = query.data?.salon?.businessType === 'freelancer'
+  const word = (text) => (freelancer ? text.replaceAll('Salon', 'Business').replaceAll('salon', 'business') : text)
+  const sections = SECTIONS.filter((s) => s.id !== 'portfolio' || solo).map((s) => ({ ...s, label: word(s.label), text: word(s.text) }))
   const show = (id) => ({ display: current === id ? 'block' : 'none' })
   const blockers = publishBlockers.length > 0 ? publishBlockers : (query.data?.publishBlockers ?? [])
 
@@ -120,7 +126,7 @@ export default function SettingsPage() {
             {/* Mobile / tablet: upar scroll hone wale tabs */}
             <Paper sx={{ display: { xs: 'block', md: 'none' }, borderRadius: 3, border: '1px solid #eadfd3', overflow: 'hidden' }}>
               <Tabs value={current} onChange={(_, value) => setCurrent(value)} variant="scrollable" scrollButtons="auto" aria-label="Settings sections" sx={{ minHeight: 44, '& .MuiTab-root': { minHeight: 44, textTransform: 'none', fontWeight: 600 }, '& .MuiTabs-indicator': { bgcolor: '#e6c767' } }}>
-                {SECTIONS.map((s) => (
+                {sections.map((s) => (
                   <Tab key={s.id} value={s.id} label={s.label} />
                 ))}
               </Tabs>
@@ -128,7 +134,7 @@ export default function SettingsPage() {
 
             {/* Desktop: left menu */}
             <Paper component="nav" aria-label="Settings sections" sx={{ display: { xs: 'none', md: 'grid' }, gap: 0.5, p: 1, position: 'sticky', top: 16, borderRadius: 3, border: '1px solid #eadfd3', boxShadow: '0 1px 6px rgba(46, 27, 15, 0.06)' }}>
-              {SECTIONS.map((s) => {
+              {sections.map((s) => {
                 const Icon = s.icon
                 const active = s.id === current
                 return (
@@ -174,11 +180,13 @@ export default function SettingsPage() {
                 </SectionCard>
               </Box>
 
-              <Box sx={show('portfolio')}>
-                <SectionCard>
-                  <Portfolio photos={query.data.salon.portfolio ?? []} readOnly={readOnly} onChanged={() => queryClient.invalidateQueries({ queryKey })} />
-                </SectionCard>
-              </Box>
+              {solo && (
+                <Box sx={show('portfolio')}>
+                  <SectionCard>
+                    <Portfolio photos={query.data.salon.portfolio ?? []} readOnly={readOnly} onChanged={() => queryClient.invalidateQueries({ queryKey })} />
+                  </SectionCard>
+                </Box>
+              )}
 
               <Box sx={show('services')}>
                 <SectionCard>
@@ -238,7 +246,7 @@ export default function SettingsPage() {
                   )}
                   <Divider sx={{ my: 2 }} />
                   <Typography variant="body2" color="text.secondary">
-                    When published, your salon shows up for customers in Explore and they can book online. Publishing needs opening hours and at least one active service.
+                    When published, your {freelancer ? 'business' : 'salon'} shows up for customers in Explore and they can book online. Publishing needs opening hours and at least one active service.
                   </Typography>
                 </Paper>
               </Box>

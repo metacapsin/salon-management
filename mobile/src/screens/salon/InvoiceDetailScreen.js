@@ -105,7 +105,7 @@ function VoidForm({ invoice, onDone }) {
   return (
     <Card>
       <Text style={styles.formTitle}>Cancel this bill?</Text>
-      <Text style={styles.muted}>The bill stays in your list marked "void" and cannot be used again. A used package session is not given back.</Text>
+      <Text style={styles.muted}>The bill stays in your list marked &quot;void&quot; and cannot be used again. A used package session is not given back.</Text>
       {error ? <Text style={styles.banner}>{error}</Text> : null}
       <TextField label="Reason (required)" value={note} onChangeText={setNote} maxLength={300} />
       <Button

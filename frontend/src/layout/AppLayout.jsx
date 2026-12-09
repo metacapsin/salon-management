@@ -78,7 +78,7 @@ export default function AppLayout() {
   const drawer = (
     <Box sx={{ width: DRAWER_WIDTH, display: 'flex', flexDirection: 'column', height: '100%', bgcolor: COLORS.espresso, color: SIDEBAR_TEXT }}>
       <Box sx={{ px: 3, pt: 3, pb: 2 }}>
-        <Box component="img" src="/brand/glamora-logo-primary-on-dark.svg" alt="Glamora" sx={{ display: 'block', width: '100%', maxWidth: 220, height: 'auto', mx: 'auto' }} />
+        <Box component="img" src="/brand/glamora-logo-primary-on-dark.svg" alt="Glamaura" sx={{ display: 'block', width: '100%', maxWidth: 210, height: 'auto', mx: 'auto' }} />
         <Typography variant="caption" sx={{ color: 'rgba(233,220,205,0.7)', letterSpacing: '0.08em' }}>
           SALON &amp; BEAUTY PARLOUR
         </Typography>
@@ -166,7 +166,7 @@ export default function AppLayout() {
           <IconButton edge="start" color="inherit" aria-label="Open menu" onClick={() => setOpen(true)}>
             <MenuIcon />
           </IconButton>
-          <Box component="img" src="/brand/glamora-logo-horizontal-on-dark.svg" alt="Glamora" sx={{ ml: 1, height: 34, width: 'auto' }} />
+          <Box component="img" src="/brand/glamora-logo-horizontal-on-dark.svg" alt="Glamaura" sx={{ ml: 1, height: 52, width: 'auto' }} />
           <Typography variant="body2" sx={{ ml: 'auto', color: SIDEBAR_TEXT }} noWrap>
             {activeSalon?.salonName}
           </Typography>

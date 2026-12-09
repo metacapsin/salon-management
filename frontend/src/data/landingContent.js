@@ -31,7 +31,7 @@ export const features = [
     id: 'appointments',
     icon: 'calendar',
     title: 'Appointment management',
-    text: 'Book walk-ins and phone bookings in seconds. Glamora checks staff timings and free slots, so two clients do not land on the same chair time.',
+    text: 'Book walk-ins and phone bookings in seconds. Glamaura checks staff timings and free slots, so two clients do not land on the same chair time.',
     points: ['Online and walk-in bookings', 'No double booking', 'Confirm, complete or cancel'],
   },
   {
@@ -45,7 +45,7 @@ export const features = [
     id: 'staff',
     icon: 'clock',
     title: 'Staff scheduling',
-    text: 'Set each person’s working hours once. Glamora only offers slots when the chosen person is actually free.',
+    text: 'Set each person’s working hours once. Glamaura only offers slots when the chosen person is actually free.',
     points: ['Weekly working hours and breaks', 'Services for each person', 'Roles for your team'],
   },
   {
@@ -100,7 +100,7 @@ export const benefits = [
   { icon: 'trending', title: 'Numbers you can trust', text: 'See daily collections and pending payments without adding anything up by hand.' },
   { icon: 'users', title: 'Clients who return', text: 'Packages, memberships and customer history make it easy to look after regulars.' },
   { icon: 'rupee', title: 'Made for India', text: 'Prices in rupees and payments recorded the way your clients actually pay: cash, UPI or card.' },
-  { icon: 'sparkle', title: 'Works on your phone', text: 'Open Glamora in a browser on any phone. There is no app to install.' },
+  { icon: 'sparkle', title: 'Works on your phone', text: 'Open Glamaura in a browser on any phone. There is no app to install.' },
 ]
 
 export const aboutFacts = [

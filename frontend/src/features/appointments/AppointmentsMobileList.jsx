@@ -2,12 +2,14 @@ import { useState } from 'react'
 import { Box, IconButton, Menu, MenuItem, Paper, Typography } from '@mui/material'
 import MoreVertIcon from '@mui/icons-material/MoreVert'
 import { formatMoney } from '../../utils/formatMoney'
+import useIsFreelancer from '../../auth/useIsFreelancer'
 
 // Mobile par appointments ki compact list: har appointment ek chhoti row, 3-dot menu me actions.
 // Data aur actions parent (AppointmentsPage) se aate hain; yahan koi business logic nahi.
 const shortDate = (date) => new Date(`${date}T00:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })
 
 export default function AppointmentsMobileList({ bookings, statusStyle, actions, canWrite, canBenefits, busy, onChange, onBenefits }) {
+  const isFreelancer = useIsFreelancer()
   const [menu, setMenu] = useState(null) // { anchor, booking }
   const close = () => setMenu(null)
   const b = menu?.booking
@@ -17,7 +19,9 @@ export default function AppointmentsMobileList({ bookings, statusStyle, actions,
       {bookings.map((item) => {
         const st = statusStyle[item.status]
         const sub = [item.services.map((s) => s.name).join(', '), item.staffName].filter(Boolean).join(' · ')
-        const extra = [item.mode === 'home' && item.address ? `🏠 ${item.address}${item.pincode ? ` - ${item.pincode}` : ''}${item.travelCharge > 0 ? ` · travel ${formatMoney(item.travelCharge)}` : ''}` : '', item.note ? `Note: ${item.note}` : '', item.membership ? `⭐ −${formatMoney(item.membership.discount)}` : '', item.offer ? `🏷️ −${formatMoney(item.offer.discount)}` : ''].filter(Boolean).join(' · ')
+        const homePlace = item.mode === 'home' && item.address ? `🏠 ${isFreelancer ? 'Go to: ' : ''}${item.address}${item.pincode ? ` - ${item.pincode}` : ''}${item.travelCharge > 0 ? ` · travel ${formatMoney(item.travelCharge)}` : ''}` : ''
+        const place = homePlace || (item.mode !== 'home' && isFreelancer ? '📍 At your place' : '')
+        const extra = [place,item.note ? `Note: ${item.note}` : '', item.membership ? `⭐ −${formatMoney(item.membership.discount)}` : '', item.offer ? `🏷️ −${formatMoney(item.offer.discount)}` : ''].filter(Boolean).join(' · ')
         return (
           <Box component="li" key={item.id} sx={{ display: 'flex', alignItems: 'center', gap: 1, pl: 1.25, pr: 0.25, py: 0.75, borderBottom: '1px solid', borderColor: 'divider', '&:last-of-type': { borderBottom: 0 } }}>
             <Box sx={{ width: 46, flex: 'none', textAlign: 'center', lineHeight: 1.15, py: 0.5, borderRadius: '8px', background: 'linear-gradient(180deg,#f3e7c9,#fbf3de)', border: '1px solid #ead9a8' }}>

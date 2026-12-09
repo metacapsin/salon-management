@@ -472,6 +472,11 @@
   background: var(--lp-beige);
   color: var(--lp-brown);
 }
+.ex-chip--type {
+  background: var(--lp-espresso);
+  color: #fff;
+  font-weight: 600;
+}
 .ex-chip--gold {
   background: var(--lp-gold-soft);
   color: var(--lp-gold-deep);
@@ -643,11 +648,20 @@
 /* ---------- customer login page ---------- */
 .ex-login {
   min-height: 100vh;
+  min-height: 100dvh;
 }
 .ex-login__main {
   display: grid;
   place-items: center;
-  padding: 48px 16px 64px;
+  padding: 8px 16px 24px;
+}
+/* Bade screen par page apni jagah ruke (scroll na ho); chhote screen par zarurat ho to hi scroll */
+@media (min-height: 760px) {
+  .ex-login {
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+  }
 }
 /* header me customer ka naam aur logout */
 .ex-header__user {

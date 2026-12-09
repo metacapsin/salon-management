@@ -31,6 +31,7 @@ const cleanAddr = (v) => v.replace(/\s+/g, ' ').trim()
 
 export default function SettingsFormScreen({ navigation, route }) {
   const salon = route.params.salon
+  const word = salon.businessType === 'freelancer' ? 'Business' : 'Salon'
   const { activeSalonId } = useAuth()
   const queryClient = useQueryClient()
   const a = salon.address ?? {}
@@ -64,7 +65,7 @@ export default function SettingsFormScreen({ navigation, route }) {
   function submit() {
     setFormError('')
     const found = {}
-    if (name.trim().length < 2) found.name = 'Salon name must be at least 2 characters.'
+    if (name.trim().length < 2) found.name = `${word} name must be at least 2 characters.`
     if (nameError(ownerName)) found.ownerName = nameError(ownerName)
     if (phoneError(phone, { required: false })) found.phone = phoneError(phone, { required: false })
     for (const [key, value, max] of [['address.line1', line1, 200], ['address.area', area, 100], ['address.city', city, 100], ['address.state', state, 100]]) {
@@ -89,7 +90,7 @@ export default function SettingsFormScreen({ navigation, route }) {
     <Screen>
       <Card>
         {formError ? <Text style={styles.banner}>{formError}</Text> : null}
-        <TextField label="Salon name" value={name} onChangeText={setName} error={errors.name} maxLength={100} />
+        <TextField label={`${word} name`} value={name} onChangeText={setName} error={errors.name} maxLength={100} />
         <TextField label="Owner name" value={ownerName} onChangeText={setOwnerName} error={errors.ownerName} maxLength={35} />
         <TextField label="Phone" value={phone} onChangeText={(v) => setPhone(cleanPhoneInput(v))} error={errors.phone} keyboardType="phone-pad" maxLength={PHONE_INPUT_MAX_LENGTH} />
         <TextField label="About" value={about} onChangeText={setAbout} error={errors.about} multiline maxLength={500} style={styles.multiline} />

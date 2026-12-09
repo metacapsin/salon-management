@@ -1,7 +1,8 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
+import { BUSINESS_BADGE } from '../../utils/businessBadge'
 import PhotoGallery from '../../components/PhotoGallery'
-import { COLORS, FONT, RADIUS, SOFT_SHADOW } from '../../config/theme'
+import { COLORS, FONT, RADIUS } from '../../config/theme'
 import { formatMoney } from '../../utils/formatMoney'
 
 // One salon in a list: photo (or a monogram), rating, offer, name, place and distance, a few service tags, starting price.
@@ -27,6 +28,7 @@ export default function SalonCard({ salon, onPress }) {
 
       <View style={styles.body}>
         <Text style={styles.name} numberOfLines={1}>{salon.name}</Text>
+        {BUSINESS_BADGE[salon.businessType] ? <Text style={styles.type}>{BUSINESS_BADGE[salon.businessType]}</Text> : null}
         {place ? (
           <View style={styles.row}>
             <Ionicons name="location-outline" size={14} color={COLORS.muted} />
@@ -66,6 +68,7 @@ const styles = StyleSheet.create({
   offerText: { color: COLORS.espresso, fontWeight: '800', fontSize: 12 },
   body: { padding: 14 },
   name: { fontSize: 20, fontWeight: '700', color: COLORS.espresso, fontFamily: FONT.heading },
+  type: { alignSelf: 'flex-start', marginTop: 6, backgroundColor: COLORS.gold, borderRadius: RADIUS.pill, paddingHorizontal: 10, paddingVertical: 3, overflow: 'hidden', fontSize: 12, fontWeight: '700', color: COLORS.espresso },
   row: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 },
   place: { flex: 1, fontSize: 13, color: COLORS.muted },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 10 },

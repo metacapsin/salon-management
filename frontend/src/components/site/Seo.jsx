@@ -4,7 +4,7 @@ import { LEGAL_PAGES } from '../../data/legalContent'
 
 const SITE = 'https://glamorahq.com'
 const DEFAULT = {
-  title: 'Glamora | Salon Booking & Management Software',
+  title: 'Glamaura | Salon Booking & Management Software',
   description: 'Customers find a salon and book a time online. Salon owners manage bookings, staff, billing and memberships in one place.',
 }
 
@@ -12,18 +12,18 @@ const DEFAULT = {
 const PAGES = {
   '/': DEFAULT,
   '/for-customers': {
-    title: 'Book a Salon Appointment Online | Glamora',
+    title: 'Book a Salon Appointment Online | Glamaura',
     description: 'Discover salons near you, compare services and prices in ₹, and book your visit online.',
   },
   '/for-customers/salons': {
-    title: 'Find Salons Near You | Glamora',
+    title: 'Find Salons Near You | Glamaura',
     description: 'Search salons by city or area, see services, offers and reviews, and pick a time that suits you.',
   },
   '/owners': {
-    title: 'Salon Management Software for Owners | Glamora',
+    title: 'Salon Management Software for Owners | Glamaura',
     description: 'Manage appointments, customers, staff, billing, packages and memberships for your salon or beauty parlour.',
   },
-  ...Object.fromEntries(LEGAL_PAGES.map((page) => [page.path, { title: `${page.title} | Glamora`, description: page.summary }])),
+  ...Object.fromEntries(LEGAL_PAGES.map((page) => [page.path, { title: `${page.title} | Glamaura`, description: page.summary }])),
 }
 
 function setTag(selector, attribute, value) {

@@ -1,0 +1,89 @@
+/* Salon owner page: business software jaisa. Seedhe kinare, grid, asli app screens. Sab class "ow-" se shuru. */
+.ow-hero { padding: 72px 0 80px; color: #fff; background-color: #2e1b0f; background-image: linear-gradient(rgba(230, 199, 103, 0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(230, 199, 103, 0.07) 1px, transparent 1px); background-size: 44px 44px; }
+.ow-hero__grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; gap: 48px; }
+.ow-hero h1 { font-family: var(--lp-heading); font-size: clamp(2.1rem, 4vw, 3.3rem); line-height: 1.14; }
+.ow-hero h1 em { color: #e6c767; }
+.ow-hero p:not(.ow-tag) { margin-top: 18px; color: #eaded0; font-size: 1.05rem; }
+.ow-hero__buttons { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+.ow-hero .lp-btn, .ow-end .lp-btn { border-radius: 10px; }
+.ow-tag { margin-bottom: 12px; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: #e6c767; }
+.ow-tag--dark { color: #8a6a1f; }
+
+.ow-window { overflow: hidden; border: 1px solid rgba(230, 199, 103, 0.35); border-radius: 12px; background: #fff; box-shadow: 0 30px 60px rgba(0, 0, 0, 0.3); }
+.ow-window__bar { display: flex; gap: 6px; padding: 10px 12px; background: #f1e8dc; }
+.ow-window__bar i { width: 9px; height: 9px; border-radius: 50%; background: #cbb79c; }
+.ow-window img { display: block; width: 100%; height: auto; }
+
+.ow-types { padding: 18px 0; background: #e6c767; color: #2e1b0f; }
+.ow-types .lp-container { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; }
+.ow-types span { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; }
+.ow-types ul { display: flex; flex-wrap: wrap; gap: 6px 36px; margin: 0; padding: 0; list-style: none; font-family: var(--lp-heading); font-weight: 700; }
+
+.ow-section { padding: 72px 0; background: #fff; color: #2e1b0f; }
+.ow-section--tint { background: #f6efe5; }
+.ow-section--dark { background: #2e1b0f; color: #fff; }
+.ow-head { max-width: 640px; margin-bottom: 34px; }
+.ow-head h2, .ow-how h2, .ow-end h2 { font-family: var(--lp-heading); font-size: clamp(1.7rem, 3vw, 2.35rem); line-height: 1.2; }
+
+.ow-table { width: 100%; border-collapse: collapse; text-align: left; }
+.ow-table th, .ow-table td { width: 50%; padding: 16px 20px; border-bottom: 1px solid #e8dccb; text-align: left; vertical-align: top; }
+.ow-table th { font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; }
+.ow-table td:first-child { color: #7a6a5c; }
+.ow-table th + th, .ow-table td + td { background: #fbf4e1; }
+.ow-table td svg { margin-right: 6px; vertical-align: -3px; color: #8a6a1f; }
+
+.ow-modules { display: grid; grid-template-columns: 270px minmax(0, 1fr); overflow: hidden; border: 1px solid #e3d5c4; border-radius: 14px; background: #fff; }
+.ow-modules__list { display: flex; flex-direction: column; padding: 10px; background: #2e1b0f; }
+.ow-modules__list button { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 14px; border: 0; border-radius: 8px; background: none; color: #eaded0; font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+.ow-modules__list button:hover { background: rgba(255, 255, 255, 0.08); }
+.ow-modules__list button[aria-pressed='true'] { background: #e6c767; color: #2e1b0f; }
+.ow-modules__list svg { flex: none; }
+.ow-modules__panel { padding: 30px 34px; }
+.ow-modules__panel h3 { font-family: var(--lp-heading); font-size: 1.6rem; }
+.ow-modules__panel > p { max-width: 640px; margin-top: 8px; color: #6d5d50; }
+.ow-modules__panel ul { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 16px 0 22px; padding: 0; list-style: none; font-weight: 600; font-size: 0.92rem; }
+.ow-modules__panel li { display: flex; align-items: center; gap: 7px; }
+.ow-modules__panel li svg { color: #8a6a1f; }
+.ow-modules__panel figure { margin: 0; }
+.ow-modules__panel figure .ow-window { box-shadow: 0 10px 28px rgba(46, 27, 15, 0.12); }
+.ow-modules__panel figcaption { margin-top: 8px; font-size: 0.78rem; color: #7a6a5c; }
+.ow-modules__photo { display: block; width: 100%; height: 340px; border-radius: 12px; object-fit: cover; }
+
+.ow-benefits { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0; padding: 0; list-style: none; }
+.ow-benefits li { padding: 26px 28px 26px 0; border-top: 1px solid rgba(230, 199, 103, 0.3); }
+.ow-benefits svg { color: #e6c767; }
+.ow-benefits h3 { margin: 10px 0 6px; font-size: 1.05rem; }
+.ow-benefits p { color: #d9cab8; font-size: 0.94rem; }
+
+.ow-how { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; }
+.ow-how > img { width: 100%; height: 100%; min-height: 320px; border-radius: 14px; object-fit: cover; }
+.ow-how ol { margin: 28px 0 0; padding: 0; list-style: none; counter-reset: step; }
+.ow-how li { position: relative; counter-increment: step; padding: 0 0 24px 58px; }
+.ow-how li::before { content: counter(step); position: absolute; top: 0; left: 0; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 8px; background: #2e1b0f; color: #e6c767; font-weight: 700; }
+.ow-how li p { color: #6d5d50; }
+
+.ow-end { padding: 56px 0; background: #2e1b0f; color: #fff; }
+.ow-end__row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; }
+.ow-end p { margin-top: 8px; color: #eaded0; }
+
+@media (max-width: 960px) {
+  .ow-hero__grid, .ow-how { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+  .ow-how > img { height: 300px; }
+  .ow-modules { grid-template-columns: minmax(0, 1fr); }
+  .ow-modules__list { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+  .ow-benefits { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 600px) {
+  .ow-hero { padding: 40px 0 56px; }
+  .ow-hero__buttons .lp-btn, .ow-end .lp-btn { width: 100%; justify-content: center; }
+  .ow-section { padding: 52px 0; }
+  .ow-modules__list button { min-height: 56px; padding: 6px 10px; gap: 8px; font-size: 0.85rem; }
+  .ow-modules__panel { padding: 22px 16px; }
+  .ow-modules__photo { height: 220px; }
+  .ow-window picture img { max-height: 520px; object-fit: cover; object-position: top; }
+  .ow-benefits { grid-template-columns: 1fr; }
+  /* Table chhote phone par ek ke neeche ek */
+  .ow-table thead { display: none; }
+  .ow-table tr { display: block; margin-bottom: 14px; border: 1px solid #e8dccb; border-radius: 10px; overflow: hidden; }
+  .ow-table td { display: block; width: auto; border: 0; }
+}

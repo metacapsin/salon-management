@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { useQueryClient } from '@tanstack/react-query'
 import { clearRefreshToken } from './tokenStore'
 import { ApiError, forgetCustomerLogin, friendlyError, loginRequest, logoutRequest, refreshSession, requestCustomerOtp, restoreCustomer, setAccessToken, setActiveSalonId, setSessionLostHandler, verifyCustomerOtp } from '../api/client'
+import { fetchMe } from '../api/salonApi'
 
 const AuthContext = createContext(null)
 
@@ -135,6 +136,20 @@ export function AuthProvider({ children }) {
     [memberships, queryClient],
   )
 
+  // After creating a salon: ask the server for the user's salons again and open the one just created.
+  const reloadMemberships = useCallback(
+    async (preferredSalonId) => {
+      const data = await fetchMe()
+      const chosen = data.memberships.find((m) => m.salonId === preferredSalonId)?.salonId ?? data.memberships[0]?.salonId ?? null
+      queryClient.clear()
+      setUser(data.user)
+      setMemberships(data.memberships)
+      setActive(chosen)
+      setActiveSalonId(chosen)
+    },
+    [queryClient],
+  )
+
   // What kind of account this is, decided from what the server returned (never from what the user picked).
   const accountType = customer ? 'customer' : user?.platformRole === 'admin' ? 'admin' : memberships.length > 0 ? 'salon' : user ? 'none' : null
 
@@ -158,8 +173,9 @@ export function AuthProvider({ children }) {
       verifyOtp,
       logout,
       switchSalon,
+      reloadMemberships,
     }),
-    [status, user, customer, accountType, pendingSalon, memberships, activeSalonId, activeMembership, login, requestOtp, verifyOtp, logout, switchSalon],
+    [status, user, customer, accountType, pendingSalon, memberships, activeSalonId, activeMembership, login, requestOtp, verifyOtp, logout, switchSalon, reloadMemberships],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

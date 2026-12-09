@@ -1,6 +1,7 @@
 import { Box, Chip, Typography } from '@mui/material'
 import PhotoSlider from './PhotoSlider'
 import { photosOf } from './salonPhotos'
+import { BUSINESS_BADGE } from './businessBadge'
 
 const AUDIENCE_LABEL = { women: 'Women', men: 'Men', unisex: 'Unisex' }
 
@@ -38,6 +39,7 @@ export default function SalonCover({ salon, titleId, sx }) {
         </Typography>
         <Box sx={{ display: 'flex', gap: 0.75, flexWrap: 'wrap', mt: 1.25 }}>
           {salon.rating.count > 0 && <Chip size="small" label={`${salon.rating.average.toFixed(1)} ★ (${salon.rating.count})`} sx={{ bgcolor: '#2f7d32', color: '#fff', fontWeight: 700 }} />}
+          {BUSINESS_BADGE[salon.businessType] && <Chip size="small" label={BUSINESS_BADGE[salon.businessType]} sx={{ bgcolor: '#e6c767', color: '#2e1b0f', fontWeight: 700 }} />}
           <Chip size="small" label={AUDIENCE_LABEL[salon.audience]} sx={{ bgcolor: 'rgba(255,255,255,0.92)' }} />
           {salon.serviceModes.homeService && <Chip size="small" label="Home service" sx={{ bgcolor: '#f3e7c9', color: '#7a5a14', fontWeight: 600 }} />}
         </Box>

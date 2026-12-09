@@ -1,5 +1,5 @@
 /* =====================================================================
-   Glamora application styling (plain CSS, koi library nahi)
+   Glamaura application styling (plain CSS, koi library nahi)
    Saare class naam "gl-" se shuru hote hain, taaki login.css se na takraayein.
    Rang sabse pehle "variables" me likhe hain: ek jagah badlo, poore app me badal jaye.
 
@@ -243,8 +243,7 @@
   align-items: center;
   gap: 16px;
   padding: 12px 32px;
-  background: rgba(250, 246, 241, 0.92);
-  backdrop-filter: blur(8px);
+  background: #faf6f1; /* poora thos rang: scroll karte waqt peeche ka content header ke through na dikhe */
   border-bottom: 1px solid var(--gl-line);
 }
 
@@ -272,7 +271,7 @@
   display: none;
 }
 
-/* Sidebar me Glamora ke neeche hide/show button (sirf desktop par) */
+/* Sidebar me Glamaura ke neeche hide/show button (sirf desktop par) */
 .gl-sidebar__toggle {
   display: grid;
   place-items: center;
@@ -939,6 +938,14 @@
   flex: none;
   color: var(--gl-gold-deep);
 }
+
+/* Earnings page: period buttons aur payment method ki rows */
+.gl-periods { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 16px; }
+.gl-methods { margin: 12px 0; }
+.gl-methods div { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid #eadfd3; }
+.gl-methods dd { margin: 0; font-weight: 700; }
+@media (min-width: 1100px) { body .gl-stats--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 600px) { body .gl-stats.gl-stats--3 { grid-template-columns: minmax(0, 1fr); } }
 
 /* 4 stat cards */
 .gl-stats {
@@ -1890,6 +1897,22 @@
   padding-bottom: 10px;
 }
 
+/* Address chaudha, PIN code (6 digit) chhota, dono ek line me */
+.gl-form--compact .gl-form__row--address {
+  grid-template-columns: 210px minmax(0, 1fr) 150px;
+}
+
+.gl-form--compact .gl-textarea--address {
+  height: 64px;
+  min-height: 64px;
+}
+
+@media (max-width: 560px) {
+  .gl-form--compact .gl-form__row--address {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .gl-form--compact .gl-form__intro {
   padding: 8px 12px;
   font-size: 0.82rem;
@@ -1989,7 +2012,7 @@
   color: #fff;
 }
 
-/* G (logo mark) + LAMORA = GLAMORA */
+/* G (logo mark) + LAMAURA = GLAMAURA */
 .gl-brand__name {
   letter-spacing: 0.14em;
   font-size: 1.35rem;
@@ -2005,3 +2028,142 @@
 .gl-booklink__qr img { display: block; border: 3px solid var(--gl-gold); border-radius: 12px; }
 .gl-booklink__qr > div { display: grid; gap: 10px; justify-items: start; flex: 1 1 220px; }
 .gl-booklink__qr a { text-decoration: none; }
+
+/* Shahi sidebar brand: beech me gol medallion, neeche poora naam (sunehra) */
+aside.gl-sidebar .gl-brand {
+  position: relative;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  row-gap: 6px;
+  padding: 4px 0 16px;
+  border-bottom: 3px double rgba(230, 199, 103, 0.35);
+  text-align: center;
+}
+aside.gl-sidebar .gl-brand__mark--logo {
+  grid-row: auto;
+  box-sizing: border-box;
+  width: 76px;
+  height: 76px;
+  padding: 7px;
+  border: 1px solid #e6c767;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(230, 199, 103, 0.2), rgba(0, 0, 0, 0.25) 72%);
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.2), 0 0 0 4px rgba(230, 199, 103, 0.45), 0 8px 20px rgba(0, 0, 0, 0.35);
+  margin-bottom: 6px;
+}
+aside.gl-sidebar .gl-brand__name {
+  font-size: 1.45rem;
+  letter-spacing: 0.18em;
+  margin-right: -0.18em; /* aakhri akshar ka gap, taaki naam beech me rahe */
+  background: linear-gradient(180deg, #fcecb4, #e6c767 52%, #b98a2c);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+aside.gl-sidebar .gl-brand__sub {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  font-size: 0.6rem;
+  letter-spacing: 0.14em;
+  white-space: nowrap;
+  color: rgba(255, 249, 240, 0.75);
+}
+aside.gl-sidebar .gl-brand__sub::before,
+aside.gl-sidebar .gl-brand__sub::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #e6c767);
+}
+aside.gl-sidebar .gl-brand__sub::after { transform: scaleX(-1); }
+aside.gl-sidebar .gl-sidebar__toggle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 32px;
+  height: 32px;
+}
+@media (min-width: 1024px) {
+  .gl-app--collapsed aside.gl-sidebar .gl-brand__name,
+  .gl-app--collapsed aside.gl-sidebar .gl-brand__sub { display: none; }
+  .gl-app--collapsed aside.gl-sidebar .gl-brand__mark--logo { width: 46px; height: 46px; padding: 4px; }
+  .gl-app--collapsed aside.gl-sidebar .gl-sidebar__toggle { position: static; margin-top: 8px; }
+}
+
+/* Sidebar bina scroll ke fit ho: chhota logo, aur link ki unchai screen ke hisaab se */
+aside.gl-sidebar { padding-top: 12px; padding-bottom: 8px; }
+aside.gl-sidebar .gl-brand { row-gap: 2px; margin-bottom: 8px; padding: 2px 0 8px; }
+aside.gl-sidebar .gl-brand__mark--logo { width: 52px; height: 52px; padding: 4px; margin-bottom: 4px; }
+aside.gl-sidebar .gl-brand__name { font-size: 1.1rem; }
+aside.gl-sidebar .gl-brand__sub { font-size: 0.55rem; }
+@media (min-width: 1024px) {
+  aside.gl-sidebar .gl-nav__link {
+    box-sizing: border-box;
+    height: clamp(30px, calc((100vh - 160px) / 12), 44px);
+    min-height: 0;
+    margin-bottom: 2px;
+  }
+}
+
+/* "Packages & Memberships" ek hi line me rahe */
+aside.gl-sidebar .gl-nav__link { white-space: nowrap; font-size: 0.92rem; }
+
+/* ---------- Page screen ke andar fit: page scroll nahi, sirf lambi table andar scroll ---------- */
+@media (min-width: 1024px) {
+  .gl-app {
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+  }
+  .gl-main {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+  }
+  /* Header, cards aur filters apni jagah rahenge; agar kisi page ka content phir bhi lamba ho to bas yahi hissa scroll hoga */
+  .gl-content {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding-bottom: 24px;
+  }
+}
+
+/* ---------- Customers table: fixed column widths, ek jaisi row height, sahi alignment (sirf tablet/desktop; mobile par card view pehle jaisa) ---------- */
+@media (min-width: 721px) {
+  .gl-rtable[aria-label='Customers'] {
+    table-layout: fixed;
+    width: 100%;
+  }
+  .gl-rtable[aria-label='Customers'] th:nth-of-type(1) { width: 30%; }
+  .gl-rtable[aria-label='Customers'] th:nth-of-type(2) { width: 20%; }
+  .gl-rtable[aria-label='Customers'] th:nth-of-type(3) { width: 9%; }
+  .gl-rtable[aria-label='Customers'] th:nth-of-type(4) { width: 17%; }
+  .gl-rtable[aria-label='Customers'] th:nth-of-type(5) { width: 13%; }
+  .gl-rtable[aria-label='Customers'] th:nth-of-type(6) { width: 11%; }
+  .gl-rtable[aria-label='Customers'] th.MuiTableCell-root,
+  .gl-rtable[aria-label='Customers'] td.MuiTableCell-root {
+    padding: 0 16px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    vertical-align: middle;
+  }
+  .gl-rtable[aria-label='Customers'] th.MuiTableCell-root { height: 48px; }
+  .gl-rtable[aria-label='Customers'] td.MuiTableCell-root { height: 64px; font-size: 0.92rem; }
+  /* Visits (right) aur Last visit (left) paas-paas hain, isliye beech me jagah */
+  .gl-rtable[aria-label='Customers'] th:nth-of-type(4),
+  .gl-rtable[aria-label='Customers'] td:nth-of-type(4) { padding-left: 32px; }
+  /* Last column (Type) heading aur badge ek hi line se shuru hon */
+  .gl-rtable[aria-label='Customers'] th:nth-of-type(6),
+  .gl-rtable[aria-label='Customers'] td:nth-of-type(6) { padding-left: 24px; }
+  /* Mobile number: icon aur number ek hi baseline par, baaki cells ke barabar */
+  .gl-rtable[aria-label='Customers'] td:nth-of-type(2) a {
+    display: inline-flex;
+    align-items: center;
+    line-height: 1.4;
+    vertical-align: middle;
+  }
+}

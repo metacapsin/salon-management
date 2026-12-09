@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react'
 import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import { Box, CircularProgress } from '@mui/material'
 import { AuthProvider, useAuth } from './auth/AuthContext'
+import useIsFreelancer from './auth/useIsFreelancer'
 import { roleCan } from './auth/permissions'
 import AcceptInvitationPage from './pages/AcceptInvitationPage'
 import ForgotPasswordPage from './pages/ForgotPasswordPage'
@@ -30,6 +31,8 @@ const DashboardOverview = lazy(() => import('./pages/dashboard/DashboardOverview
 const ComingSoonPage = lazy(() => import('./pages/dashboard/ComingSoonPage'))
 const AuditPage = lazy(() => import('./pages/AuditPage'))
 const OnboardingPage = lazy(() => import('./pages/OnboardingPage'))
+const EarningsPage = lazy(() => import('./pages/EarningsPage'))
+const PortfolioPage = lazy(() => import('./pages/PortfolioPage'))
 const SettingsPage = lazy(() => import('./pages/SettingsPage'))
 const TeamPage = lazy(() => import('./pages/TeamPage'))
 const ServicesPage = lazy(() => import('./pages/ServicesPage'))
@@ -88,6 +91,12 @@ function Moved({ to }) {
 function RequireCapability({ capability }) {
   const { role } = useAuth()
   if (!roleCan(role, capability)) return <Navigate to="/dashboard" replace />
+  return <Outlet />
+}
+
+// Kuch pages sirf freelance artist ke liye (only), kuch unke liye nahi.
+function RequireFreelancer({ only }) {
+  if (useIsFreelancer() !== only) return <Navigate to="/dashboard" replace />
   return <Outlet />
 }
 
@@ -175,7 +184,17 @@ function App() {
                 <Route path="/services" element={<ServicesPage />} />
               </Route>
               <Route element={<RequireCapability capability="staff.read" />}>
-                <Route path="/staff" element={<StaffPage />} />
+                <Route element={<RequireFreelancer only={false} />}>
+                  <Route path="/staff" element={<StaffPage />} />
+                </Route>
+              </Route>
+              <Route element={<RequireFreelancer only />}>
+                <Route element={<RequireCapability capability="earnings.read" />}>
+                  <Route path="/earnings" element={<EarningsPage />} />
+                </Route>
+                <Route element={<RequireCapability capability="settings.read" />}>
+                  <Route path="/portfolio" element={<PortfolioPage />} />
+                </Route>
               </Route>
               <Route element={<RequireCapability capability="packages.read" />}>
                 <Route path="/packages" element={<PackagesPage />} />

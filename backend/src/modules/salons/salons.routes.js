@@ -279,7 +279,10 @@ router.patch('/current', authenticate, requireSalon, can('settings.write'), vali
   const salon = req.salon
   const before = { name: salon.name, slug: salon.slug, timezone: salon.timezone, publicBookingEnabled: salon.publicBookingEnabled }
 
-  if (b.businessType !== undefined) salon.businessType = b.businessType
+  // Business type sirf salon banate waqt chunna jaata he. Baad me badalne se dashboard aur booking rules bigad jaate hain.
+  if (b.businessType !== undefined && b.businessType !== (salon.businessType ?? 'salon')) {
+    throw new ApiError(409, 'BUSINESS_TYPE_LOCKED', 'Business type cannot be changed after the business is created.')
+  }
   const locationChanged = b.serviceLocation !== undefined && b.serviceLocation !== (salon.serviceLocation ?? null)
   if (b.serviceLocation !== undefined) salon.serviceLocation = b.serviceLocation
 

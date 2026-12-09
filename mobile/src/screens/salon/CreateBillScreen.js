@@ -193,7 +193,7 @@ export default function CreateBillScreen({ navigation }) {
           </Card>
         </>
       ) : (
-        <Text style={styles.muted}>Enter the customer's 10 digit mobile number to start.</Text>
+        <Text style={styles.muted}>Enter the customer&apos;s 10 digit mobile number to start.</Text>
       )}
 
       {ready ? (

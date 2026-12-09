@@ -23,11 +23,13 @@ function changeLines(changes) {
   return lines
 }
 
-// Super Admin: what happened across all salons, newest first. Read only; nothing can be edited or deleted here.
-export default function AdminAuditScreen() {
+// Newest-first, read-only list of audit events. Used by the Super Admin (all salons) and by Owner/Manager (their own salon).
+// fetchPage({ page }) returns { items, meta }. showSalon adds the salon name under each event.
+export function AuditList({ queryKey, fetchPage, showSalon = false }) {
   const query = useInfiniteQuery({
-    queryKey: ['platform-audit'],
-    queryFn: ({ pageParam }) => fetchPlatformAudit({ page: pageParam }),
+    queryKey,
+    queryFn: ({ pageParam }) => fetchPage({ page: pageParam }),
+    staleTime: 0, // a history list must not show the 30 second old copy the rest of the app is happy with
     initialPageParam: 1,
     getNextPageParam: (last) => (last.meta.page * last.meta.pageSize < last.meta.total ? last.meta.page + 1 : undefined),
   })
@@ -63,7 +65,7 @@ export default function AdminAuditScreen() {
             <Text style={styles.muted}>
               {item.actorName ?? 'System'} · {formatWhen(item.createdAt)}
             </Text>
-            {item.salonName ? <Text style={styles.muted}>{item.salonName}</Text> : null}
+            {showSalon && item.salonName ? <Text style={styles.muted}>{item.salonName}</Text> : null}
             {lines.length > 0 ? (
               <View style={styles.changes}>
                 {lines.map((l, i) => (
@@ -78,6 +80,11 @@ export default function AdminAuditScreen() {
       }}
     />
   )
+}
+
+// Super Admin: what happened across all salons.
+export default function AdminAuditScreen() {
+  return <AuditList queryKey={['platform-audit']} fetchPage={fetchPlatformAudit} showSalon />
 }
 
 const styles = StyleSheet.create({

@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { listNotifications, markAllNotificationsRead } from '../api/salonApi'
 import { useAuth } from '../auth/AuthContext'
 import { roleCan } from '../auth/permissions'
+import useIsFreelancer from '../auth/useIsFreelancer'
 import Icon from '../components/Icon'
 import useDismiss from '../hooks/useDismiss'
 
@@ -19,6 +20,7 @@ function timeAgo(iso) {
 // Sirf Owner/Manager ko khabrein milti hain; baaki roles ke liye khaali rehta hai. Har 30 second me khud naya check karta hai.
 export default function NotificationMenu() {
   const { role, activeSalonId } = useAuth()
+  const freelancer = useIsFreelancer()
   const queryClient = useQueryClient()
   const boxRef = useRef(null)
   const [open, setOpen] = useState(false)
@@ -58,7 +60,7 @@ export default function NotificationMenu() {
             )}
           </div>
           {items.length === 0 ? (
-            <p className="gl-pop__foot">{allowed ? 'No notifications yet. You will see a note here when a customer opens your salon.' : 'Notifications are shown to the owner and managers.'}</p>
+            <p className="gl-pop__foot">{allowed ? `No notifications yet. You will see a note here when a customer opens your ${freelancer ? 'business' : 'salon'}.` : 'Notifications are shown to the owner and managers.'}</p>
           ) : (
             <ul className="gl-notes">
               {items.map((n) => (

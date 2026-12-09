@@ -238,6 +238,6 @@
 
 .login__brand-logo {
   display: inline-block;
-  width: min(100%, 440px);
+  width: min(100%, 380px);
   height: auto;
 }

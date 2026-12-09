@@ -14,7 +14,10 @@ async function business(email, slug, patch) {
   const auth = h.bearer(o.token, o.salonId)
   const service = (await h.request(h.app).post(api('/services')).set(auth).send({ name: 'Party Makeup', category: 'Makeup', price: 1500, durationMin: 60, atSalon: true, atHome: true })).body.data.service
   await h.models.Branch.updateOne({ salonId: o.salonId }, { weeklyHours: Object.fromEntries(['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'].map((d) => [d, [{ start: '09:00', end: '18:00' }]])) })
-  const saved = await h.request(h.app).patch(api('/salons/current')).set(auth).send({ publicBookingEnabled: true, ...patch })
+  // Business type API se badla nahi ja sakta (locked), isliye test setup me seedha DB me set karte hain.
+  const { businessType, ...rest } = patch
+  if (businessType) await h.models.Salon.updateOne({ _id: o.salonId }, { businessType })
+  const saved = await h.request(h.app).patch(api('/salons/current')).set(auth).send({ publicBookingEnabled: true, ...rest })
   assert.equal(saved.status, 200, JSON.stringify(saved.body))
   const book = (agent, extra) => agent.post(api(`/public/salons/${o.salonId}/bookings`)).send({ date, startTime: '10:00', serviceIds: [service.id], ...extra })
   const salonBook = (extra) => h.request(h.app).post(api('/bookings')).set(auth).send({ customerName: 'Walk In', customerPhone: '9810000099', serviceId: service.id, date, startTime: '10:00', ...extra })

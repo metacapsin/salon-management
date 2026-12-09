@@ -1,5 +1,6 @@
 import PhotoSlider from './PhotoSlider'
 import { photosOf } from './salonPhotos'
+import { BUSINESS_BADGE } from './businessBadge'
 
 const AUDIENCE_LABEL = { women: 'Women', men: 'Men', unisex: 'Unisex' }
 const MAX_TAGS = 3
@@ -57,7 +58,8 @@ export default function SalonCard({ salon, onOpen, onBook }) {
         )}
 
         <div className="ex-card__chips">
-          {salon.serviceModes.salonVisit && <span className="ex-chip">🏪 At salon</span>}
+          {BUSINESS_BADGE[salon.businessType] && <span className="ex-chip ex-chip--type">{BUSINESS_BADGE[salon.businessType]}</span>}
+          {salon.serviceModes.salonVisit && <span className="ex-chip">🏪 {BUSINESS_BADGE[salon.businessType] ? 'At studio' : 'At salon'}</span>}
           {salon.serviceModes.homeService && <span className="ex-chip ex-chip--gold">🏠 Home service</span>}
         </div>
 

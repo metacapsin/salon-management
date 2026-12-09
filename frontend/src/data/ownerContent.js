@@ -9,16 +9,16 @@ export const ownerProblems = [
   { problem: 'New customers nearby do not know your salon exists.', solution: 'Publish your salon so customers can find it and request a booking.' },
 ]
 
-export const ownerRows = [
-  {
-    id: 'visibility',
-    eyebrow: 'Online visibility',
-    title: 'Get discovered by new customers',
-    text: 'Publish your booking page and your salon appears in Glamora’s salon search, with your photos, services, prices and reviews.',
-    points: ['Listed by city and area', 'Run offers to fill quiet days', 'Reply to customer reviews'],
-    image: photo('1633681926022-84c23e8cb2d6'),
-    alt: 'A bright, well kept salon interior',
-  },
+// Har module ka asli screenshot (public/images/product/) ya salon ki photo.
+export const ownerModules = [
+  { id: 'appointments', label: 'Appointments', shot: 'appointments' },
+  { id: 'customers', label: 'Customers', image: photo('1521590832167-7bcbfaa6381f') },
+  { id: 'services', label: 'Services and pricing', image: photo('1600948836101-f9ffda59d250') },
+  { id: 'staff', label: 'Staff and availability', image: photo('1562322140-8baeececf3df') },
+  { id: 'billing', label: 'Billing and payments', shot: 'billing' },
+  { id: 'reports', label: 'Business reports', shot: 'dashboard' },
+  { id: 'memberships', label: 'Packages and memberships', image: photo('1570172619644-dfd03ed5d881') },
+  { id: 'settings', label: 'Online booking page', image: photo('1633681926022-84c23e8cb2d6') },
 ]
 
 export const ownerSteps = [
@@ -30,8 +30,8 @@ export const ownerSteps = [
 
 export const ownerFaqs = [
   { q: 'Can I log in right after registering?', a: 'Not at once. Our team approves new salon requests first and then emails you.' },
-  { q: 'Do I need to install software?', a: 'No. Glamora opens in a browser on a computer or phone.' },
+  { q: 'Do I need to install software?', a: 'No. Glamaura opens in a browser on a computer or phone.' },
   { q: 'Can my staff use it?', a: 'Yes. Invite team members and give each a role that controls what they can do.' },
-  { q: 'Does Glamora collect payments for me?', a: 'No. You take payment as usual and record it as cash, UPI or card.' },
+  { q: 'Does Glamaura collect payments for me?', a: 'No. You take payment as usual and record it as cash, UPI or card.' },
   { q: 'What reports do I get?', a: 'A business summary: collections, pending payments and returning customers.' },
 ]

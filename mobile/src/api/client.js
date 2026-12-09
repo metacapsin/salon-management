@@ -195,3 +195,9 @@ export async function requestPasswordReset(email) {
 export async function confirmPasswordReset({ email, otp, password }) {
   await send('/auth/password-reset/confirm', { method: 'POST', body: { email, otp, password }, auth: false, salon: false })
 }
+
+// A new salon owner asks for an account. The Super Admin must approve it before the owner can sign in.
+// Same route as the website's "Create owner account"; the server answers the same for every valid request.
+export async function registerOwner({ name, email, password }) {
+  await send('/auth/register', { method: 'POST', body: { name, email, password }, auth: false, salon: false })
+}

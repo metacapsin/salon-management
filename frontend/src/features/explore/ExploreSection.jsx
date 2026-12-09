@@ -40,6 +40,7 @@ export default function ExploreSection() {
   const city = params.get('city') || (auto === 'done' ? cities[0]?.city || '' : '')
   const area = params.get('area') || ''
   const mode = params.get('mode') || ''
+  const type = params.get('type') || ''
   const audience = params.get('audience') || ''
   const category = params.get('category') || ''
   const minRating = params.get('minRating') || ''
@@ -117,7 +118,7 @@ export default function ExploreSection() {
 
   const origin = nearMe ? { lat: Number(lat), lng: Number(lng) } : pickedOrigin
 
-  const filters = { city, area, mode, audience, category, minRating, ...priceRange(price), q: urlQ, sort, lat, lng, pageSize: 24 }
+  const filters = { city, area, mode, type, audience, category, minRating, ...priceRange(price), q: urlQ, sort, lat, lng, pageSize: 24 }
   const results = useQuery({
     queryKey: ['public', 'salons', filters],
     queryFn: () => searchSalons(filters),
@@ -135,13 +136,14 @@ export default function ExploreSection() {
   }
   const total = results.data?.meta?.total ?? 0
   const where = area ? `${area}, ${city}` : city
+  const noun = { home_studio: 'home studio', freelancer: 'freelance artist' }[type] ?? 'salon'
 
   return (
     <section id="find-salon" className="ex ex-section" aria-label="Find a salon near you">
       <div className="lp-container ex-main">
         <div className="ex-hero">
           <div className="ex-hero__text">
-            <p className="ex-hero__eyebrow">Glamora</p>
+            <p className="ex-hero__eyebrow">Glamaura</p>
             <h2>Find Your Perfect Salon</h2>
             <p>Discover the best beauty and grooming services near you.</p>
           </div>
@@ -154,6 +156,7 @@ export default function ExploreSection() {
           <AudienceChips audience={audience} onChange={update} />
           <ExploreFilters
             mode={mode}
+            type={type}
             sort={sort}
             rating={minRating}
             price={price}
@@ -166,7 +169,7 @@ export default function ExploreSection() {
           />
 
           <h2 className="ex-count">
-            {!city ? 'Finding salons near you…' : results.data ? `${total} ${total === 1 ? 'salon' : 'salons'} in ${where}` : `Salons in ${where}`}
+            {!city ? 'Finding salons near you…' : results.data ? `${total} ${noun}${total === 1 ? '' : 's'} in ${where}` : `Salons in ${where}`}
           </h2>
 
           <ResultsState

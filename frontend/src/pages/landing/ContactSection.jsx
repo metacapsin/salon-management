@@ -93,6 +93,10 @@ export default function ContactSection() {
                 <Icon name="phone" size={18} /> <a href={CONTACT.phoneHref}>{CONTACT.phone}</a>
               </li>
               <li>
+                <Icon name="instagram" size={18} />{' '}
+                <a href={CONTACT.instagramHref} target="_blank" rel="noopener noreferrer">{CONTACT.instagram}</a>
+              </li>
+              <li>
                 <Icon name="pin" size={18} /> {CONTACT.city}
               </li>
             </ul>

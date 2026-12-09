@@ -47,3 +47,28 @@
   .lp-contact__copy { padding: 30px 22px; }
   .lp-about__photo::before { inset: 16px -10px -12px 16px; }
 }
+
+/* Contact link par heading header ke theek neeche aaye (section ka upar wala khali hissa header ke peeche rehta hai) */
+.lp #contact.lp-section { scroll-margin-top: 48px; }
+
+/* Contact: dono card ki height barabar */
+.lp-contact > * { display: flex; flex-direction: column; }
+.lp-contact > * > * { flex: 1; }
+.lp-contact .lp-form { align-content: space-between; }
+
+/* Contact: dono card chhote aur compact */
+.lp-contact { gap: 20px; }
+.lp-contact__copy { padding: 28px 28px !important; }
+.lp .lp-contact__copy h2 { font-size: clamp(1.4rem, 2vw, 1.8rem); }
+.lp-contact__copy p:not(.lp-eyebrow) { margin-top: 10px; font-size: 0.95rem; }
+.lp .lp-contact__list { gap: 8px; margin-top: 18px; }
+.lp .lp-contact__list svg { padding: 7px; border-radius: 10px; }
+.lp-contact .lp-form { padding: 24px; gap: 12px; }
+.lp-contact .lp-form textarea { min-height: 80px; height: 80px; }
+.lp-contact .lp-form .lp-btn { min-height: 46px; }
+
+/* Contact left card: garam gold-brown rang */
+.lp-contact__copy { background: radial-gradient(420px 240px at 90% 0%, rgba(255, 233, 160, 0.35), transparent 65%), linear-gradient(145deg, #9a6f2e 0%, #6b4519 100%) !important; }
+.lp .lp-contact__copy .lp-eyebrow { color: #ffe9a8; }
+.lp .lp-contact__copy p:not(.lp-eyebrow) { color: #f7ecdc; }
+.lp .lp-contact__list svg { background: rgba(255, 255, 255, 0.2); color: #fff3cf; }

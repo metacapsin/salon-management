@@ -8,10 +8,10 @@ export default function AuthLayout({ title, subtitle, children, footer }) {
       <div className="login__inner">
         <section className="login__brand">
           <p className="login__brand-name">
-            <img className="login__brand-logo" src="/brand/glamora-logo-primary-on-dark.svg" alt="Glamora" />
+            <img className="login__brand-logo" src="/brand/glamora-logo-primary-on-dark.svg" alt="Glamaura" />
           </p>
           <p className="login__brand-sub">Salon &amp; Beauty Parlour Management</p>
-          <p className="login__brand-tagline">Glow up with Glamora.</p>
+          <p className="login__brand-tagline">Glow up with Glamaura.</p>
         </section>
 
         <section className="login__card" aria-labelledby="auth-title">

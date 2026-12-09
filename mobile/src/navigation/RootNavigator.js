@@ -16,10 +16,12 @@ import AdminSalonDetailScreen from '../screens/admin/AdminSalonDetailScreen'
 import AdminSalonsScreen from '../screens/admin/AdminSalonsScreen'
 import AdminUsersScreen from '../screens/admin/AdminUsersScreen'
 import BookScreen from '../screens/customer/BookScreen'
+import EarningsScreen from '../screens/salon/EarningsScreen'
 import FindSalonScreen from '../screens/customer/FindSalonScreen'
 import MyBookingsScreen from '../screens/customer/MyBookingsScreen'
 import NotificationsScreen, { NOTIFICATIONS_KEY } from '../screens/customer/NotificationsScreen'
 import ProfileScreen from '../screens/customer/ProfileScreen'
+import PortfolioScreen from '../screens/salon/PortfolioScreen'
 import ReviewScreen from '../screens/customer/ReviewScreen'
 import ReviewsScreen from '../screens/salon/ReviewsScreen'
 import SalonDetailScreen from '../screens/customer/SalonDetailScreen'
@@ -28,11 +30,13 @@ import MoreScreen from '../screens/MoreScreen'
 import NoSalonScreen from '../screens/NoSalonScreen'
 import AppointmentsScreen from '../screens/salon/AppointmentsScreen'
 import CustomersScreen from '../screens/salon/CustomersScreen'
+import AuditScreen from '../screens/salon/AuditScreen'
 import BillingScreen from '../screens/salon/BillingScreen'
 import CreateBillScreen from '../screens/salon/CreateBillScreen'
 import CustomerMembershipDetailScreen from '../screens/salon/CustomerMembershipDetailScreen'
 import CustomerPackageDetailScreen from '../screens/salon/CustomerPackageDetailScreen'
 import DashboardScreen from '../screens/salon/DashboardScreen'
+import HoursFormScreen from '../screens/salon/HoursFormScreen'
 import InvoiceDetailScreen from '../screens/salon/InvoiceDetailScreen'
 import PackageFormScreen from '../screens/salon/PackageFormScreen'
 import PackagesScreen from '../screens/salon/PackagesScreen'
@@ -48,6 +52,8 @@ import SettingsFormScreen from '../screens/salon/SettingsFormScreen'
 import SettingsScreen from '../screens/salon/SettingsScreen'
 import StaffFormScreen from '../screens/salon/StaffFormScreen'
 import StaffScreen from '../screens/salon/StaffScreen'
+import TeamInviteScreen from '../screens/salon/TeamInviteScreen'
+import TeamScreen from '../screens/salon/TeamScreen'
 
 const Tab = createBottomTabNavigator()
 const Stack = createNativeStackNavigator()
@@ -60,13 +66,19 @@ const TAB_SCREENS = [
 ]
 const MORE_SCREENS = [
   { name: 'Services', label: 'Services', icon: 'cut-outline', capability: 'services.read', component: ServicesScreen },
-  { name: 'Staff', label: 'Staff', icon: 'person-outline', capability: 'staff.read', component: StaffScreen },
+  { name: 'Staff', label: 'Staff', icon: 'person-outline', capability: 'staff.read', component: StaffScreen, hideForFreelancer: true },
   { name: 'Packages & Memberships', label: 'Packages & Memberships', icon: 'gift-outline', capability: 'packages.read', component: PackagesScreen },
   { name: 'Billing', label: 'Billing', icon: 'card-outline', capability: 'billing.read', component: BillingScreen },
+  { name: 'Earnings', label: 'Earnings', icon: 'cash-outline', capability: 'earnings.read', component: EarningsScreen, freelancerOnly: true },
   { name: 'Offers', label: 'Offers', icon: 'pricetag-outline', capability: 'offers.read', component: OffersScreen },
   { name: 'Reviews', label: 'Reviews', icon: 'star-outline', capability: 'reviews.read', component: ReviewsScreen },
   { name: 'Settings', label: 'Settings', icon: 'settings-outline', capability: 'settings.read', component: SettingsScreen },
+  { name: 'Team & roles', label: 'Team & roles', icon: 'shield-checkmark-outline', capability: 'users.read', component: TeamScreen },
+  { name: 'Audit history', label: 'Audit history', icon: 'list-outline', capability: 'audit.read', component: AuditScreen },
 ]
+
+// Earnings is only for freelance artists (the server refuses other businesses).
+const moreScreens = (role, salon) => MORE_SCREENS.filter((s) => roleCan(role, s.capability) && (salon?.businessType === 'freelancer' ? !s.hideForFreelancer : !s.freelancerOnly))
 
 // Super Admin sections that live in the Account page (the tab bar has no room for more).
 const ADMIN_MORE_SCREENS = [
@@ -129,9 +141,9 @@ function CustomerStack() {
 }
 
 function SalonTabs() {
-  const { role } = useAuth()
+  const { role, activeSalon } = useAuth()
   const tabs = TAB_SCREENS.filter((s) => roleCan(role, s.capability))
-  const more = MORE_SCREENS.filter((s) => roleCan(role, s.capability))
+  const more = moreScreens(role, activeSalon)
   return (
     <Tab.Navigator screenOptions={tabOptions}>
       <Tab.Screen name="Dashboard" component={DashboardScreen} options={{ tabBarIcon: tabIcon('home-outline') }} />
@@ -146,8 +158,8 @@ function SalonTabs() {
 }
 
 function AppStack() {
-  const { role } = useAuth()
-  const more = MORE_SCREENS.filter((s) => roleCan(role, s.capability))
+  const { role, activeSalon } = useAuth()
+  const more = moreScreens(role, activeSalon)
   return (
     <Stack.Navigator screenOptions={stackOptions}>
       <Stack.Screen name="Home" component={SalonTabs} options={{ headerShown: false }} />
@@ -157,7 +169,9 @@ function AppStack() {
       {roleCan(role, 'billing.read') ? <Stack.Screen name="InvoiceDetail" component={InvoiceDetailScreen} options={({ route }) => ({ title: route.params?.number ?? 'Bill' })} /> : null}
       {roleCan(role, 'billing.write') ? <Stack.Screen name="CreateBill" component={CreateBillScreen} options={{ title: 'New bill' }} /> : null}
       {roleCan(role, 'offers.write') ? <Stack.Screen name="OfferForm" component={OfferFormScreen} options={({ route }) => ({ title: route.params?.offer ? 'Edit offer' : 'Add offer' })} /> : null}
-      {roleCan(role, 'settings.write') ? <Stack.Screen name="SettingsForm" component={SettingsFormScreen} options={{ title: 'Edit salon details' }} /> : null}
+      {roleCan(role, 'settings.read') ? <Stack.Screen name="Portfolio" component={PortfolioScreen} /> : null}
+      {roleCan(role, 'settings.write') ? <Stack.Screen name="HoursForm" component={HoursFormScreen} options={{ title: 'Opening hours' }} /> : null}
+      {roleCan(role, 'settings.write') ? <Stack.Screen name="SettingsForm" component={SettingsFormScreen} options={{ title: activeSalon?.businessType === 'freelancer' ? 'Edit business details' : 'Edit salon details' }} /> : null}
       {roleCan(role, 'packages.read') ? <Stack.Screen name="CustomerPackageDetail" component={CustomerPackageDetailScreen} options={({ route }) => ({ title: route.params?.title ?? 'Package' })} /> : null}
       {roleCan(role, 'packages.write') ? <Stack.Screen name="PackageForm" component={PackageFormScreen} options={({ route }) => ({ title: route.params?.pkg ? 'Edit package' : 'Add package' })} /> : null}
       {roleCan(role, 'packages.sell') ? <Stack.Screen name="SellPackage" component={SellPackageScreen} options={{ title: 'Sell a package' }} /> : null}
@@ -166,6 +180,7 @@ function AppStack() {
       {roleCan(role, 'memberships.write') ? <Stack.Screen name="MembershipPlanForm" component={MembershipPlanFormScreen} options={({ route }) => ({ title: route.params?.plan ? 'Edit plan' : 'Add plan' })} /> : null}
       {roleCan(role, 'memberships.sell') ? <Stack.Screen name="SellMembership" component={SellMembershipScreen} options={{ title: 'Sell a membership' }} /> : null}
       {roleCan(role, 'services.write') ? <Stack.Screen name="ServiceForm" component={ServiceFormScreen} options={({ route }) => ({ title: route.params?.service ? 'Edit service' : 'Add service' })} /> : null}
+      {roleCan(role, 'users.manage') ? <Stack.Screen name="TeamInvite" component={TeamInviteScreen} options={{ title: 'Invite member' }} /> : null}
       {roleCan(role, 'staff.write') ? <Stack.Screen name="StaffForm" component={StaffFormScreen} options={({ route }) => ({ title: route.params?.staff ? 'Edit staff' : 'Add staff' })} /> : null}
     </Stack.Navigator>
   )

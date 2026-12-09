@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { getBillingSummary } from '../../api/billingApi'
 import { listBookings, listCustomers, listNotifications, listStaff } from '../../api/salonApi'
 import { useAuth } from '../../auth/AuthContext'
+import useIsFreelancer from '../../auth/useIsFreelancer'
 import ActivityList from '../../components/ActivityList'
 import AppointmentTable from '../../components/AppointmentTable'
 import BookingLinkCard from '../../components/BookingLinkCard'
@@ -59,6 +60,7 @@ const ago = (iso) => {
 // Dashboard page. Saara data asli API se aata hai; kuch bhi jhootha nahi.
 export default function DashboardOverview() {
   const { user, activeSalonId } = useAuth()
+  const freelancer = useIsFreelancer()
   const [params, setParams] = useSearchParams() // URL ke "?q=..." wala hissa. Header ka search yahin likhta hai.
   const searchText = (params.get('q') ?? '').trim()
   const navigate = useNavigate()
@@ -66,7 +68,7 @@ export default function DashboardOverview() {
   const key = ['salon', activeSalonId]
 
   const bookingsQ = useQuery({ queryKey: [...key, 'dash-bookings'], queryFn: () => listBookings(1, undefined, 100) })
-  const staffQ = useQuery({ queryKey: [...key, 'staff'], queryFn: listStaff })
+  const staffQ = useQuery({ queryKey: [...key, 'staff'], queryFn: listStaff, enabled: !freelancer })
   const customersQ = useQuery({ queryKey: [...key, 'dash-customers'], queryFn: () => listCustomers({ page: 1 }) })
   const revenueQ = useQuery({ queryKey: [...key, 'dash-revenue', today], queryFn: () => getBillingSummary({ from: today, to: today }) })
   const notificationsQ = useQuery({ queryKey: [...key, 'notifications'], queryFn: listNotifications })
@@ -82,7 +84,7 @@ export default function DashboardOverview() {
     { id: 'customers', icon: 'users', label: 'Total customers', value: customersQ.isSuccess ? String(customersQ.data.meta?.total ?? 0) : '—', note: 'In your customer list' },
     { id: 'revenue', icon: 'rupee', label: "Today's revenue", value: revenueQ.isSuccess ? formatPaise(received) : '—', note: 'Received after refunds' },
     { id: 'staff', icon: 'user', label: 'Active staff', value: staffQ.isSuccess ? `${activeStaff.length} of ${staff.length}` : '—', note: 'Marked active' },
-  ]
+  ].filter((s) => !freelancer || s.id !== 'staff')
 
   const schedule = ['completed', 'confirmed', 'pending'].map((st) => ({ status: STATUS_LABEL[st], count: todays.filter((b) => b.status === st).length })).filter((x) => x.count > 0)
   const staffList = staff.map((p) => ({ id: p.id, name: p.name, role: p.title || 'Staff', status: p.active ? 'Available' : 'On leave' }))
@@ -114,12 +116,12 @@ export default function DashboardOverview() {
           <h2>
             {greeting()}, {firstName}
           </h2>
-          <p className="gl-hero__text">Here is how your salon is doing today.</p>
+          <p className="gl-hero__text">Here is how your {freelancer ? 'business' : 'salon'} is doing today.</p>
         </div>
         <div className="gl-hero__action">{newButton}</div>
       </section>
 
-      <section className="gl-stats" aria-label="Today at a glance">
+      <section className={freelancer ? 'gl-stats gl-stats--3' : 'gl-stats'} aria-label="Today at a glance">
         {stats.map((stat, index) => (
           <StatCard key={stat.id} {...stat} delay={index * 70} />
         ))}
@@ -143,7 +145,7 @@ export default function DashboardOverview() {
             </div>
             {newButton}
           </div>
-          <AppointmentTable items={visible} searchText={searchText} onClearSearch={() => setParams({})} action={newButton} />
+          <AppointmentTable hideStaff={freelancer} items={visible} searchText={searchText} onClearSearch={() => setParams({})} action={newButton} />
         </section>
 
         <div className="gl-side">
@@ -160,10 +162,12 @@ export default function DashboardOverview() {
           <ReviewsPanel />
         </div>
 
-        <section className="gl-card gl-panel gl-fade-up" style={{ '--delay': '500ms' }} aria-labelledby="gl-staff-title">
-          <h3 id="gl-staff-title">Staff</h3>
-          {staffList.length ? <StaffAvailability staff={staffList} /> : <p className="gl-empty">No staff added yet.</p>}
-        </section>
+        {!freelancer && (
+          <section className="gl-card gl-panel gl-fade-up" style={{ '--delay': '500ms' }} aria-labelledby="gl-staff-title">
+            <h3 id="gl-staff-title">Staff</h3>
+            {staffList.length ? <StaffAvailability staff={staffList} /> : <p className="gl-empty">No staff added yet.</p>}
+          </section>
+        )}
       </div>
     </div>
   )

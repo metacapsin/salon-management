@@ -11,6 +11,8 @@ import { ErrorState, LoadingState } from '../../components/States'
 import { COLORS, FONT, RADIUS, SOFT_SHADOW } from '../../config/theme'
 import { formatDate, formatMoney } from '../../utils/formatMoney'
 import SalonReviews from './SalonReviews'
+import PortfolioGrid from './PortfolioGrid'
+import { BUSINESS_BADGE } from '../../utils/businessBadge'
 
 // Google Maps directions: by the saved location (lat/lng) when the salon has one, otherwise by its address text.
 // This https link opens the Maps app on a phone and Google Maps in a browser.
@@ -58,6 +60,7 @@ export default function SalonDetailScreen({ route, navigation }) {
 
         <View style={styles.pad}>
           <Text style={styles.name}>{data.name}</Text>
+          {BUSINESS_BADGE[data.businessType] ? <Text style={styles.type}>{BUSINESS_BADGE[data.businessType]}</Text> : null}
           <View style={styles.ratingRow}>
             <Ionicons name="star" size={15} color={COLORS.goldDeep} />
             <Text style={styles.rating}>{rated ? `${data.rating.average.toFixed(1)} (${data.rating.count} ratings)` : 'New · no ratings yet'}</Text>
@@ -128,6 +131,8 @@ export default function SalonDetailScreen({ route, navigation }) {
             ))}
           </View>
 
+          <PortfolioGrid photos={data.portfolio} />
+
           <SalonReviews salonId={id} onEdit={(bookingId) => navigation.navigate('Review', { bookingId })} />
         </View>
       </ScrollView>
@@ -149,6 +154,7 @@ const styles = StyleSheet.create({
   initial: { fontSize: 56, fontWeight: '700', color: COLORS.gold, fontFamily: FONT.heading },
   pad: { padding: 18, marginTop: -26, backgroundColor: COLORS.cream, borderTopLeftRadius: 30, borderTopRightRadius: 30, borderTopWidth: 2, borderColor: COLORS.gold },
   name: { fontSize: 27, fontWeight: '700', color: COLORS.espresso, fontFamily: FONT.heading, letterSpacing: 0.3 },
+  type: { alignSelf: 'flex-start', marginTop: 6, backgroundColor: COLORS.gold, borderRadius: RADIUS.pill, paddingHorizontal: 10, paddingVertical: 3, overflow: 'hidden', fontSize: 12, fontWeight: '700', color: COLORS.espresso },
   ratingRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 6 },
   rating: { fontSize: 14, fontWeight: '600', color: COLORS.ink },
   dirBtn: { marginTop: 12 },

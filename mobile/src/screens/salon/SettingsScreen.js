@@ -34,7 +34,7 @@ function Field({ label, children }) {
 }
 
 // Owner and Manager can read the salon's settings. Only the Owner can change them.
-// Opening hours are shown here; changing them is done on the website for now.
+// Opening hours and holidays are shown here; the Owner edits them on the Opening hours screen.
 export default function SettingsScreen({ navigation }) {
   const { role, activeSalonId } = useAuth()
   const canWrite = roleCan(role, 'settings.write')
@@ -82,7 +82,7 @@ export default function SettingsScreen({ navigation }) {
               label="Booking page is live"
               value={Boolean(salon.publicBookingEnabled)}
               onValueChange={(next) => canWrite && !toggle.isPending && toggle.mutate(next)}
-              hint={canWrite ? 'When on, customers can find your salon and book online.' : 'Only the owner can change this.'}
+              hint={canWrite ? `When on, customers can find your ${salon.businessType === 'freelancer' ? 'business' : 'salon'} and book online.` : 'Only the owner can change this.'}
             />
             {blockers.length > 0 ? (
               <View style={styles.blockers}>
@@ -100,7 +100,7 @@ export default function SettingsScreen({ navigation }) {
             ) : null}
           </Card>
 
-          <SectionTitle>Salon details</SectionTitle>
+          <SectionTitle>{salon.businessType === 'freelancer' ? 'Business details' : 'Salon details'}</SectionTitle>
           <Card>
             <Field label="Booking address (slug)">{salon.slug}</Field>
             <Field label="Owner">{salon.ownerContact?.name}</Field>
@@ -114,6 +114,13 @@ export default function SettingsScreen({ navigation }) {
           </Card>
           {canWrite ? <Button title="Edit details" onPress={() => navigation.navigate('SettingsForm', { salon })} /> : null}
 
+          {['home_studio', 'freelancer'].includes(salon.businessType) ? (
+            <>
+              <SectionTitle>Portfolio</SectionTitle>
+              <Button title={`Work photos (${salon.portfolio?.length ?? 0})`} icon="images-outline" variant="secondary" onPress={() => navigation.navigate('Portfolio')} />
+            </>
+          ) : null}
+
           <SectionTitle>Opening hours</SectionTitle>
           <Card>
             {DAYS.map(([key, label]) => {
@@ -125,8 +132,8 @@ export default function SettingsScreen({ navigation }) {
                 </View>
               )
             })}
-            <Text style={styles.muted}>Changing opening hours is done on the website for now.</Text>
           </Card>
+          {canWrite ? <Button title="Edit opening hours" onPress={() => navigation.navigate('HoursForm', { salon })} /> : null}
 
           {salon.holidays?.length ? (
             <>

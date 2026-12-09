@@ -42,6 +42,16 @@ test('type and location can be chosen at creation and are validated', async () =
   assert.equal(salon.serviceModes.salonVisit, false)
 })
 
+test('business type cannot be changed after creation, saving the same type is fine', async () => {
+  const s = await setup('bt5@x.com', 'bt-five')
+  await h.models.Salon.updateOne({ _id: s.salonId }, { businessType: 'freelancer' })
+  const changed = await s.patch({ businessType: 'salon' })
+  assert.equal(changed.status, 409)
+  assert.equal(changed.body.error.code, 'BUSINESS_TYPE_LOCKED')
+  assert.equal((await s.patch({ businessType: 'freelancer', about: 'Bridal artist' })).status, 200)
+  assert.equal((await h.models.Salon.findById(s.salonId).lean()).businessType, 'freelancer')
+})
+
 test('service location limits what customers can book', async () => {
   const s = await setup('bt3@x.com', 'bt-three')
   const service = (await s.addService(makeup)).body.data.service
