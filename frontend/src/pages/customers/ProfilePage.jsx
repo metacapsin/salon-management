@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom'
 import { Box, Button, Paper, Typography } from '@mui/material'
 import SiteShell from '../../components/site/SiteShell'
 import { useCustomer } from '../../customer/CustomerAuthContext'
@@ -24,12 +23,6 @@ export default function ProfilePage() {
             </div>
           ))}
           <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5, mt: 1 }}>
-            <Button component={Link} to="/for-customers/bookings" variant="contained" sx={{ '&&': { color: '#fff' } }}>
-              My bookings
-            </Button>
-            <Button component={Link} to="/for-customers/salons" variant="outlined">
-              Find a salon
-            </Button>
             <Button color="error" onClick={logout}>
               Log out
             </Button>

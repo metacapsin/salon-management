@@ -2,6 +2,7 @@
 export const CUSTOMER_HOME = '/for-customers'
 export const SALONS = '/for-customers/salons'
 export const OWNER_HOME = '/owners'
+export const MY_BOOKINGS = '/for-customers/bookings'
 
 // Company ke contact details (glamorahq.com wale).
 export const CONTACT = {
@@ -35,7 +36,7 @@ export const MENU = {
   customer: [
     { label: 'Home', to: CUSTOMER_HOME },
     { label: 'Find Salons', to: SALONS },
-    { label: 'My Bookings', to: '/for-customers/bookings' },
+    { label: 'My Bookings', to: MY_BOOKINGS },
     { label: 'Profile', to: '/for-customers/profile' },
   ],
   owner: [

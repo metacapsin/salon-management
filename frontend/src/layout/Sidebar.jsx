@@ -3,7 +3,7 @@ import { useAuth } from '../auth/AuthContext'
 import { roleCan } from '../auth/permissions'
 import useIsFreelancer from '../auth/useIsFreelancer'
 import Icon from '../components/Icon'
-import { MAIN_NAV } from './navItems'
+import { ADMIN_NAV, MAIN_NAV } from './navItems'
 
 // Left side ka menu. Props: isOpen (mobile par khula hai?), onNavigate (link dabane par menu band karne ke liye).
 export default function Sidebar({ isOpen, onNavigate, onToggle, collapsed }) {
@@ -39,6 +39,13 @@ export default function Sidebar({ isOpen, onNavigate, onToggle, collapsed }) {
 
       <nav className="gl-nav" aria-label="Main">
         <ul>{visible(MAIN_NAV).map(renderLink)}</ul>
+        {/* Team & roles aur Audit history: sirf unko dikhte hain jinke paas permission hai */}
+        {visible(ADMIN_NAV).length > 0 ? (
+          <>
+            <p className="gl-nav__heading">Admin</p>
+            <ul>{visible(ADMIN_NAV).map(renderLink)}</ul>
+          </>
+        ) : null}
       </nav>
     </aside>
   )

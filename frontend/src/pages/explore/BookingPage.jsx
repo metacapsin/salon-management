@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Alert, Box, Button, Paper, Typography } from '@mui/material'
 import { getSalonDetail } from '../../api/publicApi'
 import { useCustomer } from '../../customer/CustomerAuthContext'
@@ -9,6 +9,7 @@ import BookingForm from '../../features/explore/BookingForm'
 import SalonCover from '../../features/explore/SalonCover'
 import SalonMap from '../../features/explore/SalonMap'
 import PortfolioGallery from '../../features/explore/PortfolioGallery'
+import useUpcomingCount from '../../features/explore/useUpcomingCount'
 import CustomerBell from '../../features/reviews/CustomerBell'
 import { formatMoney } from '../../utils/formatMoney'
 import Logo from '../landing/Logo'
@@ -39,9 +40,14 @@ function Booked({ booking }) {
         </Typography>
       )}
       <Typography color="text.secondary">Total {formatMoney(booking.total)}, {booking.travelCharge > 0 && ` including ${formatMoney(booking.travelCharge)} travel charge`}, {booking.mode === 'home' ? 'pay at your home' : 'pay at the salon'}. You will get a call to confirm.</Typography>
-      <Button component={Link} to="/for-customers/salons" variant="contained" sx={{ '&&': { color: '#fff' } }}>
-        Back to salons
-      </Button>
+      <Box sx={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 1.5 }}>
+        <Button component={Link} to="/for-customers/bookings" variant="contained" sx={{ '&&': { color: '#fff' } }}>
+          View My Bookings
+        </Button>
+        <Button component={Link} to="/for-customers/salons" variant="outlined">
+          Back to salons
+        </Button>
+      </Box>
     </Paper>
   )
 }
@@ -80,7 +86,14 @@ export default function BookingPage() {
   const { salonId } = useParams()
   const { customer, logout } = useCustomer()
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
+  const upcoming = useUpcomingCount(Boolean(customer))
   const [booking, setBooking] = useState(null)
+  // Booking ban jaane par My Bookings ki list aur header ka count turant naya ho jaye
+  const onBooked = (created) => {
+    setBooking(created)
+    queryClient.invalidateQueries({ queryKey: ['public', 'my-bookings'] })
+  }
   // Naya page hamesha upar se dikhe (Explore ki scroll position yahan na aaye)
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -98,11 +111,11 @@ export default function BookingPage() {
             <Logo />
           </Link>
           <div className="ex-header__user">
-            <Link to="/for-customers/salons" style={{ color: '#fff', textDecoration: 'none' }}>
+            <Link to="/for-customers/salons" style={{ color: "#fff", textDecoration: "none" }}>
               All salons
             </Link>
             <Link to="/for-customers/bookings" style={{ color: '#fff', textDecoration: 'none' }}>
-              My bookings
+              My bookings{upcoming > 0 ? ` (${upcoming})` : ''}
             </Link>
             {customer && (
               <>
@@ -138,7 +151,7 @@ export default function BookingPage() {
             <>
               <Box sx={{ display: 'grid', gap: 3, gridTemplateColumns: { xs: '1fr', md: '1fr 360px' }, alignItems: 'start' }}>
                 <Paper variant="outlined" sx={{ p: { xs: 2, md: 3 }, borderRadius: 3, order: { xs: 2, md: 1 } }}>
-                  {customer ? <BookingForm salon={salon} onBooked={setBooking} /> : <LoginToBook salon={salon} />}
+                  {customer ? <BookingForm salon={salon} onBooked={onBooked} /> : <LoginToBook salon={salon} />}
                   <PortfolioGallery photos={salon.portfolio} />
                 </Paper>
 

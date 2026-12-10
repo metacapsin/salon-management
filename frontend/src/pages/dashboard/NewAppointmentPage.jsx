@@ -67,6 +67,9 @@ export default function NewAppointmentPage() {
   const mode = canHome && (values.mode === 'home' || !canSalon) ? 'home' : 'salon'
   const travelCharge = mode === 'home' ? (salonQuery.data?.salon?.travelCharge ?? salonQuery.data?.salon?.travel?.charge ?? 0) : 0
 
+  // Koi din ke ghante set na hon to kabhi slot nahi banega; saaf bata do
+  const hoursMissing = Boolean(salonQuery.data?.salon) && !Object.values(salonQuery.data.salon.weeklyHours ?? {}).some((list) => list?.length)
+
   const canLoadSlots = Boolean(values.serviceId && values.date && values.date >= dateISO())
   const slots = useQuery({
     queryKey: ['salon', activeSalonId, 'slots', values.date, values.serviceId, values.staffId, mode],
@@ -159,7 +162,8 @@ export default function NewAppointmentPage() {
   let slotHint = 'Choose a service and a date to see available times.'
   if (slots.isFetching) slotHint = 'Loading available times...'
   else if (slots.isError) slotHint = friendlyError(slots.error)
-  else if (canLoadSlots) slotHint = freeSlots.length === 0 ? 'No free times on this day. Try another date or staff member.' : ''
+  else if (canLoadSlots && freeSlots.length === 0) slotHint = hoursMissing ? 'Opening hours are not set, so no time can be booked. Set them in Settings.' : 'No free times on this day. Try another date or staff member.'
+  else if (canLoadSlots) slotHint = ''
 
   return (
     <div className="gl-dashboard">

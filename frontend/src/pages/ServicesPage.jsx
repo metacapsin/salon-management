@@ -114,11 +114,14 @@ function ServiceDialog({ service, serviceLocation, onClose, onSaved }) {
           <Box>
             <Typography variant="subtitle2">Where is this service given?</Typography>
             <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
-              <Controller
-                name="atSalon"
-                control={control}
-                render={({ field: f }) => <FormControlLabel control={<Checkbox checked={f.value} onChange={(e) => f.onChange(e.target.checked)} />} label="At the salon" />}
-              />
+              {/* Sirf customer ke ghar par kaam karne wale business me salon wala option nahi dikhta (purani service me ho to dikhta rahe) */}
+              {(serviceLocation !== 'customer_home' || service?.atSalon) && (
+                <Controller
+                  name="atSalon"
+                  control={control}
+                  render={({ field: f }) => <FormControlLabel control={<Checkbox checked={f.value} onChange={(e) => f.onChange(e.target.checked)} />} label="At the salon" />}
+                />
+              )}
               <Controller
                 name="atHome"
                 control={control}

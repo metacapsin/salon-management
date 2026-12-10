@@ -9,8 +9,6 @@ import { useAuth } from '../auth/AuthContext'
 import HoursEditor from '../features/settings/HoursEditor'
 import SalonForm from '../features/settings/SalonForm'
 
-const STEPS = ['Salon details', 'Opening hours', 'Finish']
-
 // Owner ka onboarding (SRS section 4.1): salon banao, hours set karo, checklist dekho.
 // Services, staff aur publish baad ke modules me judte hain; abhi unhe "not yet available" nahi, sirf checklist me likha hai.
 export default function OnboardingPage() {
@@ -20,6 +18,10 @@ export default function OnboardingPage() {
   const [step, setStep] = useState(0)
   // Sirf is page par naye bane salon ki id (header ke liye AuthContext bhi isi ko active banata hai)
   const [createdSalonId, setCreatedSalonId] = useState(null)
+  const [createdType, setCreatedType] = useState('salon')
+  // Form me chuna gaya business type (SalonForm batata he); freelancer ke liye "salon" ki jagah "business" likhte hain
+  const noun = createdType === 'freelancer' ? 'business' : 'salon'
+  const steps = [`${noun === 'business' ? 'Business' : 'Salon'} details`, 'Opening hours', 'Finish']
 
   const summary = useQuery({
     queryKey: ['salon', activeSalonId, 'current'],
@@ -51,7 +53,7 @@ export default function OnboardingPage() {
     <Container maxWidth="md" sx={{ py: { xs: 3, md: 5 } }}>
       <Box sx={{ display: 'flex', alignItems: 'center', mb: 2, gap: 2 }}>
         <Typography variant="h4" component="h1" sx={{ fontWeight: 800, color: 'primary.main', flexGrow: 1 }}>
-          {memberships.length > 0 && !createdSalonId ? 'Add a salon' : 'Set up your salon'}
+          {memberships.length > 0 && !createdSalonId ? `Add a ${noun}` : `Set up your ${noun}`}
         </Typography>
         {memberships.length === 0 && (
           <Button onClick={logout} variant="outlined">
@@ -66,7 +68,7 @@ export default function OnboardingPage() {
       </Box>
 
       <Stepper activeStep={step} alternativeLabel sx={{ mb: 3 }}>
-        {STEPS.map((label) => (
+        {steps.map((label) => (
           <Step key={label}>
             <StepLabel>{label}</StepLabel>
           </Step>
@@ -74,7 +76,7 @@ export default function OnboardingPage() {
       </Stepper>
 
       <Paper sx={{ p: { xs: 2, md: 3 } }}>
-        {step === 0 && <SalonForm mode="create" submitLabel="Create salon" onSubmit={handleCreate} />}
+        {step === 0 && <SalonForm mode="create" submitLabel={`Create ${noun}`} onSubmit={handleCreate} onBusinessTypeChange={setCreatedType} />}
 
         {step === 1 && (
           <>
@@ -93,7 +95,7 @@ export default function OnboardingPage() {
         {step === 2 && (
           <>
             <Alert severity="success" sx={{ mb: 2 }}>
-              Your salon is created. A few things are still needed before the booking page can be published.
+              Your {noun} is created. A few things are still needed before the booking page can be published.
             </Alert>
             <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
               Setup checklist
@@ -103,7 +105,7 @@ export default function OnboardingPage() {
                 <ListItemIcon>
                   <CheckIcon color="success" />
                 </ListItemIcon>
-                <ListItemText primary="Salon created" />
+                <ListItemText primary={noun === 'business' ? 'Business created' : 'Salon created'} />
               </ListItem>
               {(summary.data?.publishBlockers ?? []).map((text) => (
                 <ListItem key={text}>

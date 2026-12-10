@@ -22,3 +22,8 @@ export const unmarkReviewHelpful = (id) => publicRequest(`/public/reviews/${id}/
 // Customer ki apni appointments
 export const getMyBookings = () => publicRequest('/public/my-bookings').then((r) => r.data.bookings)
 export const cancelMyBooking = (id) => publicRequest(`/public/my-bookings/${id}/cancel`, { method: 'POST' }).then((r) => r.data.booking)
+
+// Pasandida (favourite) salons
+export const getFavourites = () => publicRequest('/public/favourites').then((r) => r.data.salons)
+export const addFavourite = (id) => publicRequest(`/public/favourites/${id}`, { method: 'PUT' }).then((r) => r.data)
+export const removeFavourite = (id) => publicRequest(`/public/favourites/${id}`, { method: 'DELETE' }).then((r) => r.data)

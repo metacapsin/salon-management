@@ -1,3 +1,5 @@
+import Icon from '../../components/Icon'
+import useFavourites from '../favourites/useFavourites'
 import PhotoSlider from './PhotoSlider'
 import { photosOf } from './salonPhotos'
 import { BUSINESS_BADGE } from './businessBadge'
@@ -9,6 +11,7 @@ const MAX_TAGS = 3
 // "View Details" popup kholta hai (services, map, owner); "Book Now" booking page par le jaata hai (login nahi to pehle login page). View Details me login nahi chahiye.
 export default function SalonCard({ salon, onOpen, onBook }) {
   const { average, count } = salon.rating
+  const fav = useFavourites() // login wale customer ko dil (heart) dikhta hai
   const extraTags = salon.tags.length - MAX_TAGS
 
   return (
@@ -23,6 +26,11 @@ export default function SalonCard({ salon, onOpen, onBook }) {
           }
         />
         {salon.offer && <span className="ex-card__offer">🏷️ {salon.offer.text}</span>}
+        {fav.enabled && (
+          <button type="button" className={fav.isFavourite(salon.id) ? 'ex-card__fav is-on' : 'ex-card__fav'} disabled={fav.busy} aria-pressed={fav.isFavourite(salon.id)} aria-label={`${fav.isFavourite(salon.id) ? 'Remove' : 'Add'} ${salon.name} ${fav.isFavourite(salon.id) ? 'from' : 'to'} favourites`} onClick={() => fav.toggle(salon.id)}>
+            <Icon name="heart" size={18} />
+          </button>
+        )}
         <span className="ex-card__aud">{AUDIENCE_LABEL[salon.audience]}</span>
       </div>
 

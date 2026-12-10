@@ -4,7 +4,6 @@ import { useAuth } from '../../auth/AuthContext'
 import Icon from '../../components/Icon'
 import { CUSTOMER_HOME, dashboardPath, OWNER_HOME, SALONS, SIDEBAR_LINKS } from '../../components/site/siteLinks'
 import { useCustomer } from '../../customer/CustomerAuthContext'
-import CustomerBell from '../../features/reviews/CustomerBell'
 import Logo from './Logo'
 
 // Header ke dahine wale main button: customer ko salon khojna, salon owner ko dashboard.
@@ -24,13 +23,9 @@ function useAccountLinks(variant) {
   const links = []
   if (variant !== 'owner') {
     if (customer.status === 'authenticated') {
-      links.push(
-        { label: 'My Bookings', to: '/for-customers/bookings' },
-        { label: 'Profile', to: '/for-customers/profile' },
-        { label: 'Log out', onClick: customer.logout },
-      )
+      links.push({ label: 'Log out', onClick: customer.logout })
     } else {
-      links.push({ label: 'Customer Login', to: '/for-customers/login' }, { label: 'My Bookings', to: '/for-customers/bookings' })
+      links.push({ label: 'Customer Login', to: '/for-customers/login' })
     }
   }
   if (variant !== 'customer' && status !== 'authenticated') links.push({ label: 'Salon Owner Login', to: '/login' })
@@ -40,7 +35,6 @@ function useAccountLinks(variant) {
 // Upar ki patti: logo, do main links, main button aur hamburger. Baaki sab sidebar me.
 // Photo ke upar saaf dikhti hai, scroll karte hi gehre brown me badal jaati hai.
 export default function LandingNavbar({ variant = 'home', solid = false }) {
-  const customer = useCustomer()
   const actions = useMainActions(variant)
   const account = useAccountLinks(variant)
   const [scrolled, setScrolled] = useState(false)
@@ -103,7 +97,6 @@ export default function LandingNavbar({ variant = 'home', solid = false }) {
         </nav>
 
         <div className="sn-right">
-          {variant === 'customer' && customer.status === 'authenticated' && <CustomerBell />}
           {actions.map((action, index) => (
             <Link key={action.label} to={action.to} className={`lp-btn lp-btn--sm sn-cta ${index === actions.length - 1 ? 'lp-btn--gold' : 'lp-btn--glass'}`}>
               {action.label}

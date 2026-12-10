@@ -36,7 +36,6 @@ const SIDEBAR_TEXT = '#e9dccd'
 // Menu me sirf wahi dikhta hai jo us role ke liye allowed hai. (Server phir bhi har request par check karta hai.)
 const NAV = [
   { to: '/', label: 'Today', icon: <DashboardIcon />, end: true },
-  { to: '/team', label: 'Team', icon: <GroupIcon />, capability: 'users.read' },
   { to: '/settings', label: 'Salon settings', icon: <SettingsIcon />, capability: 'settings.read' },
   { to: '/audit', label: 'Audit history', icon: <HistoryIcon />, capability: 'audit.read' },
 ]

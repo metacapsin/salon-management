@@ -12,7 +12,9 @@ export default function CustomerLoginPage() {
   const { status } = useCustomer()
   const navigate = useNavigate()
   const location = useLocation()
-  const goTo = location.state?.from?.pathname ? `${location.state.from.pathname}${location.state.from.search ?? ''}` : '/for-customers/salons'
+  // Login ke baad wahi page jahan jaana tha (My Bookings, booking). Seedha "Customer Login" se aaye to Find a Salon.
+  const from = location.state?.from
+  const goTo = from?.pathname ? `${from.pathname}${from.search ?? ''}` : '/for-customers/salons'
 
   if (status === 'authenticated') return <Navigate to={goTo} replace />
 

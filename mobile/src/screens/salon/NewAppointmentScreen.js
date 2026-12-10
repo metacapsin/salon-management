@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react'
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { createBooking, fetchServices, fetchSlots, fetchStaff } from '../../api/salonApi'
+import { createBooking, fetchSalonSettings, fetchServices, fetchSlots, fetchStaff } from '../../api/salonApi'
 import { friendlyError } from '../../api/client'
 import { useAuth } from '../../auth/AuthContext'
+import { roleCan } from '../../auth/permissions'
 import Button from '../../components/Button'
 import { Card, Screen, SectionTitle } from '../../components/Screen'
 import TextField from '../../components/TextField'
@@ -32,9 +33,14 @@ function nextDays(count = 31) {
 // New appointment made by the salon team (Owner / Manager / Receptionist). The server decides which times are free
 // (salon hours, staff shifts, existing appointments) and checks the chosen time again when saving.
 export default function NewAppointmentScreen({ navigation }) {
-  const { activeSalonId } = useAuth()
+  const { activeSalonId, role } = useAuth()
   const queryClient = useQueryClient()
   const days = useMemo(() => nextDays(), [])
+  const settings = useQuery({ queryKey: ['settings', activeSalonId], queryFn: fetchSalonSettings })
+  const salonHours = settings.data?.salon?.weeklyHours
+  // No opening hours at all means no time can ever be free, so say that instead of "try another day".
+  const hoursMissing = Boolean(settings.data?.salon) && !Object.values(salonHours ?? {}).some((list) => list?.length)
+  const canEditHours = roleCan(role, 'settings.write')
 
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
@@ -132,6 +138,7 @@ export default function NewAppointmentScreen({ navigation }) {
   if (!serviceId) slotHint = 'Choose a service to see the free times.'
   else if (slots.isFetching) slotHint = 'Loading free times…'
   else if (slots.isError) slotHint = friendlyError(slots.error)
+  else if (hoursMissing && freeSlots.length === 0) slotHint = canEditHours ? 'Opening hours are not set, so no time can be booked.' : 'Opening hours are not set. Ask the owner to set them.'
   else if (freeSlots.length === 0) slotHint = 'No free time on this day. Try another day or another staff member.'
 
   return (
@@ -183,6 +190,9 @@ export default function NewAppointmentScreen({ navigation }) {
 
       <SectionTitle>Time</SectionTitle>
       {slotHint ? <Text style={styles.muted}>{slotHint}</Text> : null}
+      {hoursMissing && canEditHours && serviceId && !slots.isFetching && freeSlots.length === 0 ? (
+        <Button title="Set opening hours" onPress={() => navigation.navigate('HoursForm', { salon: settings.data.salon })} />
+      ) : null}
       {slots.isFetching && serviceId ? <ActivityIndicator color={COLORS.brown} style={{ marginBottom: 8 }} /> : null}
       <View style={styles.wrap}>
         {freeSlots.map((s) => (

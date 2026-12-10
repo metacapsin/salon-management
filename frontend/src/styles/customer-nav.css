@@ -1,0 +1,23 @@
+/* Customer navigation: desktop par chhoti patti, mobile par neeche fixed bar. Brown #2e1b0f / gold #e6c767. */
+.cn-link { display: flex; align-items: center; gap: 8px; color: #6b5444; text-decoration: none; font-weight: 600; font-size: .92rem; }
+.cn-icon { position: relative; display: grid; place-items: center; }
+.cn-badge { position: absolute; top: -6px; right: -9px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; background: #e6c767; color: #2e1b0f; font-size: 11px; font-weight: 800; display: grid; place-items: center; }
+
+.cn-top { background: #fff; border-bottom: 1px solid #eadfd3; position: sticky; top: 82px; z-index: 20; }
+.cn-top__inner { display: flex; justify-content: safe center; gap: 2px; overflow-x: auto; scrollbar-width: none; padding-top: 8px; padding-bottom: 8px; }
+.cn-top .cn-link { padding: 8px 12px; white-space: nowrap; font-size: .88rem; border-radius: 999px; }
+.cn-top .cn-link:hover { background: #f6efe4; }
+.cn-top .cn-link.is-active { background: #2e1b0f; color: #e6c767; }
+.cn-top .cn-icon svg { width: 18px; height: 18px; }
+
+.cn-bottom { display: none; }
+
+@media (max-width: 767px) {
+  .cn-top { display: none; }
+  .cn-bottom { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; background: #2e1b0f; border-top: 1px solid rgba(230, 199, 103, .35); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); }
+  .cn-bottom .cn-link { flex-direction: column; gap: 2px; padding: 6px 2px; min-height: 52px; justify-content: center; color: rgba(255, 255, 255, .7); font-size: .68rem; font-weight: 600; border-radius: 10px; }
+  .cn-bottom .cn-link.is-active { color: #e6c767; }
+  .cn-bottom .cn-link:focus-visible { outline: 2px solid #e6c767; }
+  /* Neeche ki bar ke peeche content na chhupe */
+  .lp.has-cn { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
+}

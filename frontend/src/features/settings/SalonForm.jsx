@@ -1,4 +1,4 @@
-import { savedPhoneForInput } from '../../utils/validators'
+import { cleanPhoneInput, savedPhoneForInput } from '../../utils/validators'
 import { useEffect, useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -17,7 +17,7 @@ import { applyServerFieldErrors, FACILITIES, salonSchema, slugify } from '../../
 // isliye ek Save sab hisse save karta he). onDirtyChange(bool) = unsaved badlav ki khabar, onErrorSection(section) = galti wale hisse par le jaao.
 const FIELD_SECTION = { businessType: 'info', serviceLocation: 'info', travelCharge: 'booking', travelGapMin: 'booking', serviceArea: 'booking', name: 'info', slug: 'info', ownerName: 'info', phone: 'info', instagramUrl: 'info', facebookUrl: 'info', youtubeUrl: 'info', about: 'info', audience: 'info', facilities: 'info', timezone: 'info', area: 'address', line1: 'address', city: 'address', state: 'address', pincode: 'address', lat: 'address', lng: 'address', receptionDiscountLimitPercent: 'booking' }
 
-export default function SalonForm({ initial, onSubmit, submitLabel, readOnly = false, mode = 'edit', section, onDirtyChange, onErrorSection }) {
+export default function SalonForm({ initial, onSubmit, submitLabel, readOnly = false, mode = 'edit', section, onDirtyChange, onErrorSection, onBusinessTypeChange }) {
   const [formError, setFormError] = useState('')
   const [saved, setSaved] = useState(false)
   const {
@@ -87,6 +87,11 @@ export default function SalonForm({ initial, onSubmit, submitLabel, readOnly = f
 
   const values = watch() // code se badli value (setValue/reset) par label sahi upar rahe, isliye
   const nameField = field(register, errors, 'name')
+  const phoneField = field(register, errors, 'phone')
+  // Onboarding page ko chuna hua business type batata he, taaki uska title aur button bhi usi ke hisaab se badlein
+  useEffect(() => {
+    onBusinessTypeChange?.(values.businessType)
+  }, [values.businessType, onBusinessTypeChange])
   const [locating, setLocating] = useState(false)
 
   async function useMyLocation() {
@@ -167,7 +172,7 @@ export default function SalonForm({ initial, onSubmit, submitLabel, readOnly = f
         slotProps={{ ...labelShrink(values.slug), htmlInput: { autoCapitalize: 'none', spellCheck: false } }}
       />
       <TextField size="small" label="Owner name" data-section="info" disabled={readOnly} {...field(register, errors, 'ownerName')} slotProps={{ ...labelShrink(values.ownerName), htmlInput: { maxLength: 35 } }} />
-      <TextField size="small" label="Contact number" type="tel" data-section="info" disabled={readOnly} {...field(register, errors, 'phone')} slotProps={labelShrink(values.phone)} />
+      <TextField size="small" label="Contact number" type="tel" data-section="info" disabled={readOnly} {...phoneField} onChange={(e) => { e.target.value = cleanPhoneInput(e.target.value); phoneField.onChange(e) }} slotProps={{ ...labelShrink(values.phone), htmlInput: { maxLength: 14, inputMode: 'tel' } }} />
       <TextField
         size="small"
         label="Instagram profile link"
@@ -208,7 +213,7 @@ export default function SalonForm({ initial, onSubmit, submitLabel, readOnly = f
         disabled={readOnly}
         {...field(register, errors, 'about')}
         slotProps={labelShrink(values.about)}
-        helperText={errors.about?.message ?? 'A short line customers see on your salon card (up to 500 characters).'}
+        helperText={errors.about?.message ?? values.businessType === 'freelancer' ? 'A short line customers see on your business card (up to 500 characters).' : 'A short line customers see on your salon card (up to 500 characters).'}
       />
       <Controller
         name="audience"
@@ -228,7 +233,7 @@ export default function SalonForm({ initial, onSubmit, submitLabel, readOnly = f
         disabled={readOnly}
         {...field(register, errors, 'area')}
         slotProps={labelShrink(values.area)}
-        helperText={errors.area?.message ?? 'For example Rohini or Bandra West. Customers find your salon by this.'}
+        helperText={errors.area?.message ?? `For example Rohini or Bandra West. Customers find your ${values.businessType === 'freelancer' ? 'business' : 'salon'} by this.`}
       />
       <TextField size="small" className="full" label="Address" data-section="address" disabled={readOnly} {...field(register, errors, 'line1')} slotProps={labelShrink(values.line1)} />
       <Box className="full" data-section="address" sx={{ display: 'grid', gap: 1.5, gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr 1fr' } }}>
@@ -271,9 +276,10 @@ export default function SalonForm({ initial, onSubmit, submitLabel, readOnly = f
           )}
         </Box>
         <Typography variant="caption" color="text.secondary">
-          Stand inside the salon and press the button. Customers see your salon on the map with this.
+          {values.businessType === 'freelancer' ? 'Stand at your base location and press the button. Customers use this to find artists near them.' : 'Stand inside the salon and press the button. Customers see your salon on the map with this.'}
         </Typography>
       </Box>
+      {values.businessType !== 'freelancer' && (
       <Box className="full" data-section="info">
         <Typography variant="subtitle2" sx={{ mb: 1 }}>
           Facilities
@@ -300,13 +306,14 @@ export default function SalonForm({ initial, onSubmit, submitLabel, readOnly = f
           )}
         />
       </Box>
+      )}
       {/* Version 1 me ek hi timezone (SRS section 3). readOnly rakha hai, disabled nahi, taaki value form ke saath jaaye. */}
       <TextField
         size="small"
         label="Timezone"
         data-section="info"
         {...field(register, errors, 'timezone')}
-        helperText={errors.timezone?.message ?? 'All salons use Asia/Kolkata in this version.'}
+        helperText={errors.timezone?.message ?? `All ${values.businessType === 'freelancer' ? 'businesses' : 'salons'} use Asia/Kolkata in this version.`}
         slotProps={{ htmlInput: { readOnly: true } }}
       />
       {mode === 'edit' && (

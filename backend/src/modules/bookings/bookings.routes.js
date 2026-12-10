@@ -4,7 +4,7 @@ const ApiError = require('../../utils/apiError')
 const { sendSuccess } = require('../../utils/response')
 const { z, objectId, mobile, personName, isoDate, addressText, pincode } = require('../../utils/schemas')
 const { placesOf } = require('../salons/listing')
-const { isSolo, rulesFor, travelChargeFor, lockCalendar } = require('./rules')
+const { isSolo, rulesFor, travelChargeFor, lockCalendar, staffPool, pickStaff, staffSlots, slotTaken } = require('./rules')
 const { validate } = require('../../middleware/common')
 const { authenticate, requireSalon, can } = require('../../middleware/auth')
 const { Booking, Branch, Service, Staff } = require('../../models')
@@ -80,7 +80,10 @@ const hasOwnHours = (staff) => Object.values(staff.weeklyHours ?? {}).some((day)
 const staffFilter = (salon, staff) => (staff && !isSolo(salon) ? { staffId: staff._id } : {})
 const limitsFor = (salon, staff) => ({ ...rulesFor(salon), ...(staff ? { capacity: 1 } : {}) })
 
-async function slotsFor(salon, { date, durationMin, staff, mode }) {
+async function slotsFor(salon, { date, durationMin, staff, mode, serviceIds = [] }) {
+  // Salon me staff ho to slot tabhi free he jab koi (ya chuna hua) staff free ho
+  const pool = await staffPool(salon, serviceIds)
+  if (pool) return staffSlots(salon, pool, { date, durationMin, mode, staffId: staff?._id })
   const filter = { salonId: salon._id, date, status: { $in: OPEN_STATUSES }, ...staffFilter(salon, staff) }
   const [branch, bookings] = await Promise.all([Branch.findOne({ salonId: salon._id }).lean(), Booking.find(filter).select('startTime durationMin mode').lean()])
   const hours = staff && hasOwnHours(staff) ? { ...branch, weeklyHours: staff.weeklyHours } : branch
@@ -122,7 +125,7 @@ router.get('/slots', can('appointments.write'), validate({ query: slotsQuery }),
   const services = await chosenServices(req.salon, [serviceId])
   const staff = staffId ? await findStaff(req.salon, staffId, [serviceId]) : null
   const durationMin = services.reduce((sum, s) => sum + s.durationMin, 0)
-  sendSuccess(req, res, { slots: await slotsFor(req.salon, { date, durationMin, staff, mode }) })
+  sendSuccess(req, res, { slots: await slotsFor(req.salon, { date, durationMin, staff, mode, serviceIds: [serviceId] }) })
 })
 
 // Staff ke hisaab se salon/staff ke ghante (staff ki apni shift ho to wo)
@@ -137,6 +140,11 @@ router.get('/check', can('appointments.write'), validate({ query: checkQuery }),
   const services = await chosenServices(req.salon, [serviceId])
   const staff = staffId ? await findStaff(req.salon, staffId, [serviceId]) : null
   const durationMin = services.reduce((sum, s) => sum + s.durationMin, 0)
+  const pool = await staffPool(req.salon, [serviceId])
+  if (pool) {
+    const r = await pickStaff(req.salon, pool, { date, startTime, durationMin, mode, staffId: staff?._id })
+    return sendSuccess(req, res, { available: r.ok, endTime: r.endTime, durationMin, ...(r.ok ? { staffName: r.staff.name } : { reason: r.reason, message: r.message }) })
+  }
   const [branch, bookings] = await Promise.all([
     Branch.findOne({ salonId: req.salon._id }).lean(),
     Booking.find({ salonId: req.salon._id, date, status: { $in: OPEN_STATUSES }, ...staffFilter(req.salon, staff) }).select('startTime durationMin mode').lean(),
@@ -178,15 +186,24 @@ router.post('/', can('appointments.write'), validate({ body: createBody }), asyn
 
   const booking = await withTransaction(async (session) => {
     await lockCalendar(salon._id, session)
+    let assigned = staff
+    const pool = await staffPool(salon, [b.serviceId], session)
+    if (pool) {
+      // Staff ke saath salon: chuna hua staff, ya "Anyone" par koi free qualified staff apne-aap
+      const picked = await pickStaff(salon, pool, { date: b.date, startTime: b.startTime, durationMin, mode: place, staffId: staff?._id, session })
+      if (!picked.ok) throw slotTaken(picked)
+      assigned = picked.staff
+    } else {
+      // Koi bhi minute (10:05) chalega, bas ghante ke andar ho aur start-end kisi booking se overlap na kare
+      const open = await Booking.find({ salonId: salon._id, date: b.date, status: { $in: OPEN_STATUSES }, ...staffFilter(salon, staff) }, null, { session })
+        .select('startTime durationMin mode')
+        .lean()
+      const branch = await Branch.findOne({ salonId: salon._id }).session(session).lean()
+      const r = checkStart({ date: b.date, startTime: b.startTime, durationMin, branch: hoursFor(branch, staff), bookings: open, timeZone: salon.timezone, staffName: staff?.name, mode: place, ...limitsFor(salon, staff) })
+      if (!r.ok) throw fieldError(409, 'SLOT_UNAVAILABLE', 'startTime', r.message)
+    }
     // Staff ki row par likhna: do log ek hi waqt par ek hi staff ko book karein to ek transaction conflict me hat jaata hai
-    if (staff) await Staff.updateOne({ _id: staff._id }, { $inc: { bookingSeq: 1 } }, { session })
-    const open = await Booking.find({ salonId: salon._id, date: b.date, status: { $in: OPEN_STATUSES }, ...staffFilter(salon, staff) }, null, { session })
-      .select('startTime durationMin mode')
-      .lean()
-    const branch = await Branch.findOne({ salonId: salon._id }).lean()
-    // Koi bhi minute (10:05) chalega, bas ghante ke andar ho aur start-end kisi booking se overlap na kare
-    const r = checkStart({ date: b.date, startTime: b.startTime, durationMin, branch: hoursFor(branch, staff), bookings: open, timeZone: salon.timezone, staffName: staff?.name, mode: place, ...limitsFor(salon, staff) })
-    if (!r.ok) throw fieldError(409, 'SLOT_UNAVAILABLE', 'startTime', r.message)
+    if (assigned) await Staff.updateOne({ _id: assigned._id }, { $inc: { bookingSeq: 1 } }, { session })
     const subtotal = services.reduce((sum, s) => sum + s.price, 0)
     const [created] = await Booking.create(
       [
@@ -194,8 +211,8 @@ router.post('/', can('appointments.write'), validate({ body: createBody }), asyn
           salonId: salon._id,
           customerName: b.customerName,
           customerPhone: b.customerPhone,
-          staffId: staff?._id ?? null,
-          staffName: staff?.name ?? '',
+          staffId: assigned?._id ?? null,
+          staffName: assigned?.name ?? '',
           note: b.note,
           mode: place,
           address: place === 'home' ? b.address : '',
@@ -212,7 +229,7 @@ router.post('/', can('appointments.write'), validate({ body: createBody }), asyn
       ],
       { session },
     )
-    await recordAudit(req, { action: 'booking.created', entityType: 'booking', entityId: created._id, changes: { date: b.date, startTime: b.startTime, staffId: staff?._id ?? null } }, { session })
+    await recordAudit(req, { action: 'booking.created', entityType: 'booking', entityId: created._id, changes: { date: b.date, startTime: b.startTime, staffId: assigned?._id ?? null } }, { session })
     return created
   })
   sendSuccess(req, res, { booking: present(booking) }, { status: 201 })

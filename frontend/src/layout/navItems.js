@@ -17,8 +17,6 @@ export const MAIN_NAV = [
 
 // Ye 2 pages pehle se bane hue hain (login wale kaam ke saath), isliye alag "Admin" hisse me rakhe hain.
 export const ADMIN_NAV = [
-  { to: '/team', label: 'Team & roles', icon: 'shield', capability: 'users.read' },
-  { to: '/audit', label: 'Audit history', icon: 'clock', capability: 'audit.read' },
 ]
 
 export const ALL_NAV = [...MAIN_NAV, ...ADMIN_NAV]

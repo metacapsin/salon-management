@@ -110,7 +110,8 @@ export default function SalonDetailScreen({ route, navigation }) {
 
           <View style={styles.block}>
             <Text style={styles.section}>Services</Text>
-            {Object.keys(groups).length === 0 ? <Text style={styles.muted}>This salon has not listed services yet.</Text> : null}
+            {Object.keys(groups).length === 0 ? <Text style={styles.muted}>{data.businessType === 'freelancer' ? 'This artist has not listed services yet.' : 'This salon has not listed services yet.'}</Text> : null}
+            {data.travel?.charge > 0 ? <Text style={styles.muted}>Home visit travel charge: {formatMoney(data.travel.charge)}</Text> : null}
             {Object.entries(groups).map(([category, list]) => (
               <View key={category}>
                 <Text style={styles.category}>{category}</Text>

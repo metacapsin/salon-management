@@ -95,13 +95,15 @@ export default function SettingsFormScreen({ navigation, route }) {
         <TextField label="Phone" value={phone} onChangeText={(v) => setPhone(cleanPhoneInput(v))} error={errors.phone} keyboardType="phone-pad" maxLength={PHONE_INPUT_MAX_LENGTH} />
         <TextField label="About" value={about} onChangeText={setAbout} error={errors.about} multiline maxLength={500} style={styles.multiline} />
         <ChoiceChips label="Who is it for" options={Object.keys(AUDIENCES)} value={audience} onChange={setAudience} error={errors.audience} />
-        <MultiChips
-          label="Facilities"
-          options={Object.entries(FACILITY_LABELS).map(([value, label]) => ({ value, label }))}
-          selected={facilities}
-          onChange={setFacilities}
-          error={errors.facilities}
-        />
+        {salon.businessType !== 'freelancer' ? (
+          <MultiChips
+            label="Facilities"
+            options={Object.entries(FACILITY_LABELS).map(([value, label]) => ({ value, label }))}
+            selected={facilities}
+            onChange={setFacilities}
+            error={errors.facilities}
+          />
+        ) : null}
         <TextField label="Address line" value={line1} onChangeText={setLine1} error={errors['address.line1']} maxLength={200} />
         <TextField label="Area" value={area} onChangeText={setArea} error={errors['address.area']} maxLength={100} />
         <TextField label="City" value={city} onChangeText={setCity} error={errors['address.city']} maxLength={100} />

@@ -127,31 +127,6 @@ export async function removeReviewReply(id) {
   return data.review
 }
 
-// Team & roles (same server routes as the website). Reading needs users.read; invite / change / cancel need users.manage (owner only).
-export async function fetchTeam() {
-  const { data } = await request('/users?page=1&pageSize=50')
-  return data.members
-}
-
-export async function fetchInvitations() {
-  const { data } = await request('/users/invitations?page=1&pageSize=50')
-  return data.invitations
-}
-
-// The server emails a one-time link that expires in 48 hours.
-export async function inviteMember({ email, role }) {
-  await request('/users/invitations', { method: 'POST', body: { email, role } })
-}
-
-export async function revokeInvitation(id) {
-  await request(`/users/invitations/${id}`, { method: 'DELETE' })
-}
-
-// body: { role } or { active }. The server refuses to leave a salon without an active owner (code LAST_OWNER).
-export async function updateMember(userId, body) {
-  await request(`/users/${userId}`, { method: 'PATCH', body })
-}
-
 // Audit history of the active salon, newest first. Read only; needs audit.read (owner, manager).
 export async function fetchSalonAudit({ page = 1, pageSize = 20 }) {
   const { data, meta } = await request(`/audit-events?page=${page}&pageSize=${pageSize}`)

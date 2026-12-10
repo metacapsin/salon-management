@@ -15,16 +15,18 @@ import { COLORS } from '../../config/theme'
 // and the server checks the role again on save.
 export default function ServiceFormScreen({ navigation, route }) {
   const existing = route.params?.service
-  const { activeSalonId } = useAuth()
+  const { activeSalonId, activeSalon } = useAuth()
   const queryClient = useQueryClient()
+  // A freelance artist only works at the customer's home, so the "at the salon" switch is hidden (kept if an old service already has it on), same as the website.
+  const homeOnly = activeSalon?.businessType === 'freelancer'
 
   const [name, setName] = useState(existing?.name ?? '')
   const [category, setCategory] = useState(existing?.category ?? 'Other')
   const [description, setDescription] = useState(existing?.description ?? '')
   const [price, setPrice] = useState(existing ? String(existing.price) : '')
   const [duration, setDuration] = useState(existing ? String(existing.durationMin) : '30')
-  const [atSalon, setAtSalon] = useState(existing?.atSalon ?? true)
-  const [atHome, setAtHome] = useState(existing?.atHome ?? false)
+  const [atSalon, setAtSalon] = useState(existing?.atSalon ?? !homeOnly)
+  const [atHome, setAtHome] = useState(existing?.atHome ?? homeOnly)
   const [active, setActive] = useState(existing?.active ?? true)
   const [errors, setErrors] = useState({})
   const [formError, setFormError] = useState('')
@@ -69,7 +71,7 @@ export default function ServiceFormScreen({ navigation, route }) {
         <TextField label="Description (optional)" value={description} onChangeText={setDescription} error={errors.description} multiline maxLength={500} style={styles.multiline} />
         <TextField label="Price (₹)" value={price} onChangeText={setPrice} error={errors.price} keyboardType="number-pad" placeholder="300" />
         <TextField label="Duration (minutes, in steps of 5)" value={duration} onChangeText={setDuration} error={errors.durationMin} keyboardType="number-pad" placeholder="30" />
-        <SwitchRow label="Available at the salon" value={atSalon} onValueChange={setAtSalon} />
+        {!homeOnly || existing?.atSalon ? <SwitchRow label="Available at the salon" value={atSalon} onValueChange={setAtSalon} /> : null}
         <SwitchRow label="Available at home" value={atHome} onValueChange={setAtHome} />
         {errors.atSalon ? <Text style={styles.error}>{errors.atSalon}</Text> : null}
         {existing ? <SwitchRow label="Active" value={active} onValueChange={setActive} hint="Stopped services cannot be booked, but old bills keep them." /> : null}

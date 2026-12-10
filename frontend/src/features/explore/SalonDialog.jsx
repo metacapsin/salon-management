@@ -23,7 +23,7 @@ function Header({ detail, loggedIn }) {
         <Avatar sx={{ bgcolor: '#e6c767', width: 52, height: 52, fontWeight: 700 }}>{(detail.owner.name || 'O').charAt(0)}</Avatar>
         <Box sx={{ minWidth: 0, flexGrow: 1 }}>
           <Typography variant="overline" color="text.secondary" sx={{ lineHeight: 1.2 }}>
-            Salon owner
+            {detail.businessType === 'freelancer' ? 'Makeup artist' : 'Salon owner'}
           </Typography>
           <Typography sx={{ fontWeight: 700 }}>{detail.owner.name || 'Not added'}</Typography>
           {detail.owner.phone ? (
@@ -65,7 +65,7 @@ function Services({ detail }) {
           Services and charges
         </Typography>
         {detail.services.length === 0 ? (
-          <Typography color="text.secondary">This salon has not added its price list yet. Please call to ask.</Typography>
+          <Typography color="text.secondary">{detail.businessType === 'freelancer' ? 'This artist has not added a price list yet. Please call to ask.' : 'This salon has not added its price list yet. Please call to ask.'}</Typography>
         ) : (
           Object.entries(groups).map(([category, items]) => (
             <Box key={category} sx={{ mt: 1.5 }}>
@@ -97,6 +97,7 @@ function Services({ detail }) {
 
 // Ek side ka hissa: location (map + directions) aur book karne ke buttons. Bade screen par ye alag column me rehta hai.
 function LocationSide({ detail, onBook }) {
+  const freelancer = detail.businessType === 'freelancer'
   const phoneDigits = detail.owner.phone.replace(/[^\d+]/g, '')
   return (
     <Box sx={{ display: 'grid', gap: 2, alignContent: 'start' }}>
@@ -119,17 +120,22 @@ function LocationSide({ detail, onBook }) {
         >
           Book appointment
         </Button>
+        {detail.travel?.charge > 0 && (
+          <Typography variant="body2" color="text.secondary">
+            Home visit travel charge: <strong>{formatMoney(detail.travel.charge)}</strong>
+          </Typography>
+        )}
         <Typography variant="caption" color="text.secondary" sx={{ textAlign: 'center' }}>
-          Free to book · pay at the salon
+          {freelancer ? 'Free to book · pay at your home' : 'Free to book · pay at the salon'}
         </Typography>
         {detail.services.length === 0 && (
           <Typography variant="caption" color="text.secondary">
-            Online booking opens once the salon adds its price list.
+            {freelancer ? 'Online booking opens once the artist adds a price list.' : 'Online booking opens once the salon adds its price list.'}
           </Typography>
         )}
         {detail.owner.phone && (
           <Button variant="text" size="small" component="a" href={`tel:${phoneDigits}`} sx={{ textTransform: 'none', color: 'text.secondary' }}>
-            or call the salon
+            {freelancer ? 'or call the artist' : 'or call the salon'}
           </Button>
         )}
       </Box>

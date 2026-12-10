@@ -24,6 +24,8 @@ import VerifyEmailPage from './pages/VerifyEmailPage'
 const SalonsPage = lazy(() => import('./pages/customers/SalonsPage'))
 const MyBookingsPage = lazy(() => import('./pages/customers/MyBookingsPage'))
 const ProfilePage = lazy(() => import('./pages/customers/ProfilePage'))
+const FavouritesPage = lazy(() => import('./pages/customers/FavouritesPage'))
+const NotificationsPage = lazy(() => import('./pages/customers/NotificationsPage'))
 
 // Login ke baad wale (bhaari, MUI wale) pages tabhi download hote hain jab zaroorat ho, taaki login page jaldi khule.
 const DashboardLayout = lazy(() => import('./layout/DashboardLayout'))
@@ -34,7 +36,6 @@ const OnboardingPage = lazy(() => import('./pages/OnboardingPage'))
 const EarningsPage = lazy(() => import('./pages/EarningsPage'))
 const PortfolioPage = lazy(() => import('./pages/PortfolioPage'))
 const SettingsPage = lazy(() => import('./pages/SettingsPage'))
-const TeamPage = lazy(() => import('./pages/TeamPage'))
 const ServicesPage = lazy(() => import('./pages/ServicesPage'))
 const PackagesPage = lazy(() => import('./pages/PackagesPage'))
 const BillingPage = lazy(() => import('./pages/BillingPage'))
@@ -134,6 +135,8 @@ function App() {
           <Route element={<RequireCustomer />}>
             <Route path="/for-customers/bookings" element={<MyBookingsPage />} />
             <Route path="/for-customers/profile" element={<ProfilePage />} />
+            <Route path="/for-customers/favourites" element={<FavouritesPage />} />
+            <Route path="/for-customers/notifications" element={<NotificationsPage />} />
           </Route>
           {/* Salon owner hissa (login, register aur dashboard ke raaste pehle jaise) */}
           <Route path="/owners" element={<OwnersPage />} />
@@ -214,9 +217,6 @@ function App() {
               </Route>
 
               {/* Ye pehle se bane hue pages hain (login wale kaam ke saath), ab naye dhanche ke andar khulte hain */}
-              <Route element={<RequireCapability capability="users.read" />}>
-                <Route path="/team" element={<TeamPage />} />
-              </Route>
               <Route element={<RequireCapability capability="settings.read" />}>
                 <Route path="/settings" element={<SettingsPage />} />
               </Route>

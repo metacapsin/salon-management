@@ -80,4 +80,4 @@ function checkStart({ date, startTime, durationMin, branch, bookings, timeZone, 
   return { ok: true, endTime }
 }
 
-module.exports = { CAPACITY, STEP_MIN, MAX_DAYS_AHEAD, buildSlots, checkStart, toHHMM, dateInRange, isRealDate, toMin, nowInZone }
+module.exports = { CAPACITY, STEP_MIN, MAX_DAYS_AHEAD, buildSlots, checkStart, overlaps, toHHMM, dateInRange, isRealDate, toMin, nowInZone }

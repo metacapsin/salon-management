@@ -1,7 +1,8 @@
 const express = require('express')
 const ApiError = require('../../utils/apiError')
 const { sendSuccess } = require('../../utils/response')
-const { z, objectId, personName, optionalMobile } = require('../../utils/schemas')
+const { z, objectId, personName, optionalMobile, isoDate } = require('../../utils/schemas')
+const { isRealDate } = require('../bookings/slots')
 const { validate } = require('../../middleware/common')
 const { authenticate, requireSalon, can } = require('../../middleware/auth')
 const { Staff, Service } = require('../../models')
@@ -27,7 +28,17 @@ const day = z.array(interval).max(4).refine((list) => {
 
 const weeklyHours = z.strictObject(Object.fromEntries(DAYS.map((d) => [d, day.optional()])))
 
+// Chhutti: from se to tak, dono din shaamil. Aapas me takrana nahi chahiye.
+const leave = z
+  .strictObject({ from: isoDate.refine(isRealDate, 'Choose a real date.'), to: isoDate.refine(isRealDate, 'Choose a real date.'), reason: z.string().trim().max(100).default('') })
+  .refine((l) => l.from <= l.to, { message: 'The last day of leave cannot be before the first day.', path: ['to'] })
+const leaves = z.array(leave).max(50).refine((list) => {
+  const sorted = [...list].sort((a, b) => a.from.localeCompare(b.from))
+  return sorted.every((l, n) => n === 0 || sorted[n - 1].to < l.from)
+}, 'Leave dates must not overlap.')
+
 const staffFields = {
+  leaves,
   name: personName,
   phone: optionalMobile,
   title: z.string().trim().max(60),
@@ -44,6 +55,7 @@ const createBody = z.strictObject({
   skills: staffFields.skills.default([]),
   serviceIds: staffFields.serviceIds.default([]),
   weeklyHours: staffFields.weeklyHours.default({}),
+  leaves: staffFields.leaves.default([]),
 }).omit({ active: true })
 
 const updateBody = z
@@ -65,6 +77,7 @@ function present(s) {
     skills: s.skills,
     serviceIds: s.serviceIds,
     weeklyHours: Object.fromEntries(DAYS.map((d) => [d, (hours[d] ?? []).map(({ start, end }) => ({ start, end }))])),
+    leaves: (s.leaves ?? []).map(({ from, to, reason }) => ({ from, to, reason: reason ?? '' })),
     active: s.active,
   }
 }

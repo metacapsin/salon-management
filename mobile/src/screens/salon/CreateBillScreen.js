@@ -14,7 +14,7 @@ import { todayString } from '../../utils/dates'
 import { formatPaise } from '../../utils/formatPaise'
 import { formatDate } from '../../utils/formatMoney'
 import { newRequestKey } from '../../utils/money'
-import { cleanName, cleanPhoneInput, isValidPhone, nameError, normalizePhone, PHONE_INPUT_MAX_LENGTH } from '../../utils/validators'
+import { cleanName, cleanPhoneInput, isValidPhone, nameError, normalizePhone, phoneError, PHONE_INPUT_MAX_LENGTH } from '../../utils/validators'
 
 
 const offerText = (o) => (o.discountType === 'percent' ? `${o.discountValue}% off` : `₹${o.discountValue} off`)
@@ -126,7 +126,7 @@ export default function CreateBillScreen({ navigation }) {
   return (
     <Screen>
       <Card>
-        <TextField label="Customer mobile (10 digits)" value={phone} onChangeText={changePhone} keyboardType="phone-pad" maxLength={PHONE_INPUT_MAX_LENGTH} placeholder="9876543210" />
+        <TextField label="Customer mobile (10 digits)" value={phone} onChangeText={changePhone} error={phone ? phoneError(phone) : ''} keyboardType="phone-pad" maxLength={PHONE_INPUT_MAX_LENGTH} placeholder="9876543210" />
         <TextField label="Customer name" value={name} onChangeText={setName} editable={!bookingId} placeholder="Name" maxLength={35} />
       </Card>
 

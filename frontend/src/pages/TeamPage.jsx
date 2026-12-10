@@ -113,6 +113,10 @@ export default function TeamPage() {
 
   const members = team.data?.data.members ?? []
   const pageCount = Math.max(1, Math.ceil((team.data?.meta?.total ?? 0) / 20))
+  // The only active owner cannot be demoted or turned off (the server refuses it too), so those controls are locked with a hint.
+  // Counted only when the whole team is on this one page; with more pages the server's check still protects it.
+  const activeOwners = pageCount === 1 ? members.filter((m) => m.role === 'owner' && m.active) : []
+  const soleOwnerId = activeOwners.length === 1 ? activeOwners[0].userId : null
 
   return (
     <Box>
@@ -164,7 +168,8 @@ export default function TeamPage() {
                           size="small"
                           value={m.role}
                           onChange={(e) => change.mutate({ userId: m.userId, body: { role: e.target.value } })}
-                          disabled={change.isPending}
+                          disabled={change.isPending || m.userId === soleOwnerId}
+                          helperText={m.userId === soleOwnerId ? 'You are the only owner. Invite another owner first to change this.' : undefined}
                           slotProps={{ htmlInput: { 'aria-label': `Role for ${m.name}` } }}
                         >
                           {(ROLE_OPTIONS.includes(m.role) ? ROLE_OPTIONS : [...ROLE_OPTIONS, m.role]).map((r) => (
@@ -182,7 +187,7 @@ export default function TeamPage() {
                         <Box sx={{ display: 'flex', alignItems: 'center' }}>
                           <Switch
                             checked={m.active}
-                            disabled={change.isPending}
+                            disabled={change.isPending || m.userId === soleOwnerId}
                             onChange={(e) => change.mutate({ userId: m.userId, body: { active: e.target.checked } })}
                             slotProps={{ input: { 'aria-label': `${m.name} active` } }}
                           />

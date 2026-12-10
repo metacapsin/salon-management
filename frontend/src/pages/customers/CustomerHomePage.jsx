@@ -1,37 +1,13 @@
-import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import CityAutocomplete from '../../components/CityAutocomplete'
+import { Link } from 'react-router-dom'
+import CitySearchForm from '../../components/CitySearchForm'
 import Icon from '../../components/Icon'
 import CustomerAppLink from '../../components/site/CustomerAppLink'
 import { Faq } from '../../components/site/PageBlocks'
 import SiteShell from '../../components/site/SiteShell'
-import { SALONS } from '../../components/site/siteLinks'
+import { MY_BOOKINGS, SALONS } from '../../components/site/siteLinks'
 import { customerBenefits, customerFaqs, customerHeroPhoto, customerServices, customerSteps, photo } from '../../data/customerContent'
 import Reveal from '../landing/Reveal'
 import '../../styles/customer-home.css'
-
-// Hero ka search: shehar chuno aur seedha salon list. Khali ho to list khud location pooch leti hai.
-function CitySearch() {
-  const navigate = useNavigate()
-  const [city, setCity] = useState('')
-  return (
-    <form
-      className="ch-search"
-      role="search"
-      onSubmit={(event) => {
-        event.preventDefault()
-        navigate(city.trim() ? `${SALONS}?${new URLSearchParams({ city: city.trim() })}` : SALONS)
-      }}
-    >
-      <div className="ch-search__field">
-        <CityAutocomplete value={city} onChange={setCity} freeSolo label="Your city" />
-      </div>
-      <button type="submit" className="lp-btn lp-btn--gold lp-btn--lg">
-        <Icon name="search" size={18} /> Find a Salon
-      </button>
-    </form>
-  )
-}
 
 // /for-customers: sirf customers ke liye (salon khojo, compare karo, book karo).
 export default function CustomerHomePage() {
@@ -44,7 +20,7 @@ export default function CustomerHomePage() {
             Your next great hair day <em>starts here.</em>
           </h1>
           <p>Discover salons, see their photos, prices and reviews, and book a time that suits you.</p>
-          <CitySearch />
+          <CitySearchForm to={SALONS} />
           <p>
             <CustomerAppLink className="lp-btn lp-btn--glass">Open in the Glamaura app</CustomerAppLink>
           </p>
@@ -138,7 +114,7 @@ export default function CustomerHomePage() {
           <p className="lp-eyebrow lp-eyebrow--dark">My Bookings</p>
           <h2 id="ch-manage-title">Track every appointment</h2>
           <p>See upcoming and past visits with their status. Plans changed? Cancel online up to 2 hours before the start time, and rate your visit once it is done.</p>
-          <Link to="/for-customers/bookings" className="lp-btn lp-btn--dark">
+          <Link to={MY_BOOKINGS} className="lp-btn lp-btn--dark">
             Open My Bookings
           </Link>
         </div>

@@ -109,7 +109,7 @@ export default function SettingsScreen({ navigation }) {
             <Field label="Address">{address}</Field>
             <Field label="Timezone">{salon.timezone}</Field>
             <Field label="Audience">{salon.audience}</Field>
-            <Field label="Facilities">{facilities}</Field>
+            {salon.businessType !== 'freelancer' ? <Field label="Facilities">{facilities}</Field> : null}
             <Field label="About">{salon.about}</Field>
           </Card>
           {canWrite ? <Button title="Edit details" onPress={() => navigation.navigate('SettingsForm', { salon })} /> : null}

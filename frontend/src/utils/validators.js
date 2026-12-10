@@ -16,6 +16,7 @@ export const NAME_REQUIRED = 'Name is required.'
 export const NAME_ERROR = 'Please enter a valid name.'
 export const PHONE_REQUIRED = 'Mobile number is required.'
 export const PHONE_ERROR = 'Please enter a valid 10-digit Indian mobile number.'
+export const PHONE_SHORT_ERROR = 'Mobile number must be exactly 10 digits (it has fewer).'
 export const REQUIRED_ERROR = 'This field is required.'
 
 // ---- Email ----
@@ -74,10 +75,15 @@ export function normalizePhone(value) {
   return PHONE_INPUT_PATTERN.test(text) ? text.slice(-10) : text
 }
 
-// For a phone box while typing: only digits, "+" and a space can be entered (no letters or other symbols), at most 14 characters.
+// For a phone box while typing (and pasting): only digits, plus an optional leading "+" (for +91). No letters or symbols.
+//   no "+"   -> at most 10 digits                  9876543210
+//   with "+" -> "+" then at most 12 digits (91 + 10) +919876543210   (the 91 is NOT counted as part of the 10 digits)
+// A space typed/pasted ("+91 98765 43210") is dropped, so a 14-character paste still fits. The box maxLength stays 14 for that reason.
 export const PHONE_INPUT_MAX_LENGTH = 14
 export function cleanPhoneInput(value) {
-  return String(value ?? '').replace(/[^\d+ ]/g, '').slice(0, PHONE_INPUT_MAX_LENGTH)
+  const text = String(value ?? '').trimStart()
+  const digits = text.replace(/\D/g, '')
+  return text.startsWith('+') ? '+' + digits.slice(0, 12) : digits.slice(0, 10)
 }
 
 // For showing a number that is ALREADY saved (older records may be "+91 98100 10000"): show the plain 10 digits when
@@ -91,7 +97,11 @@ export function savedPhoneForInput(value) {
 export function phoneError(value, { required = true } = {}) {
   const text = String(value ?? '').trim()
   if (!text) return required ? PHONE_REQUIRED : ''
-  return PHONE_INPUT_PATTERN.test(text) ? '' : PHONE_ERROR
+  if (PHONE_INPUT_PATTERN.test(text)) return ''
+  // Only digits typed (optionally after +91) but not enough of them: say so clearly.
+  const short = /^(?:\+91 ?)?(\d{1,9})$/.exec(text)
+  if (short) return PHONE_SHORT_ERROR
+  return PHONE_ERROR
 }
 
 // ---- Login ----

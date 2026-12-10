@@ -8,7 +8,8 @@ import { INDIAN_CITIES } from '../data/indianCities'
 // (OpenStreetMap). Suggestion me na ho to bhi jo likha hai wahi Enter dabakar chun sakte hain.
 //   value: abhi ka shehar (string)   onSelect({ city, lat?, lng? })
 //   salonCities: [{ city, salonCount }] (jin shehron me Glamaura ke salon hain)
-export default function PlaceAutocomplete({ value, salonCities, onSelect, size = 'small' }) {
+//   label / placeholder: box ka text (default Find Salons wala)   onInput(text): har akshar par jo likha hai (landing ke search ke liye)
+export default function PlaceAutocomplete({ value, salonCities, onSelect, onInput, label = 'City, town or village', placeholder = 'Type any place in India', size = 'small' }) {
   const [input, setInput] = useState(value ?? '')
   const [remote, setRemote] = useState([])
   const [loading, setLoading] = useState(false)
@@ -64,7 +65,10 @@ export default function PlaceAutocomplete({ value, salonCities, onSelect, size =
       filterOptions={(all) => all} // chhaantna upar options me ho chuka hai
       getOptionLabel={(o) => (typeof o === 'string' ? o : o.label)}
       inputValue={input}
-      onInputChange={(_, text) => setInput(text)}
+      onInputChange={(_, text) => {
+        setInput(text)
+        onInput?.(text)
+      }}
       onChange={(_, option) => {
         if (!option) return
         // Enter dabane par jo type kiya wahi (list me na ho to bhi)
@@ -85,8 +89,8 @@ export default function PlaceAutocomplete({ value, salonCities, onSelect, size =
       renderInput={(params) => (
         <TextField
           {...params}
-          label="City, town or village"
-          placeholder="Type any place in India"
+          label={label}
+          placeholder={placeholder}
           // MUI 9 me ye params.slotProps.input me aate hain (purane InputProps nahi)
           slotProps={{
             ...params.slotProps,

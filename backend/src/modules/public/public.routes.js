@@ -7,11 +7,11 @@ const ApiError = require('../../utils/apiError')
 const { publicUrl } = require('../../utils/uploads')
 const { validate, limiter } = require('../../middleware/common')
 const { authenticateCustomer, optionalCustomer } = require('../../middleware/customerAuth')
-const { Salon, Service, Notification, Branch, Booking, Offer, Review } = require('../../models')
+const { Salon, Service, Notification, Branch, Booking, Offer, Review, Staff, Customer } = require('../../models')
 const { buildSlots, dateInRange } = require('../bookings/slots')
 const { placesOf } = require('../salons/listing')
 const { placeKey } = require('../../utils/placeKey')
-const { isSolo, rulesFor, travelChargeFor, lockCalendar } = require('../bookings/rules')
+const { isSolo, rulesFor, travelChargeFor, lockCalendar, staffPool, pickStaff, staffSlots, slotTaken } = require('../bookings/rules')
 const { withTransaction } = require('../../utils/transaction')
 const { discountFor } = require('../offers/pricing')
 const { reverseGeocode, searchPlaces } = require('../../utils/places')
@@ -306,11 +306,21 @@ router.post('/salons/:id/view', authenticateCustomer, viewLimit, validate({ para
 
 // ---------- booking ----------
 const dateStr = isoDate
-const slotsQuery = z.object({ date: dateStr, duration: z.coerce.number().int().min(5).max(600), mode: z.enum(['salon', 'home']).default('salon') })
+// serviceIds ("id1,id2") se pata chalta he kaun sa staff qualified he; staffId customer ka chuna staff (optional)
+const slotsQuery = z.object({
+  date: dateStr,
+  duration: z.coerce.number().int().min(5).max(600),
+  mode: z.enum(['salon', 'home']).default('salon'),
+  serviceIds: z.string().optional().transform((v) => (v ? v.split(',') : [])).pipe(z.array(objectId).max(8)),
+  staffId: objectId.optional(),
+})
 const OPEN_STATUSES = ['pending', 'confirmed']
 const OUT_OF_RANGE = 'Choose a date within the next 30 days.'
 
-async function slotsFor(salon, date, durationMin, mode, session = null) {
+async function slotsFor(salon, date, durationMin, mode, session = null, { serviceIds = [], staffId } = {}) {
+  // Salon me staff ho to slot tabhi free he jab koi (ya chuna hua) qualified staff free ho
+  const pool = await staffPool(salon, serviceIds, session)
+  if (pool) return staffSlots(salon, pool, { date, durationMin, mode, staffId, session })
   // Transaction ke andar queries ek ke baad ek chalti hain
   const branch = await Branch.findOne({ salonId: salon._id }).lean()
   const bookings = await Booking.find({ salonId: salon._id, date, status: { $in: OPEN_STATUSES } }).select('startTime durationMin mode').session(session).lean()
@@ -321,9 +331,9 @@ async function slotsFor(salon, date, durationMin, mode, session = null) {
 router.get('/salons/:id/slots', authenticateCustomer, validate({ params: idParams, query: slotsQuery }), async (req, res) => {
   const salon = await Salon.findOne(publishedFilter(req.valid.params.id)).select('timezone businessType travel').lean()
   if (!salon) throw new ApiError(404, 'NOT_FOUND', 'Salon not found.')
-  const { date, duration, mode } = req.valid.query
+  const { date, duration, mode, serviceIds, staffId } = req.valid.query
   if (!dateInRange(date, salon.timezone)) throw new ApiError(400, 'VALIDATION_ERROR', OUT_OF_RANGE, { fieldErrors: { date: OUT_OF_RANGE } })
-  sendSuccess(req, res, { slots: await slotsFor(salon, date, duration, mode) })
+  sendSuccess(req, res, { slots: await slotsFor(salon, date, duration, mode, null, { serviceIds, staffId }) })
 })
 
 const bookingBody = z
@@ -337,6 +347,7 @@ const bookingBody = z
     date: dateStr,
     startTime: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Use HH:mm.'),
     serviceIds: z.array(objectId).min(1, 'Choose at least one service.').max(8),
+    staffId: objectId.optional(), // customer ne staff chuna ho to; nahi to server free staff khud deta he
     offerId: objectId.optional(),
   })
   .refine((b) => b.mode !== 'home' || b.address.length >= 8, { message: 'Please enter your full address (at least 8 characters).', path: ['address'] })
@@ -371,9 +382,22 @@ router.post('/salons/:id/bookings', authenticateCustomer, bookLimit, validate({ 
   // Slot ka check aur booking ek hi transaction me, taaki do customer ek saath wahi waqt na le sakein
   const { booking, subtotal, applied } = await withTransaction(async (session) => {
   await lockCalendar(salon._id, session)
-  const slot = (await slotsFor(salon, b.date, durationMin, b.mode, session)).find((s) => s.time === b.startTime)
-  if (!slot?.available) {
-    throw new ApiError(409, 'SLOT_UNAVAILABLE', 'This time is no longer available. Please choose another time.', { fieldErrors: { startTime: 'This time is no longer available.' } })
+  let assigned = null
+  const pool = await staffPool(salon, ids, session)
+  if (pool) {
+    // Staff ke saath salon: chuna hua staff, ya koi free qualified staff apne-aap
+    if (b.staffId && !pool.qualified.some((s) => String(s._id) === String(b.staffId))) {
+      throw new ApiError(400, 'VALIDATION_ERROR', 'This staff member does not do the chosen service.', { fieldErrors: { staffId: 'This staff member does not do the chosen service.' } })
+    }
+    const picked = await pickStaff(salon, pool, { date: b.date, startTime: b.startTime, durationMin, mode: b.mode, staffId: b.staffId, session })
+    if (!picked.ok) throw slotTaken(picked)
+    assigned = picked.staff
+    await Staff.updateOne({ _id: assigned._id }, { $inc: { bookingSeq: 1 } }, { session })
+  } else {
+    const slot = (await slotsFor(salon, b.date, durationMin, b.mode, session)).find((s) => s.time === b.startTime)
+    if (!slot?.available) {
+      throw new ApiError(409, 'SLOT_UNAVAILABLE', 'This time is no longer available. Please choose another time.', { fieldErrors: { startTime: 'This time is no longer available.' } })
+    }
   }
 
   const subtotal = services.reduce((sum, s) => sum + s.price, 0)
@@ -396,6 +420,8 @@ router.post('/salons/:id/bookings', authenticateCustomer, bookLimit, validate({ 
     customerId: req.customer._id,
     customerName: req.customer.name,
     customerPhone: req.customer.phone,
+    staffId: assigned?._id ?? null,
+    staffName: assigned?.name ?? '',
     mode: b.mode,
     address: b.mode === 'home' ? b.address : '',
     pincode: b.mode === 'home' ? b.pincode : '',
@@ -448,7 +474,7 @@ const canCancel = (booking, timezone) =>
 // GET /public/my-bookings -> logged-in customer ki sari appointments (nayi pehle)
 router.get('/my-bookings', authenticateCustomer, async (req, res) => {
   const bookings = await Booking.find({ customerId: req.customer._id }).sort({ date: -1, startTime: -1 }).limit(50).lean()
-  const salons = await Salon.find({ _id: { $in: [...new Set(bookings.map((b) => String(b.salonId)))] } }).select('name timezone businessType address').lean()
+  const salons = await Salon.find({ _id: { $in: [...new Set(bookings.map((b) => String(b.salonId)))] } }).select('name timezone businessType address coverUrl images').lean()
   const bySalon = new Map(salons.map((s) => [String(s._id), s]))
   const reviews = new Map((await Review.find({ bookingId: { $in: bookings.map((b) => b._id) } }).select('bookingId').lean()).map((r) => [String(r.bookingId), r._id]))
   sendSuccess(req, res, {
@@ -456,9 +482,20 @@ router.get('/my-bookings', authenticateCustomer, async (req, res) => {
       const salon = bySalon.get(String(b.salonId))
       return {
         id: b._id,
+        bookingRef: String(b._id).slice(-8).toUpperCase(), // chhota Booking ID jo customer salon ko bata sake
+        createdAt: b.createdAt,
         reviewId: reviews.get(String(b._id)) ?? null,
         canReview: b.status === 'completed' && !reviews.has(String(b._id)),
+        salonId: b.salonId,
         salonName: salon?.name ?? 'Salon',
+        salonImage: salon ? publicUrl(req, salon.coverUrl || salon.images?.[0] || '') : '',
+        staffName: b.staffName || '', // sirf jab salon ne staff chuna ho
+        note: b.note || '',
+        homeAddress: b.mode === 'home' ? b.address || '' : '',
+        subtotal: b.subtotal ?? null,
+        offer: b.offer ? { title: b.offer.title, discount: b.offer.discount } : null,
+        membership: b.membership ? { planName: b.membership.planName, discount: b.membership.discount } : null,
+        serviceItems: b.services.map((s) => ({ name: s.name, price: s.price, durationMin: s.durationMin })),
         date: b.date,
         startTime: b.startTime,
         durationMin: b.durationMin,
@@ -495,6 +532,33 @@ router.post('/my-bookings/:id/cancel', authenticateCustomer, validate({ params: 
     body: `${booking.customerName} cancelled ${booking.services.map((s) => s.name).join(', ')} on ${booking.date} at ${booking.startTime}.`,
   })
   sendSuccess(req, res, { booking: { id: booking._id, status: booking.status } })
+})
+
+// ---------- Favourite salons (sirf login wala customer, sirf apne) ----------
+// GET /public/favourites -> pasandida salons ke cards, naye pehle
+router.get('/favourites', authenticateCustomer, async (req, res) => {
+  const ids = req.customer.favouriteSalonIds ?? []
+  const salons = await Salon.find({ _id: { $in: ids }, ...baseFilter }).lean()
+  const order = new Map(ids.map((id, i) => [String(id), i]))
+  salons.sort((a, b) => order.get(String(b._id)) - order.get(String(a._id)))
+  const items = salons.map((s) => card(s, null, req))
+  const badges = await offerBadges(salons)
+  for (const item of items) item.offer = badges.get(String(item.id)) ?? null
+  sendSuccess(req, res, { salons: items })
+})
+
+// PUT /public/favourites/:id -> pasandida me jodo
+router.put('/favourites/:id', authenticateCustomer, validate({ params: idParams }), async (req, res) => {
+  const salon = await Salon.exists(publishedFilter(req.valid.params.id))
+  if (!salon) throw new ApiError(404, 'NOT_FOUND', 'Salon not found.')
+  await Customer.updateOne({ _id: req.customer._id }, { $addToSet: { favouriteSalonIds: req.valid.params.id } })
+  sendSuccess(req, res, { favourite: true })
+})
+
+// DELETE /public/favourites/:id -> hatao
+router.delete('/favourites/:id', authenticateCustomer, validate({ params: idParams }), async (req, res) => {
+  await Customer.updateOne({ _id: req.customer._id }, { $pull: { favouriteSalonIds: req.valid.params.id } })
+  sendSuccess(req, res, { favourite: false })
 })
 
 module.exports = router

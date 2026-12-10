@@ -30,7 +30,6 @@ import MoreScreen from '../screens/MoreScreen'
 import NoSalonScreen from '../screens/NoSalonScreen'
 import AppointmentsScreen from '../screens/salon/AppointmentsScreen'
 import CustomersScreen from '../screens/salon/CustomersScreen'
-import AuditScreen from '../screens/salon/AuditScreen'
 import BillingScreen from '../screens/salon/BillingScreen'
 import CreateBillScreen from '../screens/salon/CreateBillScreen'
 import CustomerMembershipDetailScreen from '../screens/salon/CustomerMembershipDetailScreen'
@@ -52,8 +51,6 @@ import SettingsFormScreen from '../screens/salon/SettingsFormScreen'
 import SettingsScreen from '../screens/salon/SettingsScreen'
 import StaffFormScreen from '../screens/salon/StaffFormScreen'
 import StaffScreen from '../screens/salon/StaffScreen'
-import TeamInviteScreen from '../screens/salon/TeamInviteScreen'
-import TeamScreen from '../screens/salon/TeamScreen'
 
 const Tab = createBottomTabNavigator()
 const Stack = createNativeStackNavigator()
@@ -73,8 +70,6 @@ const MORE_SCREENS = [
   { name: 'Offers', label: 'Offers', icon: 'pricetag-outline', capability: 'offers.read', component: OffersScreen },
   { name: 'Reviews', label: 'Reviews', icon: 'star-outline', capability: 'reviews.read', component: ReviewsScreen },
   { name: 'Settings', label: 'Settings', icon: 'settings-outline', capability: 'settings.read', component: SettingsScreen },
-  { name: 'Team & roles', label: 'Team & roles', icon: 'shield-checkmark-outline', capability: 'users.read', component: TeamScreen },
-  { name: 'Audit history', label: 'Audit history', icon: 'list-outline', capability: 'audit.read', component: AuditScreen },
 ]
 
 // Earnings is only for freelance artists (the server refuses other businesses).
@@ -180,7 +175,6 @@ function AppStack() {
       {roleCan(role, 'memberships.write') ? <Stack.Screen name="MembershipPlanForm" component={MembershipPlanFormScreen} options={({ route }) => ({ title: route.params?.plan ? 'Edit plan' : 'Add plan' })} /> : null}
       {roleCan(role, 'memberships.sell') ? <Stack.Screen name="SellMembership" component={SellMembershipScreen} options={{ title: 'Sell a membership' }} /> : null}
       {roleCan(role, 'services.write') ? <Stack.Screen name="ServiceForm" component={ServiceFormScreen} options={({ route }) => ({ title: route.params?.service ? 'Edit service' : 'Add service' })} /> : null}
-      {roleCan(role, 'users.manage') ? <Stack.Screen name="TeamInvite" component={TeamInviteScreen} options={{ title: 'Invite member' }} /> : null}
       {roleCan(role, 'staff.write') ? <Stack.Screen name="StaffForm" component={StaffFormScreen} options={({ route }) => ({ title: route.params?.staff ? 'Edit staff' : 'Add staff' })} /> : null}
     </Stack.Navigator>
   )

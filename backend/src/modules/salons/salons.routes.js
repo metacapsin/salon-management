@@ -157,7 +157,7 @@ async function publishReadiness(salon) {
   const blockers = []
   const branch = await Branch.findOne({ salonId: salon._id }).lean()
   const hasHours = DAYS.some((d) => (branch?.weeklyHours?.[d] ?? []).length > 0)
-  if (!hasHours) blockers.push('Set the salon opening hours.')
+  if (!hasHours) blockers.push('Set your opening hours.')
   if (!(await Service.exists({ salonId: salon._id, active: true }))) blockers.push('Add at least one active service.')
   else if (salon.serviceLocation === 'studio' && !(await Service.exists({ salonId: salon._id, active: true, atSalon: true }))) {
     blockers.push('Make at least one service available at your studio.')

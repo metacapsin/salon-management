@@ -213,6 +213,11 @@ const staffSchema = new Schema(
     serviceIds: [{ type: Schema.Types.ObjectId, ref: 'Service' }],
     // Branch ke weeklyHours jaisa: { mon: [{start:'10:00', end:'19:00'}], ... }. Khaali din = chhutti
     weeklyHours: { type: Map, of: [intervalSchema], default: () => new Map() },
+    // Chhutti: from se to tak (dono din shaamil, YYYY-MM-DD). In dino staff ko koi booking nahi milti.
+    leaves: {
+      type: [new Schema({ from: { type: String, required: true }, to: { type: String, required: true }, reason: { type: String, default: '', maxlength: 100 } }, { _id: false })],
+      default: [],
+    },
     bookingSeq: { type: Number, default: 0 }, // har naayi booking par badhta hai: ek hi staff ki do booking ek saath aaye to ek fail ho
     active: { type: Boolean, default: true },
     createdBy: { type: Schema.Types.ObjectId, ref: 'User' },
@@ -276,6 +281,7 @@ const customerSchema = new Schema(
     phone: { type: String, required: true, unique: true, validate: mobileRule }, // always 10 digits
     name: { type: String, required: true, trim: true, minlength: 2, maxlength: 35, validate: nameRule },
     email: { type: String, default: '', trim: true, lowercase: true, maxlength: 254, validate: optionalEmailRule }, // OTP isi email par jaata he
+    favouriteSalonIds: { type: [Schema.Types.ObjectId], default: [] }, // customer ke pasandida salons (sirf id)
     lastLoginAt: { type: Date, default: null },
     schemaVersion: { type: Number, default: 1 },
   },
