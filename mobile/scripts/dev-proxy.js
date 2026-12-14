@@ -3,7 +3,7 @@
 // A browser always adds Origin, so this tiny local proxy forwards requests to the backend without it.
 // It listens on 127.0.0.1 only, so nothing else on the network can use it. The real Android app does not need it.
 //
-// Usage: node scripts/dev-proxy.js     then set EXPO_PUBLIC_API_URL=http://localhost:3001 in mobile/.env
+// Starts automatically with Expo (see metro.config.js). On its own: npm run dev-proxy
 const http = require('node:http')
 
 // 127.0.0.1, not "localhost": "localhost" may be tried as IPv6 first, which made the first request after a pause fail with 502.
@@ -58,8 +58,9 @@ const server = http
 
 server.on('error', (error) => {
   if (error.code === 'EADDRINUSE') {
-    console.log(`Port ${PORT} is already in use: the dev proxy is probably already running. Nothing more to do, or stop it first.`)
-    process.exit(0)
+    // No process.exit: this file also runs inside Expo, which must keep running.
+    console.log(`Port ${PORT} is already in use: the dev proxy is probably already running.`)
+    return
   }
   throw error
 })

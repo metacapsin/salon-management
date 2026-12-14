@@ -12,9 +12,3 @@ export async function fetchBillingSummary(range = {}) {
   const { data } = await request(`/invoices/summary${query ? `?${query}` : ''}`)
   return data.summary
 }
-
-// How many appointments are waiting for confirmation (only the total is needed).
-export async function fetchPendingAppointmentCount() {
-  const { meta } = await request('/bookings?status=pending&pageSize=1')
-  return meta?.total ?? 0
-}

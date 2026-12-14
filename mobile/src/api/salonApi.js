@@ -99,6 +99,12 @@ export const uploadPortfolioPhoto = (file) => request('/salons/current/portfolio
 export const savePortfolioCaption = (body) => request('/salons/current/portfolio', { method: 'PATCH', body })
 export const removePortfolioPhoto = (url) => request('/salons/current/portfolio', { method: 'DELETE', body: { url } })
 
+// The salon's latest notifications (owner / manager), shown as "Recent activity" on the dashboard.
+export async function fetchNotifications() {
+  const { data } = await request('/notifications')
+  return data // { notifications: [{ id, title, createdAt }] }
+}
+
 // Other roles get only a short summary here (no hours, no address).
 export async function fetchSalonSettings() {
   const { data } = await request('/salons/current')
