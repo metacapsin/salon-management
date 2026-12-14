@@ -73,7 +73,7 @@
     linear-gradient(180deg, #3a2312 0%, var(--gl-espresso) 100%);
   border-right: 1px solid rgba(230, 199, 103, 0.18);
   color: #e9dccd;
-  padding: 20px 14px;
+  padding: 16px 12px 12px;
 }
 
 /* Chrome / Edge: scroll bar chhupa */
@@ -83,63 +83,45 @@
 
 .gl-brand {
   display: grid;
-  grid-template-columns: auto 1fr auto; /* logo | naam | menu button */
-  column-gap: 12px;
+  grid-template-columns: 44px minmax(0, 1fr) auto; /* logo | naam | menu button */
+  column-gap: 10px;
   align-items: center;
-  margin-bottom: 14px;
-  padding: 0 6px 18px;
-  border-bottom: 1px solid rgba(230, 199, 103, 0.2); /* brand aur menu ke beech patli line */
+  margin-bottom: 12px;
+  padding: 2px 2px 14px;
+  border-bottom: 1px solid rgba(230, 199, 103, 0.22);
 }
 
 .gl-brand__mark {
   grid-row: 1 / 3;
-  display: grid;
-  place-items: center;
+  box-sizing: border-box;
   width: 44px;
   height: 44px;
-  border-radius: 14px;
-  background: linear-gradient(145deg, #e3c26f, var(--gl-gold-deep));
-  color: var(--gl-espresso);
-  font-family: var(--gl-heading-font);
-  font-size: 1.6rem;
-  font-weight: 700;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+  padding: 4px;
+  border: 1px solid rgba(230, 199, 103, 0.55);
+  border-radius: 12px;
+  background: rgba(230, 199, 103, 0.08);
+  object-fit: contain;
 }
 
 .gl-brand__name {
+  grid-column: 2;
+  align-self: end;
   font-family: var(--gl-heading-font);
-  font-size: 1.65rem;
+  font-size: 1.08rem;
   font-weight: 700;
-  color: var(--gl-gold);
-  line-height: 1.05;
+  letter-spacing: 0.14em;
+  line-height: 1.2;
+  color: #f3dc93;
 }
 
 .gl-brand__sub {
-  font-size: 0.68rem;
-  letter-spacing: 0.14em;
-  color: rgba(233, 220, 205, 0.7);
-}
-
-.gl-switcher {
-  display: grid;
-  gap: 6px;
-  margin: 0 12px 16px;
-  font-size: 0.8rem;
-  color: rgba(233, 220, 205, 0.8);
-}
-
-.gl-switcher select {
-  min-height: 44px;
-  padding: 0 10px;
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.06);
-  color: #fff;
-  font: inherit;
-}
-
-.gl-switcher option {
-  color: var(--gl-ink);
+  grid-column: 2;
+  align-self: start;
+  font-size: 0.52rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1.5;
+  color: rgba(233, 220, 205, 0.68);
 }
 
 .gl-nav ul {
@@ -162,47 +144,43 @@
   align-items: center;
   gap: 12px;
   min-height: 42px; /* mobile par neeche 44px */
-  padding: 0 14px;
-  margin-bottom: 4px;
-  border-radius: 12px;
-  color: #e9dccd;
-  font-size: 1rem;
+  padding: 0 12px;
+  margin-bottom: 2px;
+  border-radius: 10px;
+  color: rgba(245, 235, 222, 0.82);
+  font-size: 0.9rem;
   font-weight: 500;
-  letter-spacing: 0.01em;
+  white-space: nowrap;
   text-decoration: none;
-  transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease;
+  transition: background 0.18s ease, color 0.18s ease;
 }
 
 /* Mobile/tablet: ungli se dabane layak (kam se kam 44px) */
 @media (max-width: 1023px) {
   .gl-nav__link {
     min-height: 44px;
-    font-size: 1rem;
+    font-size: 0.95rem;
   }
 }
 
 .gl-nav__link svg {
   flex: none;
-  opacity: 0.85;
-  transition: opacity 0.18s ease, transform 0.18s ease;
+  opacity: 0.75;
 }
 
 .gl-nav__link:hover {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.07);
   color: #fff;
-  transform: translateX(3px);
 }
 
 .gl-nav__link:hover svg {
   opacity: 1;
-  transform: scale(1.08);
 }
 
 /* NavLink jis page par ho, use "active" class mil jaati hai */
 .gl-nav__link.active {
-  background: linear-gradient(90deg, rgba(230, 199, 103, 0.28), rgba(230, 199, 103, 0.1));
-  box-shadow: inset 0 0 0 1px rgba(230, 199, 103, 0.28), 0 4px 14px rgba(0, 0, 0, 0.2);
-  color: #f0d58a;
+  background: rgba(230, 199, 103, 0.16);
+  color: #f3dc93;
   font-weight: 600;
 }
 
@@ -213,19 +191,12 @@
 .gl-nav__link.active::before {
   content: '';
   position: absolute;
-  left: -14px; /* sidebar ke kinare se chipka hua */
-  top: 9px;
-  bottom: 9px;
-  width: 4px;
-  border-radius: 0 4px 4px 0;
+  left: 0;
+  top: 25%;
+  bottom: 25%;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
   background: var(--gl-gold);
-  box-shadow: 0 0 10px rgba(230, 199, 103, 0.6);
-}
-
-.gl-nav__link--muted {
-  margin-top: 12px;
-  color: rgba(233, 220, 205, 0.75);
-  border: 1px dashed rgba(255, 255, 255, 0.25);
 }
 
 /* ---------- 3. Header + popups ---------- */
@@ -242,8 +213,8 @@
   display: flex;
   align-items: center;
   gap: 16px;
-  padding: 12px 32px;
-  background: #faf6f1; /* poora thos rang: scroll karte waqt peeche ka content header ke through na dikhe */
+  padding: 10px 28px;
+  background: #fffdfa; /* poora thos rang: scroll karte waqt peeche ka content header ke through na dikhe */
   border-bottom: 1px solid var(--gl-line);
 }
 
@@ -254,15 +225,19 @@
 
 .gl-header__title h1 {
   font-family: var(--gl-heading-font);
-  font-size: 1.5rem;
-  color: var(--gl-brown);
+  font-size: 1.3rem;
+  line-height: 1.25;
+  color: var(--gl-espresso);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .gl-header__title p {
-  font-size: 0.85rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.8rem;
   color: var(--gl-muted);
 }
 
@@ -278,8 +253,8 @@
   flex: none;
   grid-column: 3;
   grid-row: 1 / 3;
-  width: 36px;
-  height: 36px;
+  width: 32px;
+  height: 32px;
   margin: 0;
   border: 1px solid rgba(230, 199, 103, 0.35);
   border-radius: 10px;
@@ -314,19 +289,22 @@
   }
 
   .gl-app--collapsed .gl-sidebar {
-    padding: 24px 10px;
+    padding: 16px 10px;
     overflow-x: hidden;
   }
 
   .gl-app--collapsed .gl-brand {
     grid-template-columns: 1fr;
     justify-items: center;
-    padding: 0 0 14px;
+    padding: 0 0 12px;
+  }
+
+  .gl-app--collapsed .gl-brand__mark {
+    grid-row: auto;
   }
 
   .gl-app--collapsed .gl-brand__name,
   .gl-app--collapsed .gl-brand__sub,
-  .gl-app--collapsed .gl-switcher,
   .gl-app--collapsed .gl-nav__heading,
   .gl-app--collapsed .gl-nav__link span {
     display: none;
@@ -341,7 +319,7 @@
   .gl-app--collapsed .gl-sidebar__toggle {
     grid-column: 1;
     grid-row: auto;
-    margin-top: 14px;
+    margin-top: 8px;
   }
 }
 
@@ -408,7 +386,7 @@
 .gl-iconbtn {
   position: relative;
   min-width: 44px;
-  border-radius: 12px;
+  border-radius: 10px;
   background: #fff;
   color: var(--gl-brown);
   border: 1px solid var(--gl-line);
@@ -542,7 +520,7 @@
   min-height: 48px;
   padding: 0 12px 0 6px;
   border: 1px solid var(--gl-line);
-  border-radius: 14px;
+  border-radius: 999px;
   background: #fff;
   color: var(--gl-ink);
   font: inherit;
@@ -610,7 +588,8 @@
 /* ---------- 4. Buttons, forms, modal, toast ---------- */
 .gl-btn {
   padding: 0 18px;
-  border-radius: 12px;
+  border-radius: 10px;
+  text-decoration: none;
 }
 
 .gl-btn--ghost {
@@ -625,19 +604,13 @@
 
 /* Gold = sabse zaroori kaam (jaise "New appointment") */
 .gl-btn--gold {
-  background: linear-gradient(180deg, #eed483, var(--gl-gold));
+  background: var(--gl-gold);
   color: var(--gl-espresso);
-  box-shadow: 0 6px 16px rgba(169, 127, 42, 0.35);
+  box-shadow: 0 4px 14px rgba(138, 106, 31, 0.25);
 }
 
 .gl-btn--gold:hover {
-  background: linear-gradient(180deg, #eed483, #e6c767);
-  transform: translateY(-1px);
-  box-shadow: 0 10px 22px rgba(169, 127, 42, 0.4);
-}
-
-.gl-btn--gold:active {
-  transform: none;
+  background: #eed483;
 }
 
 .gl-avatar {
@@ -881,64 +854,6 @@
   width: 100%;
 }
 
-/* Salon ki photo (Unsplash, free license) + upar gehra parda, taaki text saaf padhe.
-   background-color fallback: photo na aaye tab bhi sundar dikhe. */
-.gl-hero {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 20px;
-  flex-wrap: wrap;
-  padding: 32px 36px;
-  margin-bottom: 20px;
-  border-radius: 22px;
-  color: #fff;
-  background-color: var(--gl-espresso);
-  background-image:
-    linear-gradient(100deg, rgba(46, 27, 15, 0.94) 0%, rgba(46, 27, 15, 0.76) 55%, rgba(46, 27, 15, 0.5) 100%),
-    url('https://images.unsplash.com/photo-1626383137804-ff908d2753a2?fm=jpg&q=60&w=1400&auto=format&fit=crop');
-  background-size: cover;
-  background-position: center;
-  box-shadow: 0 14px 34px rgba(46, 27, 15, 0.28);
-}
-
-.gl-hero__date {
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--gl-gold);
-}
-
-.gl-hero h2 {
-  margin-top: 6px;
-  font-family: var(--gl-heading-font);
-  font-size: clamp(1.7rem, 3vw, 2.4rem);
-}
-
-.gl-hero__text {
-  margin-top: 6px;
-  color: #f1e6d9;
-}
-
-.gl-sample-note {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0 0 20px;
-  padding: 10px 14px;
-  border: 1px dashed var(--gl-gold);
-  border-radius: 12px;
-  background: var(--gl-gold-soft);
-  font-size: 0.86rem;
-  color: var(--gl-brown);
-}
-
-.gl-sample-note svg {
-  flex: none;
-  color: var(--gl-gold-deep);
-}
-
 /* Earnings page: period buttons aur payment method ki rows */
 .gl-periods { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 16px; }
 .gl-methods { margin: 12px 0; }
@@ -1038,26 +953,13 @@
 }
 
 /* Panels */
-.gl-grid {
-  display: grid;
-  gap: 20px;
-  align-items: stretch; /* ek line ke dono panel barabar unche */
-  grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
-}
-
-.gl-side {
-  display: grid;
-  gap: 20px;
-}
-
 .gl-panel {
   display: flex;
   flex-direction: column;
   padding: 22px;
 }
 
-.gl-panel h3,
-.gl-block__title {
+.gl-panel h3 {
   font-family: var(--gl-heading-font);
   font-size: 1.2rem;
   color: var(--gl-brown);
@@ -1080,14 +982,6 @@
   margin-top: 2px;
   font-size: 0.84rem;
   color: var(--gl-muted);
-}
-
-.gl-block {
-  margin-top: 28px;
-}
-
-.gl-block__title {
-  margin-bottom: 14px;
 }
 
 .gl-list {
@@ -1216,126 +1110,6 @@
 .gl-badge--cancelled {
   background: #fdecec;
   color: var(--gl-red);
-}
-
-/* Today's schedule */
-.gl-summary__total {
-  font-family: var(--gl-heading-font);
-  font-size: 1.8rem;
-  font-weight: 700;
-  color: var(--gl-brown);
-}
-
-.gl-summary__total span {
-  font-family: 'Inter', system-ui, sans-serif;
-  font-size: 0.85rem;
-  font-weight: 500;
-  color: var(--gl-muted);
-}
-
-.gl-summary__bar {
-  display: flex;
-  gap: 3px;
-  height: 12px;
-  margin: 12px 0 14px;
-}
-
-.gl-seg {
-  min-width: 6px;
-  border-radius: 6px;
-}
-
-.gl-seg--completed {
-  background: #7f9f86;
-}
-
-.gl-seg--in-service {
-  background: var(--gl-brown-mid);
-}
-
-.gl-seg--confirmed {
-  background: var(--gl-gold);
-}
-
-.gl-seg--waiting {
-  background: #e7d3a0;
-}
-
-.gl-summary__legend {
-  display: grid;
-  gap: 8px;
-  grid-template-columns: 1fr 1fr;
-  list-style: none;
-  padding: 0;
-  font-size: 0.86rem;
-}
-
-.gl-summary__legend li {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.gl-summary__legend strong {
-  margin-left: auto;
-}
-
-.gl-summary__dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-}
-
-/* Staff list */
-.gl-staff {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 0;
-}
-
-.gl-staff__body {
-  flex: 1;
-  min-width: 0;
-}
-
-.gl-staff__name {
-  font-size: 0.92rem;
-  font-weight: 600;
-}
-
-.gl-staff__role {
-  font-size: 0.78rem;
-  color: var(--gl-muted);
-}
-
-/* Activity */
-.gl-activity {
-  display: flex;
-  gap: 14px;
-  align-items: flex-start;
-  padding: 12px 0;
-}
-
-.gl-activity__icon {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: var(--gl-beige);
-  color: var(--gl-brown-mid);
-}
-
-.gl-activity__text {
-  font-size: 0.92rem;
-}
-
-.gl-activity__time {
-  margin-top: 2px;
-  font-size: 0.8rem;
-  color: var(--gl-muted);
 }
 
 /* Revenue chart */
@@ -1571,16 +1345,6 @@
 
 /* ---------- 8. Responsive ---------- */
 
-/* Chhote laptop aur tablet: panels ek ke neeche ek */
-@media (max-width: 1099px) {
-  .gl-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .gl-side {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
 /* Tablet aur mobile: sidebar chhup jaata hai aur hamburger se khulta hai */
 @media (max-width: 1023px) {
   .gl-app {
@@ -1641,10 +1405,6 @@
 
 /* Mobile */
 @media (max-width: 720px) {
-  .gl-side {
-    grid-template-columns: 1fr;
-  }
-
   .gl-form__row {
     grid-template-columns: 1fr;
   }
@@ -1726,21 +1486,8 @@
     display: none;
   }
 
-  .gl-hero {
-    padding: 24px 18px;
-  }
-
-  .gl-hero__action,
-  .gl-hero__action .gl-btn {
-    width: 100%;
-  }
-
   .gl-panel {
     padding: 16px;
-  }
-
-  .gl-panel__head .gl-btn {
-    width: 100%;
   }
 
   .gl-chart {
@@ -1757,6 +1504,25 @@
     left: 12px;
     right: 12px;
     width: auto;
+  }
+}
+
+/* Sabse chhote phone: page ka naam poora dikhe */
+@media (max-width: 360px) {
+  .gl-header {
+    gap: 8px;
+  }
+
+  .gl-header__title h1 {
+    font-size: 1.1rem;
+  }
+
+  .gl-profilebtn {
+    padding: 0 4px;
+  }
+
+  .gl-profilebtn > svg {
+    display: none;
   }
 }
 
@@ -1999,116 +1765,14 @@
   }
 }
 
-/* Official logo symbol: koi gold box nahi, seedha logo */
-.gl-brand__mark--logo {
-  background: none;
-  box-shadow: none;
-  border-radius: 0;
-  object-fit: contain;
-}
-
-/* Sidebar brand naam: white */
-.gl-brand__name {
-  color: #fff;
-}
-
-/* G (logo mark) + LAMAURA = GLAMAURA */
-.gl-brand__name {
-  letter-spacing: 0.14em;
-  font-size: 1.35rem;
-}
-
-/* Salon ka booking link */
-.gl-booklink { gap: 10px; margin-bottom: 20px; }
-.gl-booklink input { width: 100%; padding: 10px 12px; border: 1px solid var(--gl-line); border-radius: 10px; font: inherit; }
-.gl-booklink__buttons { display: flex; flex-wrap: wrap; gap: 10px; }
-.gl-booklink__buttons a { text-decoration: none; }
-
-.gl-booklink__qr { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; padding-top: 14px; border-top: 1px solid var(--gl-line); }
-.gl-booklink__qr img { display: block; border: 3px solid var(--gl-gold); border-radius: 12px; }
-.gl-booklink__qr > div { display: grid; gap: 10px; justify-items: start; flex: 1 1 220px; }
-.gl-booklink__qr a { text-decoration: none; }
-
-/* Shahi sidebar brand: beech me gol medallion, neeche poora naam (sunehra) */
-aside.gl-sidebar .gl-brand {
-  position: relative;
-  grid-template-columns: minmax(0, 1fr);
-  justify-items: center;
-  row-gap: 6px;
-  padding: 4px 0 16px;
-  border-bottom: 3px double rgba(230, 199, 103, 0.35);
-  text-align: center;
-}
-aside.gl-sidebar .gl-brand__mark--logo {
-  grid-row: auto;
-  box-sizing: border-box;
-  width: 76px;
-  height: 76px;
-  padding: 7px;
-  border: 1px solid #e6c767;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(230, 199, 103, 0.2), rgba(0, 0, 0, 0.25) 72%);
-  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.2), 0 0 0 4px rgba(230, 199, 103, 0.45), 0 8px 20px rgba(0, 0, 0, 0.35);
-  margin-bottom: 6px;
-}
-aside.gl-sidebar .gl-brand__name {
-  font-size: 1.45rem;
-  letter-spacing: 0.18em;
-  margin-right: -0.18em; /* aakhri akshar ka gap, taaki naam beech me rahe */
-  background: linear-gradient(180deg, #fcecb4, #e6c767 52%, #b98a2c);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-aside.gl-sidebar .gl-brand__sub {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  font-size: 0.6rem;
-  letter-spacing: 0.14em;
-  white-space: nowrap;
-  color: rgba(255, 249, 240, 0.75);
-}
-aside.gl-sidebar .gl-brand__sub::before,
-aside.gl-sidebar .gl-brand__sub::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, #e6c767);
-}
-aside.gl-sidebar .gl-brand__sub::after { transform: scaleX(-1); }
-aside.gl-sidebar .gl-sidebar__toggle {
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: 32px;
-  height: 32px;
-}
+/* Sidebar bina scroll ke fit ho: link ki unchai screen ke hisaab se */
 @media (min-width: 1024px) {
-  .gl-app--collapsed aside.gl-sidebar .gl-brand__name,
-  .gl-app--collapsed aside.gl-sidebar .gl-brand__sub { display: none; }
-  .gl-app--collapsed aside.gl-sidebar .gl-brand__mark--logo { width: 46px; height: 46px; padding: 4px; }
-  .gl-app--collapsed aside.gl-sidebar .gl-sidebar__toggle { position: static; margin-top: 8px; }
-}
-
-/* Sidebar bina scroll ke fit ho: chhota logo, aur link ki unchai screen ke hisaab se */
-aside.gl-sidebar { padding-top: 12px; padding-bottom: 8px; }
-aside.gl-sidebar .gl-brand { row-gap: 2px; margin-bottom: 8px; padding: 2px 0 8px; }
-aside.gl-sidebar .gl-brand__mark--logo { width: 52px; height: 52px; padding: 4px; margin-bottom: 4px; }
-aside.gl-sidebar .gl-brand__name { font-size: 1.1rem; }
-aside.gl-sidebar .gl-brand__sub { font-size: 0.55rem; }
-@media (min-width: 1024px) {
-  aside.gl-sidebar .gl-nav__link {
-    box-sizing: border-box;
-    height: clamp(30px, calc((100vh - 160px) / 12), 44px);
+  .gl-sidebar .gl-nav__link {
+    height: clamp(32px, calc((100vh - 130px) / 12), 42px);
     min-height: 0;
     margin-bottom: 2px;
   }
 }
-
-/* "Packages & Memberships" ek hi line me rahe */
-aside.gl-sidebar .gl-nav__link { white-space: nowrap; font-size: 0.92rem; }
 
 /* ---------- Page screen ke andar fit: page scroll nahi, sirf lambi table andar scroll ---------- */
 @media (min-width: 1024px) {
@@ -2128,6 +1792,10 @@ aside.gl-sidebar .gl-nav__link { white-space: nowrap; font-size: 0.92rem; }
     min-height: 0;
     overflow-y: auto;
     padding-bottom: 24px;
+  }
+  /* Settings ki sticky Save bar upar wali 24px padding ke andar na ruke, ekdum screen ke neeche chipke */
+  .gl-app .gl-savebar {
+    bottom: -24px;
   }
 }
 

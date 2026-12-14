@@ -933,3 +933,11 @@
 .ex-card__fav.is-on { color: #c62828; }
 .ex-card__fav.is-on svg { fill: currentColor; }
 .ex-card__fav:focus-visible { outline: 2px solid #e6c767; outline-offset: 2px; }
+
+/* 420px se chhote phone: header ek hi line me (warna Log out bahar nikal jata tha). "All salons" ki jagah neeche "Back" button he. */
+@media (max-width: 420px) {
+  .ex-header__user { gap: 6px; font-size: 0.75rem; white-space: nowrap; }
+  .ex-header__user > a[href="/for-customers/salons"] { display: none; }
+  .ex-header__inner .lp-logo__img { max-width: 92px; height: auto; }
+  .ex-header__logout { padding: 5px 8px; }
+}

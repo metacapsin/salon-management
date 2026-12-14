@@ -382,6 +382,13 @@ router.post('/salons/:id/bookings', authenticateCustomer, bookLimit, validate({ 
   // Slot ka check aur booking ek hi transaction me, taaki do customer ek saath wahi waqt na le sakein
   const { booking, subtotal, applied } = await withTransaction(async (session) => {
   await lockCalendar(salon._id, session)
+  // Double tap ya dobara bheji request: isi customer ki, isi waqt, inhi services ki booking pehle se ho to dusri nahi banti
+  const sameTime = await Booking.find({ salonId: salon._id, customerId: req.customer._id, date: b.date, startTime: b.startTime, status: { $in: OPEN_STATUSES } }).select('services.serviceId').session(session).lean()
+  const wanted = [...ids].map(String).sort().join()
+  if (sameTime.some((x) => x.services.map((v) => String(v.serviceId)).sort().join() === wanted)) {
+    const message = 'You already have an appointment here at this time. Please check My Bookings.'
+    throw new ApiError(409, 'ALREADY_BOOKED', message, { fieldErrors: { startTime: message } })
+  }
   let assigned = null
   const pool = await staffPool(salon, ids, session)
   if (pool) {

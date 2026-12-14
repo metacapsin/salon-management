@@ -13,6 +13,7 @@ import ScheduleSummary from '../../components/ScheduleSummary'
 import StaffAvailability from '../../components/StaffAvailability'
 import StatCard from '../../components/StatCard'
 import { formatPaise } from '../../utils/formatMoney'
+import '../../styles/dashboard-overview.css'
 
 // "Good morning" / "Good afternoon" / "Good evening"
 function greeting() {
@@ -127,26 +128,40 @@ export default function DashboardOverview() {
         ))}
       </section>
 
-      <BookingLinkCard />
-
       <div className="gl-grid">
-        <section className="gl-card gl-panel gl-panel--main gl-fade-up" style={{ '--delay': '260ms' }} aria-labelledby="gl-upcoming-title">
-          <div className="gl-panel__head">
-            <div>
-              <h3 id="gl-upcoming-title">Upcoming appointments</h3>
-              {searchText && (
-                <p className="gl-panel__sub">
-                  Showing results for “{searchText}”{' '}
-                  <button type="button" className="gl-link" onClick={() => setParams({})}>
-                    Clear
-                  </button>
-                </p>
-              )}
+        <div className="gl-col">
+          <section className="gl-card gl-panel gl-fade-up" style={{ '--delay': '260ms' }} aria-labelledby="gl-upcoming-title">
+            <div className="gl-panel__head">
+              <div>
+                <h3 id="gl-upcoming-title">Upcoming appointments</h3>
+                {searchText && (
+                  <p className="gl-panel__sub">
+                    Showing results for “{searchText}”{' '}
+                    <button type="button" className="gl-link" onClick={() => setParams({})}>
+                      Clear
+                    </button>
+                  </p>
+                )}
+              </div>
+              <button type="button" className="gl-btn gl-btn--ghost gl-btn--sm" onClick={() => navigate('/appointments/new')}>
+                <Icon name="plus" size={16} />
+                New appointment
+              </button>
             </div>
-            {newButton}
+            <AppointmentTable hideStaff={freelancer} items={visible} searchText={searchText} onClearSearch={() => setParams({})} action={newButton} />
+          </section>
+
+          <div className="gl-pair">
+            {!freelancer && (
+              <section className="gl-card gl-panel gl-fade-up" style={{ '--delay': '320ms' }} aria-labelledby="gl-staff-title">
+                <h3 id="gl-staff-title">Staff</h3>
+                {staffList.length ? <StaffAvailability staff={staffList} /> : <p className="gl-empty">No staff added yet.</p>}
+              </section>
+            )}
+
+            <ReviewsPanel />
           </div>
-          <AppointmentTable hideStaff={freelancer} items={visible} searchText={searchText} onClearSearch={() => setParams({})} action={newButton} />
-        </section>
+        </div>
 
         <div className="gl-side">
           <section className="gl-card gl-panel gl-fade-up" style={{ '--delay': '320ms' }} aria-labelledby="gl-schedule-title">
@@ -154,20 +169,13 @@ export default function DashboardOverview() {
             {schedule.length ? <ScheduleSummary data={schedule} /> : <p className="gl-empty">No appointments today.</p>}
           </section>
 
+          <BookingLinkCard />
+
           <section className="gl-card gl-panel gl-fade-up" style={{ '--delay': '380ms' }} aria-labelledby="gl-activity-title">
             <h3 id="gl-activity-title">Recent activity</h3>
             <ActivityList items={activity} />
           </section>
-
-          <ReviewsPanel />
         </div>
-
-        {!freelancer && (
-          <section className="gl-card gl-panel gl-fade-up" style={{ '--delay': '500ms' }} aria-labelledby="gl-staff-title">
-            <h3 id="gl-staff-title">Staff</h3>
-            {staffList.length ? <StaffAvailability staff={staffList} /> : <p className="gl-empty">No staff added yet.</p>}
-          </section>
-        )}
       </div>
     </div>
   )

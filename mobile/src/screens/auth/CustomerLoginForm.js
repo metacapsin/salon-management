@@ -32,7 +32,8 @@ export default function CustomerLoginForm({ onRequestOtp, onVerifyOtp }) {
     setLoading(true)
     try {
       const sent = await onRequestOtp(normalizePhone(phone), email.trim())
-      setSentTo(sent.sentTo ?? email.trim())
+      // No sentTo means the code went to the phone by SMS
+      setSentTo(sent.sentTo ?? `+91 ${normalizePhone(phone)}`)
       // Development only, when the server has no email provider: it returns the code so login can be tried.
       if (__DEV__ && sent.devOtp) setOtp(sent.devOtp)
       setStep('code')

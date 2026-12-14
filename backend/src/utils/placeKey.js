@@ -26,7 +26,7 @@ function placeKey(name) {
     .toLowerCase()
     .replace(/\b(municipal corporation|municipal council|nagar nigam|nagar palika|nagar parishad|tehsil|tahsil|taluka|taluk|district|city|town|village|municipality)\b/g, ' ') // "Vijaynagar Tehsil" = "Vijaynagar"
     .trim()
-  k = RENAMED[k] ?? k
+  if (Object.hasOwn(RENAMED, k)) k = RENAMED[k] // "constructor" / "__proto__" jaise naam se crash na ho
   k = k.replace(/[^a-z]/g, '') // sirf akshar
   return k
     .replace(/[vw]/g, 'b') // b/v/w ek hi

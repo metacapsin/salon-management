@@ -19,38 +19,38 @@ export default function ReviewsPanel() {
       {query.isError && <p className="gl-empty">Could not load reviews.</p>}
       {data && data.summary.count === 0 && <p className="gl-empty">No reviews yet. Customers get a review request after an appointment is completed.</p>}
       {data && data.summary.count > 0 && (
-        <div style={{ display: 'grid', gap: 12 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
-            <strong style={{ fontSize: '2rem', lineHeight: 1 }}>{data.summary.average.toFixed(1)}</strong>
+        <div className="gl-reviews">
+          <div className="gl-reviews__score">
+            <strong>{data.summary.average.toFixed(1)}</strong>
             <div>
               <Stars value={data.summary.average} size={16} />
-              <div style={{ fontSize: '0.85rem', opacity: 0.75 }}>
+              <span>
                 {data.summary.count} {data.summary.count === 1 ? 'review' : 'reviews'}
-              </div>
+              </span>
             </div>
           </div>
-          <div style={{ display: 'grid', gap: 4 }}>
+          <div className="gl-reviews__bars">
             {[5, 4, 3, 2, 1].map((star) => {
               const n = data.summary.breakdown[star] ?? 0
               return (
-                <div key={star} style={{ display: 'grid', gridTemplateColumns: '28px 1fr 24px', alignItems: 'center', gap: 8, fontSize: '0.82rem' }}>
+                <div key={star} className="gl-reviews__bar">
                   <span>{star} ★</span>
-                  <span style={{ height: 6, borderRadius: 3, background: '#eadfd3', overflow: 'hidden' }}>
-                    <span style={{ display: 'block', height: '100%', width: `${(n / data.summary.count) * 100}%`, background: '#e6c767' }} />
+                  <span className="gl-reviews__track">
+                    <span style={{ width: `${(n / data.summary.count) * 100}%` }} />
                   </span>
-                  <span style={{ textAlign: 'right', opacity: 0.75 }}>{n}</span>
+                  <span>{n}</span>
                 </div>
               )
             })}
           </div>
-          <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 10 }}>
+          <ul className="gl-reviews__list">
             {data.reviews.map((r) => (
-              <li key={r.id} style={{ borderTop: '1px solid #f0e6da', paddingTop: 10 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'center' }}>
-                  <strong style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.customerName}</strong>
-                  <Stars value={r.rating} size={14} />
+              <li key={r.id}>
+                <div>
+                  <strong>{r.customerName}</strong>
+                  <Stars value={r.rating} size={13} />
                 </div>
-                {r.comment && <p style={{ margin: '4px 0 0', fontSize: '0.88rem', overflowWrap: 'anywhere' }}>{r.comment.length > 110 ? `${r.comment.slice(0, 110)}…` : r.comment}</p>}
+                {r.comment && <p>{r.comment.length > 110 ? `${r.comment.slice(0, 110)}…` : r.comment}</p>}
               </li>
             ))}
           </ul>

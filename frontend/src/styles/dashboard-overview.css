@@ -1,0 +1,631 @@
+/* Sirf Dashboard page (pages/dashboard/DashboardOverview.jsx) ka style.
+   Rang aur fonts dashboard.css ke variables se aate hain. ".gl-app .gl-dashboard" isliye taaki baaki pages par asar na ho. */
+
+.gl-app .gl-dashboard {
+  --gl-radius: 14px;
+  --gl-shadow: 0 1px 2px rgba(46, 27, 15, 0.04), 0 6px 18px rgba(46, 27, 15, 0.05);
+  --gl-gap: 18px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gl-gap);
+  max-width: 1320px;
+  margin-inline: auto;
+}
+
+/* ---------- Welcome band ---------- */
+.gl-dashboard .gl-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px 28px;
+  border-bottom: 2px solid var(--gl-gold);
+  border-radius: var(--gl-radius);
+  color: #fff;
+  background:
+    linear-gradient(100deg, rgba(46, 27, 15, 0.97) 0%, rgba(46, 27, 15, 0.86) 55%, rgba(46, 27, 15, 0.55) 100%),
+    url('https://images.unsplash.com/photo-1626383137804-ff908d2753a2?fm=jpg&q=60&w=1400&auto=format&fit=crop') center / cover var(--gl-espresso);
+}
+
+.gl-dashboard .gl-hero__date {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gl-gold);
+}
+
+.gl-dashboard .gl-hero h2 {
+  margin-top: 4px;
+  font-family: var(--gl-heading-font);
+  font-size: clamp(1.4rem, 2.2vw, 1.85rem);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.gl-dashboard .gl-hero__text {
+  margin-top: 4px;
+  font-size: 0.9rem;
+  color: #eaddcd;
+}
+
+/* ---------- Aaj ke numbers: ek hi patti, beech me patli lakeeren ---------- */
+.gl-app .gl-dashboard .gl-stats {
+  gap: 1px;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--gl-line);
+  border-radius: var(--gl-radius);
+  background: var(--gl-line);
+  box-shadow: var(--gl-shadow);
+}
+
+.gl-dashboard .gl-stat {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: center;
+  column-gap: 14px;
+  padding: 18px 20px;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.gl-dashboard .gl-stat:hover {
+  transform: none;
+  background: #fffcf6;
+  box-shadow: none;
+}
+
+.gl-dashboard .gl-stat__top {
+  grid-row: 1 / span 3;
+  align-self: center;
+  margin: 0;
+}
+
+.gl-dashboard .gl-stat__icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid #e8d7a6;
+  background: #faf3df;
+}
+
+.gl-dashboard .gl-stat__label {
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.gl-dashboard .gl-stat__value {
+  margin-top: 2px;
+  font-family: 'Inter', system-ui, sans-serif; /* patle serif me chhota ₹ saaf nahi padhta */
+  font-variant-numeric: tabular-nums;
+  font-size: 1.5rem;
+  line-height: 1.25;
+  color: var(--gl-espresso);
+  overflow-wrap: anywhere;
+}
+
+.gl-dashboard .gl-stat__note {
+  margin-top: 2px;
+  font-size: 0.75rem;
+}
+
+/* ---------- Do column: kaam (baayein), jhalak (daayein). Har column apni unchai, khaali jagah nahi ---------- */
+.gl-dashboard .gl-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 336px;
+  align-items: start;
+  gap: var(--gl-gap);
+}
+
+.gl-dashboard .gl-col,
+.gl-dashboard .gl-side {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--gl-gap);
+  min-width: 0;
+}
+
+.gl-dashboard .gl-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--gl-gap);
+}
+
+/* Ek hi card ho (receptionist ya freelancer) to poori chaudai le */
+.gl-dashboard .gl-pair > :only-child {
+  grid-column: 1 / -1;
+}
+
+.gl-dashboard .gl-panel {
+  min-width: 0;
+  padding: 18px 20px;
+}
+
+.gl-dashboard .gl-panel h3 {
+  font-size: 1.05rem;
+  color: var(--gl-espresso);
+}
+
+.gl-dashboard .gl-panel > h3 {
+  margin-bottom: 10px;
+}
+
+.gl-dashboard .gl-panel__head {
+  margin-bottom: 12px;
+}
+
+.gl-dashboard .gl-btn--sm {
+  min-height: 38px;
+  padding: 0 12px;
+  font-size: 0.82rem;
+}
+
+.gl-dashboard .gl-empty {
+  padding: 6px 0;
+  font-size: 0.88rem;
+}
+
+/* ---------- Appointments table ---------- */
+.gl-dashboard .gl-table {
+  font-size: 0.875rem;
+}
+
+.gl-dashboard .gl-table th {
+  padding: 9px 10px;
+  font-size: 0.68rem;
+}
+
+.gl-dashboard .gl-table td {
+  padding: 11px 10px;
+}
+
+.gl-dashboard .gl-time {
+  font-size: 0.85rem;
+  color: var(--gl-espresso);
+}
+
+/* ---------- Aaj ka schedule ---------- */
+.gl-dashboard .gl-summary__total {
+  font-family: var(--gl-heading-font);
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--gl-espresso);
+}
+
+.gl-dashboard .gl-summary__total span {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--gl-muted);
+}
+
+.gl-dashboard .gl-summary__bar {
+  display: flex;
+  gap: 3px;
+  height: 8px;
+  margin: 10px 0 8px;
+}
+
+.gl-dashboard .gl-seg {
+  min-width: 6px;
+  border-radius: 6px;
+}
+
+.gl-dashboard .gl-seg--completed { background: #7f9f86; }
+.gl-dashboard .gl-seg--confirmed { background: #c9a23f; }
+.gl-dashboard .gl-seg--waiting { background: #ecd99f; }
+
+.gl-dashboard .gl-summary__legend {
+  list-style: none;
+  padding: 0;
+  font-size: 0.85rem;
+}
+
+.gl-dashboard .gl-summary__legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 0;
+}
+
+.gl-dashboard .gl-summary__legend strong {
+  margin-left: auto;
+}
+
+.gl-dashboard .gl-summary__dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+/* ---------- Staff aur activity ---------- */
+.gl-dashboard .gl-staff {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 0;
+}
+
+.gl-dashboard .gl-staff__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.gl-dashboard .gl-staff__name {
+  font-size: 0.875rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.gl-dashboard .gl-staff__role {
+  font-size: 0.75rem;
+  color: var(--gl-muted);
+}
+
+.gl-dashboard .gl-activity {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 0;
+}
+
+.gl-dashboard .gl-activity > div {
+  min-width: 0;
+}
+
+.gl-dashboard .gl-activity__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #f6eee3;
+  color: var(--gl-brown-mid);
+}
+
+.gl-dashboard .gl-activity__text {
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.gl-dashboard .gl-activity__time {
+  font-size: 0.75rem;
+  color: var(--gl-muted);
+}
+
+/* ---------- Booking link (BookingLinkCard) ---------- */
+.gl-dashboard .gl-booklink {
+  gap: 14px;
+}
+
+.gl-dashboard .gl-booklink__main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+.gl-dashboard .gl-booklink p {
+  font-size: 0.82rem;
+  color: var(--gl-muted);
+}
+
+.gl-dashboard .gl-booklink p[role='status']:empty {
+  display: none;
+}
+
+.gl-dashboard .gl-booklink input {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--gl-line);
+  border-radius: 10px;
+  background: var(--gl-cream);
+  color: var(--gl-ink);
+  font: inherit;
+  font-size: 0.82rem;
+  text-overflow: ellipsis;
+}
+
+.gl-dashboard .gl-booklink__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.gl-dashboard .gl-booklink__buttons > * {
+  flex: 1 1 auto;
+  white-space: nowrap;
+}
+
+.gl-dashboard .gl-booklink .gl-btn {
+  min-height: 40px;
+  padding: 0 12px;
+  font-size: 0.82rem;
+}
+
+/* Is card me espresso = mukhya button; gold sirf "New appointment" ke liye */
+.gl-dashboard .gl-booklink .gl-btn--gold {
+  background: var(--gl-espresso);
+  color: #f6ecdf;
+  box-shadow: none;
+}
+
+.gl-dashboard .gl-booklink .gl-btn--gold:hover {
+  background: var(--gl-brown);
+}
+
+.gl-dashboard .gl-booklink__qr {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--gl-line);
+}
+
+.gl-dashboard .gl-booklink__qr img {
+  flex: none;
+  width: 92px;
+  height: 92px;
+  border: 1px solid var(--gl-gold);
+  border-radius: 10px;
+}
+
+.gl-dashboard .gl-booklink__qr > div {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* ---------- Reviews (ReviewsPanel) ---------- */
+.gl-dashboard .gl-reviews {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.gl-dashboard .gl-reviews__score {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.gl-dashboard .gl-reviews__score > strong {
+  font-family: var(--gl-heading-font);
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.gl-dashboard .gl-reviews__score > div {
+  display: grid;
+  gap: 2px;
+  font-size: 0.78rem;
+  color: var(--gl-muted);
+}
+
+.gl-dashboard .gl-reviews__bars {
+  display: grid;
+  gap: 3px;
+}
+
+.gl-dashboard .gl-reviews__bar {
+  display: grid;
+  grid-template-columns: 28px 1fr 20px;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.75rem;
+  color: var(--gl-muted);
+}
+
+.gl-dashboard .gl-reviews__bar > span:last-child {
+  text-align: right;
+}
+
+.gl-dashboard .gl-reviews__track {
+  height: 5px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--gl-beige);
+}
+
+.gl-dashboard .gl-reviews__track > span {
+  display: block;
+  height: 100%;
+  background: var(--gl-gold);
+}
+
+.gl-dashboard .gl-reviews__list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  list-style: none;
+  padding: 0;
+}
+
+.gl-dashboard .gl-reviews__list li {
+  padding: 9px 0;
+  border-top: 1px solid var(--gl-line);
+  font-size: 0.85rem;
+}
+
+.gl-dashboard .gl-reviews__list li > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.gl-dashboard .gl-reviews__list strong {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gl-dashboard .gl-reviews__list p {
+  margin-top: 3px;
+  color: var(--gl-muted);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Responsive ---------- */
+
+/* Chhota laptop / tablet: ek column; daayein wale cards do-do */
+@media (max-width: 1199px) {
+  .gl-dashboard .gl-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Tablet: table poori chaudai me, uske neeche do apne-apne column (baayein staff + reviews, daayein baaki) */
+@media (min-width: 721px) and (max-width: 1199px) {
+  .gl-dashboard .gl-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .gl-dashboard .gl-col {
+    display: contents;
+  }
+
+  .gl-dashboard .gl-col > .gl-panel {
+    grid-column: 1 / -1;
+  }
+
+  .gl-dashboard .gl-pair,
+  .gl-dashboard .gl-side {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 720px) {
+  .gl-app .gl-dashboard {
+    --gl-gap: 12px;
+  }
+
+  .gl-dashboard .gl-side,
+  .gl-dashboard .gl-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .gl-dashboard .gl-panel {
+    padding: 14px;
+  }
+
+  .gl-dashboard .gl-btn--sm,
+  .gl-dashboard .gl-booklink .gl-btn {
+    min-height: 44px;
+  }
+
+  /* Har appointment ek chhota card: upar samay aur status, neeche naam, service, staff */
+  .gl-dashboard .gl-table tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'time status'
+      'customer customer'
+      'service service'
+      'staff staff';
+    gap: 6px 10px;
+    margin-bottom: 8px;
+    padding: 12px;
+  }
+
+  .gl-dashboard .gl-table tbody tr td {
+    display: block;
+    width: auto;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+
+  .gl-dashboard .gl-table td::before {
+    content: none;
+  }
+
+  .gl-dashboard .gl-table td[data-label='Time'] {
+    grid-area: time;
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .gl-dashboard .gl-table td[data-label='Status'] { grid-area: status; }
+  .gl-dashboard .gl-table td[data-label='Customer'] { grid-area: customer; }
+  .gl-dashboard .gl-table td[data-label='Service'] { grid-area: service; color: var(--gl-muted); }
+  .gl-dashboard .gl-table td[data-label='Staff'] { grid-area: staff; color: var(--gl-muted); font-size: 0.8rem; }
+
+  .gl-dashboard .gl-table td[data-label='Staff']::before {
+    content: 'With ';
+  }
+
+  .gl-dashboard .gl-person {
+    white-space: normal;
+  }
+}
+
+@media (max-width: 599px) {
+  .gl-dashboard .gl-hero {
+    padding: 18px 16px;
+  }
+
+  .gl-dashboard .gl-hero__action,
+  .gl-dashboard .gl-hero__action .gl-btn {
+    width: 100%;
+  }
+
+  /* Do-do number; icon kone me chhota */
+  .gl-app .gl-dashboard .gl-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .gl-dashboard .gl-stats > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .gl-dashboard .gl-stat {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    padding: 12px;
+  }
+
+  .gl-dashboard .gl-stat__top {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+  }
+
+  .gl-dashboard .gl-stat__icon {
+    width: 28px;
+    height: 28px;
+  }
+
+  .gl-dashboard .gl-stat__icon svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .gl-dashboard .gl-stat__label {
+    min-height: 2.6em;
+    padding-right: 34px;
+    line-height: 1.3;
+  }
+
+  .gl-dashboard .gl-stat__value {
+    font-size: 1.35rem;
+  }
+}
+
+/* 3 numbers (freelancer) wali patti tablet par bhi poori bhare */
+@media (min-width: 600px) and (max-width: 1099px) {
+  .gl-dashboard .gl-stats > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}

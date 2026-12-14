@@ -96,9 +96,11 @@ test('booking rules: past/far date, home needs address and home-capable services
   assert.equal((await post({ startTime: '23:00' })).status, 409) // band samay
 
   // 3 booking ke baad wahi slot full
-  await post({ startTime: '15:00' })
-  await post({ startTime: '15:00' })
-  await post({ startTime: '15:00' })
+  const body = { serviceIds: [o.cut.id], date: dayFromNow(2), startTime: '15:00' }
+  for (const [phone, name] of [['9810012350', 'First Guest'], ['9810012351', 'Second Guest'], ['9810012352', 'Third Guest']]) {
+    const guest = await h.customerAgent(phone, name)
+    assert.equal((await guest.post(api(`/public/salons/${o.salonId}/bookings`)).send(body)).status, 201)
+  }
   const full = await post({ startTime: '15:00' })
   assert.equal(full.status, 409)
   assert.equal(full.body.error.code, 'SLOT_UNAVAILABLE')

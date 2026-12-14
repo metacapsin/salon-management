@@ -347,8 +347,8 @@ export default function SalonForm({ initial, onSubmit, submitLabel, readOnly = f
       )}
       {!readOnly && section && (
         <Box
-          className="full"
-          sx={{ position: 'sticky', bottom: 0, zIndex: 2, mt: 1, mx: { xs: -2, md: -2.5 }, mb: { xs: -2, md: -2.5 }, px: { xs: 2, md: 2.5 }, py: 1.25, display: 'flex', alignItems: 'center', justifyContent: 'flex-end', flexWrap: 'wrap', gap: 1.5, bgcolor: '#fffdf8', borderTop: '1px solid #eadfd3', borderRadius: '0 0 12px 12px' }}
+          className="full gl-savebar"
+          sx={{ position: 'sticky', bottom: 0, zIndex: 2, mt: 1, mx: { xs: -2, md: -2.5 }, mb: 0, px: { xs: 2, md: 2.5 }, py: 1.25, display: 'flex', alignItems: 'center', justifyContent: 'flex-end', flexWrap: 'wrap', gap: 1.5, bgcolor: '#fffdf8', borderTop: '1px solid #eadfd3', borderRadius: '0 0 12px 12px' }}
         >
           <Typography variant="body2" sx={{ color: isDirty ? '#a9801f' : 'text.secondary', fontWeight: isDirty ? 700 : 400, flexGrow: 1 }}>
             {isDirty ? '● You have unsaved changes' : 'All changes saved'}

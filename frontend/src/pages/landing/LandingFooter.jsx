@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom'
-import { CONTACT, MENU } from '../../components/site/siteLinks'
+import { CONTACT, MENU, SALONS } from '../../components/site/siteLinks'
 import { LEGAL_PAGES } from '../../data/legalContent'
 import Icon from '../../components/Icon'
+import useShowCustomerNav from '../../customer/useShowCustomerNav'
 import Logo from './Logo'
 
 const ACCOUNT = {
@@ -34,9 +35,14 @@ const HELP = {
   ],
 }
 
+const PUBLIC_CUSTOMER_PAGES = [SALONS, '/for-customers/login']
+
 // Sabse neeche ka hissa. Sirf wahi links jo sach me kaam karte hain.
 export default function LandingFooter({ variant = 'home' }) {
   const year = new Date().getFullYear()
+  const showCustomerNav = useShowCustomerNav()
+  // Customer ke account wale links (My Bookings, Profile) sirf login wale customer ko
+  const visible = (links) => links.filter((link) => showCustomerNav || !link.to.startsWith('/for-customers/') || PUBLIC_CUSTOMER_PAGES.includes(link.to))
   const column = (title, links) => (
     <nav aria-label={title}>
       <h3>{title}</h3>
@@ -57,8 +63,8 @@ export default function LandingFooter({ variant = 'home' }) {
           <Logo />
           <p>{variant === 'customer' ? 'Find a salon you like and book your visit online.' : 'Calm, simple software for independent salons and beauty parlours.'}</p>
         </div>
-        {column('Explore', MENU[variant])}
-        {column('Account', ACCOUNT[variant])}
+        {column('Explore', visible(MENU[variant]))}
+        {column('Account', visible(ACCOUNT[variant]))}
         {column('Help', HELP[variant])}
           <div className="lp-footer__contactcol">
           <h3>Contact</h3>

@@ -154,7 +154,8 @@ export default function SettingsPage() {
             <Box sx={{ display: 'grid', gap: 2, minWidth: 0 }}>
               {/* Ek hi form: info, address aur booking ke fields; Save sab ek saath save karta he */}
               <Box sx={{ display: FORM_SECTIONS.includes(current) ? 'block' : 'none' }}>
-                <SectionCard>
+                {/* Sticky Save bar card ke bilkul neeche chipke, isliye neeche ki padding hata di */}
+                <SectionCard sx={readOnly ? undefined : { pb: { xs: 0, md: 0 } }}>
                   <SalonForm
                     key={activeSalonId}
                     initial={query.data.salon}

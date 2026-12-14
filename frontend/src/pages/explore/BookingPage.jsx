@@ -10,6 +10,7 @@ import SalonCover from '../../features/explore/SalonCover'
 import SalonMap from '../../features/explore/SalonMap'
 import PortfolioGallery from '../../features/explore/PortfolioGallery'
 import useUpcomingCount from '../../features/explore/useUpcomingCount'
+import useShowCustomerNav from '../../customer/useShowCustomerNav'
 import CustomerBell from '../../features/reviews/CustomerBell'
 import { formatMoney } from '../../utils/formatMoney'
 import Logo from '../landing/Logo'
@@ -39,7 +40,7 @@ function Booked({ booking }) {
           🏷️ Offer applied: {booking.offer.title}. You saved {formatMoney(booking.offer.discount)} (was {formatMoney(booking.subtotal)}).
         </Typography>
       )}
-      <Typography color="text.secondary">Total {formatMoney(booking.total)}, {booking.travelCharge > 0 && ` including ${formatMoney(booking.travelCharge)} travel charge`}, {booking.mode === 'home' ? 'pay at your home' : 'pay at the salon'}. You will get a call to confirm.</Typography>
+      <Typography color="text.secondary">Total {formatMoney(booking.total)}{booking.travelCharge > 0 && ` including ${formatMoney(booking.travelCharge)} travel charge`}, {booking.mode === 'home' ? 'pay at your home' : 'pay at the salon'}. You will get a call to confirm.</Typography>
       <Box sx={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 1.5 }}>
         <Button component={Link} to="/for-customers/bookings" variant="contained" sx={{ '&&': { color: '#fff' } }}>
           View My Bookings
@@ -87,7 +88,8 @@ export default function BookingPage() {
   const { customer, logout } = useCustomer()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
-  const upcoming = useUpcomingCount(Boolean(customer))
+  const showCustomerNav = useShowCustomerNav()
+  const upcoming = useUpcomingCount(showCustomerNav)
   const [booking, setBooking] = useState(null)
   // Booking ban jaane par My Bookings ki list aur header ka count turant naya ho jaye
   const onBooked = (created) => {
@@ -114,11 +116,11 @@ export default function BookingPage() {
             <Link to="/for-customers/salons" style={{ color: "#fff", textDecoration: "none" }}>
               All salons
             </Link>
-            <Link to="/for-customers/bookings" style={{ color: '#fff', textDecoration: 'none' }}>
-              My bookings{upcoming > 0 ? ` (${upcoming})` : ''}
-            </Link>
-            {customer && (
+            {showCustomerNav && (
               <>
+                <Link to="/for-customers/bookings" style={{ color: '#fff', textDecoration: 'none' }}>
+                  My bookings{upcoming > 0 ? ` (${upcoming})` : ''}
+                </Link>
                 <CustomerBell />
                 <Link to="/for-customers/profile" className="ex-header__name" style={{ color: '#fff', textDecoration: 'none' }}>
                   {customer.name}
@@ -145,7 +147,10 @@ export default function BookingPage() {
       )}
 
       <main className="lp-container ex-main">
-        <QueryState query={query} empty={<Alert severity="info">This salon is not available.</Alert>}>
+        {[400, 404].includes(query.error?.status) ? (
+          <Alert severity="info">This salon is not available. The link may be wrong or old.</Alert>
+        ) : (
+        <QueryState query={query}>
           {salon && booking && <Booked booking={booking} />}
           {salon && !booking && (
             <>
@@ -169,6 +174,7 @@ export default function BookingPage() {
             </>
           )}
         </QueryState>
+        )}
       </main>
     </div>
   )

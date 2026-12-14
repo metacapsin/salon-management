@@ -35,7 +35,7 @@ export default function SalonCover({ salon, titleId, sx }) {
           {salon.name}
         </Typography>
         <Typography variant="body2" sx={{ opacity: 0.92, mt: 0.25 }}>
-          {salon.area}, {salon.city}
+          {[salon.area, salon.city].filter(Boolean).join(', ')}
         </Typography>
         <Box sx={{ display: 'flex', gap: 0.75, flexWrap: 'wrap', mt: 1.25 }}>
           {salon.rating.count > 0 && <Chip size="small" label={`${salon.rating.average.toFixed(1)} ★ (${salon.rating.count})`} sx={{ bgcolor: '#2f7d32', color: '#fff', fontWeight: 700 }} />}

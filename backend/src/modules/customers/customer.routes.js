@@ -50,7 +50,8 @@ async function handleRequestOtp(req, res, mobile, givenEmail) {
   // Email diya ho to code email par jaata he. Purane customer ka email pehle se juda he to code usi par jaata he
   // (koi aur apna email daal kar dusre ke number se login na kar sake).
   const existing = givenEmail ? await Customer.findOne({ phone: mobile }).lean() : null
-  const emailTo = givenEmail ? existing?.email || givenEmail : ''
+  // Purana account jisme email save hi nahi: diye gaye email par code bhejna matlab kisi ka bhi account khol dena. Aise me code phone par jaata he.
+  const emailTo = !givenEmail ? '' : existing ? existing.email || '' : givenEmail
 
   const latest = await CustomerOtp.findOne({ phone: mobile }).sort({ createdAt: -1 }).lean()
   if (latest && now - new Date(latest.createdAt).getTime() < OTP_RESEND_MS) {
